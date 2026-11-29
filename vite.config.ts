@@ -24,6 +24,18 @@ function staticSeoPages(): Plugin {
       server.middlewares.use(async (request, response, next) => {
         const pathname = request.url?.split('?')[0]
         if (!pathname) return next()
+        // Uzbrdo daily game: served at /uzbrdo without a trailing-slash redirect, matching vercel.json
+        if (/^\/uzbrdo\/?$/.test(pathname)) {
+          try {
+            const html = await readFile(path.resolve(__dirname, 'public/uzbrdo/index.html'), 'utf8')
+            response.statusCode = 200
+            response.setHeader('Content-Type', 'text/html; charset=utf-8')
+            response.end(html)
+          } catch (error) {
+            next(error)
+          }
+          return
+        }
         const productPage = /^\/products\/(?:core|cargo|glide)\/?$/.test(pathname)
         const staticPage = productPage || /^\/(?:oprema|o-nama|electric-bikes|vodici(?:\/[a-z0-9-]+)?|elektricni-bicikli(?:\/(?:core|cargo|glide|beograd|novi-sad|nis|kragujevac))?)\/?$/.test(pathname)
         if (!staticPage) return next()

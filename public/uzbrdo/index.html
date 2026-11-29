@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f7f1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Sedam pitanja, jedna vožnja, svakog dana. Uzbrdo, dnevni izazov uz Pogon."><title>Uzbrdo | Pogon</title>
+<style>
+:root{color-scheme:light;--paper:#f7f7f1;--surface:#fff;--ink:#222b26;--muted:#646f65;--line:#dce1d5;--green:#7fff00;--deep:#28563d;--yellow:#e6bd60;--red:#d98679;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px}button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #347950;outline-offset:3px}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}.shell{max-width:592px;margin:0 auto;padding:0 23px 28px}.header{height:69px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#222b26}.brand-mark{display:grid;gap:2px;transform:skewX(-22deg);width:18px}.brand-mark i{display:block;background:currentColor;height:4px}.brand-mark i:nth-child(2){width:85%}.brand-mark i:nth-child(3){width:70%}.brand-name{font-weight:950;font-style:italic;font-size:19px;letter-spacing:-.07em}.header-actions,.toggle{display:flex;align-items:center;gap:8px}.toggle{gap:2px;border:1px solid var(--line);border-radius:8px;padding:2px}.toggle button,.quiet{border:0;background:transparent;color:var(--muted);padding:7px 8px;font-size:11px;font-weight:700;border-radius:5px}.toggle button[aria-pressed=true]{background:#e6eadf;color:var(--ink)}.quiet{border:1px solid var(--line);font-size:15px;min-width:32px}.edition{margin:19px 0 9px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.015em}.edition strong{color:var(--ink);font-weight:700}.layout{display:flex;flex-direction:column;gap:0}.visual{margin-bottom:20px}.scene{position:relative;border-radius:15px;overflow:hidden;border:1px solid #d6dfd5;background:#e3eee7;isolation:isolate}.scene svg{display:block;width:100%;height:auto}.scene-top{position:absolute;top:13px;left:15px;right:15px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.tiny{font-size:11px;font-weight:650;color:var(--muted)}.scene-score{font-size:29px;line-height:1.1;letter-spacing:-.07em;font-weight:800;font-variant-numeric:tabular-nums;color:#20352a}.scene-score small{font-size:14px;letter-spacing:0;font-weight:650}.rise{font-weight:800;font-size:18px;color:#24583b;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}.rise.show{opacity:1;transform:translateY(0)}.route-legend{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:9px 0}.route-legend strong{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}.scene-bottom{display:flex;gap:9px;align-items:center;justify-content:space-between;position:absolute;bottom:10px;left:14px;right:14px;pointer-events:none}.scene-tag{font-size:10px;font-weight:650;color:#435c4a;background:#f7f7f1d9;padding:3px 7px;border-radius:5px}.battery{display:flex;align-items:center;gap:9px;margin-top:10px}.battery-icon{position:relative;display:block;width:26px;height:13px;border:1.5px solid #6b776a;border-radius:3px;padding:2px;flex-shrink:0}.battery-icon:after{content:"";position:absolute;right:-4px;top:3px;background:#6b776a;width:2px;height:5px;border-radius:0 1px 1px 0}.battery-icon i{display:block;height:100%;width:0;background:var(--deep);border-radius:1px}.cells{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;flex:1}.cells span{height:6px;background:#e0e4d9;border-radius:3px}.cells .current{background:#a4b5a4}.cells .good,.squares .good{background:#5e9c69}.cells .mid,.squares .mid{background:var(--yellow)}.cells .low,.squares .low{background:var(--red)}.counter{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{min-width:0}.hero{padding-top:3px;text-align:center}.eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--deep);font-weight:750;margin:0 0 12px}.title{font-size:clamp(46px,10vw,70px);line-height:.96;letter-spacing:-.085em;margin:4px 0 13px;font-weight:850}.tagline{font-size:23px;font-weight:670;letter-spacing:-.035em;margin:0 0 8px}.copy{font-size:15px;color:var(--muted);line-height:1.6;margin:0 0 23px}.primary{background:#243b2e;color:white;border:0;border-radius:10px;min-height:52px;padding:13px 16px;font-size:15px;font-weight:750;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .15s,transform .15s}.primary:hover{background:#36583f}.primary:active{transform:scale(.99)}.primary .arrow{font-size:18px;line-height:1}.hero .primary{background:var(--green);color:#152018;border:1px solid #79dd21}.hero .primary:hover{background:#91ff32}.preview-note{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0}.preview{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:16px 0 0;color:var(--muted);font-size:10px}.preview select{border:1px solid var(--line);border-radius:5px;background:var(--paper);padding:5px;color:var(--ink);font-size:11px}.qmeta{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;gap:8px}.category{color:var(--deep);font-size:11px;font-weight:750;letter-spacing:.045em;display:flex;align-items:center;gap:6px}.category-symbol{font-size:15px}.muted{color:var(--muted)}.question{font-size:clamp(23px,5vw,31px);font-weight:720;line-height:1.2;letter-spacing:-.04em;margin:0 0 20px;overflow-wrap:anywhere}.input-label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:7px}.input-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #c8d2c3;border-radius:10px;padding:0 13px;margin-bottom:12px}.input-wrap:focus-within{border-color:#347950;box-shadow:0 0 0 2px #34795024}.input-wrap input{min-width:0;width:100%;background:transparent;border:0;outline:none!important;padding:12px 0;color:var(--ink);font-size:27px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.input-wrap input::placeholder{color:#a6afa3}.unit{color:var(--muted);font-size:13px;white-space:nowrap}.error{font-size:12px;color:#9b362d;margin:0 0 8px}.reveal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}.feedback{font-size:18px;letter-spacing:-.035em;font-weight:750;color:var(--deep);margin:0}.gain{font-size:32px;font-weight:820;color:var(--deep);letter-spacing:-.06em;white-space:nowrap}.gain small{font-size:14px;letter-spacing:0}.comparison{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}.values{display:grid;grid-template-columns:1fr 1fr;gap:10px}.value-label{font-size:11px;color:var(--muted);margin:0 0 5px}.value{font-size:24px;font-weight:780;letter-spacing:-.035em;overflow-wrap:anywhere}.value.actual{color:var(--deep)}.axis{height:22px;position:relative;margin:8px 7px 0}.axis:before{content:"";position:absolute;top:10px;left:0;right:0;height:2px;background:#c8d3c7}.dot{width:11px;height:11px;border-radius:50%;position:absolute;top:5px;transform:translateX(-50%);background:#fff;border:2px solid #3f5948}.dot.answer{background:#568d60;border-color:#568d60}.dot.guess{z-index:1;box-shadow:0 0 0 1px white}.fact{font-size:13px;color:#48584b;line-height:1.55;margin:10px 0 15px}.fact a{display:block;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:2px;margin-top:3px}.accuracy{font-size:11px;color:var(--muted);margin:0 0 6px}.result-heading{font-size:23px;letter-spacing:-.045em;margin:0;text-align:center}.finish .eyebrow{text-align:center;margin-bottom:6px}.big-score{text-align:center;font-size:64px;font-weight:820;line-height:1.04;letter-spacing:-.085em;color:var(--deep);font-variant-numeric:tabular-nums;margin:5px 0}.big-score small{font-size:21px;letter-spacing:-.02em}.rank{text-align:center;margin:4px 0 15px;font-size:14px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.stat{text-align:center;padding:10px 3px}.stat+ .stat{border-left:1px solid var(--line)}.stat b{font-size:21px;letter-spacing:-.045em;font-weight:760;display:block}.stat span{color:var(--muted);font-size:11px}.share-card{background:white;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;font-size:15px}.share-card b{font-weight:750}.squares{display:flex;gap:5px;justify-content:center;margin:10px 0}.squares span{width:26px;height:26px;border-radius:4px;color:#19251d;display:grid;place-items:center;font-size:11px;font-weight:750}.share-url{font-size:11px;color:var(--muted)}.share-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}.secondary{background:transparent;border:1px solid #c8d2c3;color:var(--ink);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:650}.secondary:hover{background:#e9ede4}.share-text{display:block;width:100%;padding:10px;margin-top:8px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;min-height:85px}.share-status{font-size:12px;color:var(--deep);margin:5px 0 0}.next-day{display:flex;justify-content:space-between;align-items:center;margin-top:15px;font-size:12px;color:var(--muted)}.next-day b{color:var(--ink);font-variant-numeric:tabular-nums}.cta{border-top:1px solid var(--line);padding:15px 0 0;margin-top:19px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;font-size:14px;font-weight:650;color:var(--deep)}.cta small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:4px}.footer{margin-top:22px;padding-top:13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:10px}.footer-tools{display:flex;gap:9px;align-items:center}.footer-tools button{border:0;background:transparent;color:inherit;padding:0;font-size:inherit;text-decoration:underline}.footer a{color:inherit}.dialog{max-width:425px;width:calc(100% - 26px);border:1px solid var(--line);border-radius:14px;padding:23px;background:var(--paper);color:var(--ink)}.dialog::backdrop{background:#16251e77}.dialog h2{margin:0 0 12px;letter-spacing:-.03em}.dialog li,.dialog p{font-size:14px;line-height:1.55;color:var(--muted)}.dialog ol{padding-left:20px}.dialog .primary{margin-top:15px}.unavailable h1{font-size:25px}.unavailable p{color:var(--muted)}.question:focus,.big-score:focus{outline:none}
+@media(max-width:480px){.shell{padding:0 17px 19px}.header{height:55px}.edition{margin-top:14px}.visual{margin-bottom:17px}.scene-score{font-size:25px}.scene-top{top:10px;left:10px;right:10px}.scene-bottom{bottom:7px;left:10px;right:10px}.question{margin-bottom:16px}.title{font-size:53px}.tagline{font-size:21px}.copy{margin-bottom:18px;font-size:14px}.big-score{font-size:57px}.primary{min-height:49px}.footer{margin-top:17px;align-items:flex-start}.reveal-head{margin-bottom:8px}.gain{font-size:28px}.value{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.layout[data-stage="intro"] .hero{display:contents;text-align:center}
+.layout[data-stage="intro"] .hero-top{order:-2;padding:19px 0 5px}
+.layout[data-stage="intro"] .hero-top .copy{display:none}
+.layout[data-stage="intro"] .visual{order:-1;margin-bottom:19px}
+.layout[data-stage="intro"] .hero-bottom{order:0;text-align:center}
+.layout[data-stage="intro"] .hero-bottom .primary{background:var(--green);color:#152018;border:1px solid #79dd21}
+.layout[data-stage="intro"] .scene-top,.layout[data-stage="intro"] .scene-bottom,.layout[data-stage="intro"] .route-legend,.layout[data-stage="intro"] .battery{display:none}
+.layout[data-stage="intro"] .scene{border:0;background:transparent}
+.layout[data-stage="intro"] .scene svg{border-radius:12px}
+.hero-bottom .intro-caption{font-size:14px;color:var(--muted);line-height:1.45;margin:12px 0 0}
+@media(max-width:480px){.layout[data-stage="intro"] .hero-top{padding:12px 0 2px}.layout[data-stage="intro"] .visual{margin-bottom:15px}}
+
+/* uzbrdo-reveal-v2: per-question warmth, final-score distribution */
+#soundToggle{display:grid;place-items:center;min-width:40px;min-height:40px;padding:8px}
+.warmth{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+.warmth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-weight:750;color:var(--muted)}
+.warmth-status{min-width:72px;text-align:right;font-size:15px;font-weight:850;color:var(--ink)}
+.warmth.scanning .warmth-status:after{content:"?"}
+.warmth-status[data-level=cold]{color:#5f6b60}.warmth-status[data-level=mild]{color:#93690b}.warmth-status[data-level=warm],.warmth-status[data-level=hot],.warmth-status[data-level=hit]{color:#1f6a3a}
+.warmth-meter{position:relative;height:18px;margin:13px 10px 8px;background:#e4e8df;border:1px solid #cdd5ca;border-radius:999px}
+.warmth-fill{position:absolute;inset:-1px auto -1px -1px;width:0;border:1px solid #b8c3b5;border-radius:999px;background:linear-gradient(90deg,#cbd4cf 0%,#e6bd60 48%,#9fcf61 76%,#7fff00 100%);transition:width .75s cubic-bezier(.2,.8,.2,1)}
+.warmth-marker{position:absolute;left:0;top:50%;width:20px;height:20px;border:3px solid #fff;border-radius:50%;background:#222b26;box-shadow:0 1px 4px #17231b45;transform:translate(-50%,-50%);transition:left .75s cubic-bezier(.2,.8,.2,1)}
+.warmth.scanning .warmth-marker{animation:warmthScan 1.05s ease-in-out infinite alternate}
+.warmth.scanning .warmth-fill{width:0!important}
+.warmth-scale{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;color:#5f6b60;font-size:13px;font-weight:650}
+.warmth-scale span:nth-child(2),.warmth-scale span:nth-child(3){text-align:center}.warmth-scale span:last-child{text-align:right}
+@keyframes warmthScan{from{left:4%}to{left:96%}}
+.score-distribution{margin:4px 0 17px;padding:13px 14px 10px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.score-distribution-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:750;color:var(--muted)}
+.score-distribution-note{font-size:12px;font-weight:650;color:#5f6b60;background:#eef1e8;padding:3px 8px;border-radius:999px;white-space:nowrap}
+#scoreDistributionChart{display:block;width:100%;height:auto;margin-top:5px;overflow:visible}
+.score-percentile{margin:3px 0 0;font-size:14px;font-weight:650;color:var(--ink);min-height:20px}
+.score-percentile b{font-size:16px;font-weight:850;color:var(--deep)}
+.c-area{opacity:0;transition:opacity .6s .25s}
+.drawn .c-area{opacity:1}
+.c-curve{fill:none;stroke:#28563d;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .85s cubic-bezier(.4,0,.2,1)}
+.drawn .c-curve{stroke-dashoffset:0}
+.c-base{stroke:#c8d3c7;stroke-width:1.5}
+.c-tick{font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;fill:#5f6b60;font-variant-numeric:tabular-nums}
+.c-guess{opacity:0}
+.shown .c-guess{opacity:1;animation:cDrop .5s cubic-bezier(.3,1.5,.5,1) both}
+.c-guess-line{stroke:#222b26;stroke-width:1.4;stroke-dasharray:3 3}
+.c-dot{fill:#222b26;stroke:#fff;stroke-width:2.5}
+.c-pill text{font:800 12px Inter,ui-sans-serif,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.static *{transition:none!important;animation:none!important}
+@keyframes cDrop{0%{transform:translateY(-36px);opacity:0}100%{transform:none;opacity:1}}
+#actualValue.rolling{color:#9aa79a}
+#reveal .comparison+.reveal-head{margin:14px 0 4px}
+#reveal .reveal-head,#reveal .accuracy,#reveal .fact,#reveal #next{transition:opacity .4s,transform .4s}
+#reveal.pending .reveal-head,#reveal.pending .accuracy,#reveal.pending .fact{opacity:0;visibility:hidden;transform:translateY(10px);transition:none}
+#reveal.pending #next{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+#reveal:not(.pending) .fact{transition-delay:.3s}
+#reveal:not(.pending) #next{transition-delay:.55s}
+.feedback{display:inline-block;transform-origin:left center}
+.feedback.stamp{animation:stamp .55s cubic-bezier(.2,1.4,.4,1) both}
+.feedback[data-band=good]{color:#1f6a3a}.feedback[data-band=mid]{color:#93690b}.feedback[data-band=low]{color:#a24434}
+@keyframes stamp{0%{transform:scale(2) rotate(-7deg);opacity:0}55%{transform:scale(.92) rotate(1deg);opacity:1}100%{transform:none;opacity:1}}
+.jolt{animation:jolt .4s}
+@keyframes jolt{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.cells .current.pulse{animation:cellPulse .8s ease-in-out infinite}
+@keyframes cellPulse{50%{background:#7fff00}}
+#speed{opacity:0;transition:opacity .25s}
+#speed path{fill:none;stroke:#28563d;stroke-width:3;stroke-linecap:round;stroke-dasharray:12 16;animation:speedRun .3s linear infinite;opacity:.55}
+.boost #speed{opacity:1}
+@keyframes speedRun{to{stroke-dashoffset:28}}
+.boost .battery-icon{box-shadow:0 0 0 3px #7fff0080;transition:box-shadow .2s}
+.boost .scene-score{color:#1f6a3a}
+.scene-score.pop{animation:scorePop .45s cubic-bezier(.2,.9,.3,1.4);transform-origin:left center}
+@keyframes scorePop{0%{transform:scale(1)}45%{transform:scale(1.35);color:#1f6a3a}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.scene-score.pop{animation:none}}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+@media(max-width:480px){.warmth-head,.score-distribution-head{align-items:flex-start;flex-wrap:wrap}.warmth-meter{margin-left:8px;margin-right:8px}.score-distribution{padding-left:10px;padding-right:10px}.score-distribution-note{margin-left:auto}}
+</style></head>
+<body><main class="shell">
+<header class="header"><a href="/" class="brand" aria-label="Pogon — prodavnica električnih bicikala"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">POGON</span></a><div class="header-actions"><div class="toggle" aria-label="Pismo"><button id="latin" aria-pressed="true">LAT</button><button id="cyrillic" aria-pressed="false">ЋИР</button></div><button class="quiet" id="soundToggle" aria-label="Zvuk" aria-pressed="true"></button><button class="quiet" id="helpOpen" aria-label="Kako se igra?">?</button></div></header>
+<div class="edition"><span id="dateLabel"></span><strong id="rideLabel"></strong></div>
+<div class="layout" id="layout" data-stage="intro">
+<section class="visual" aria-label="Napredak vožnje"><div class="scene" id="scene"><svg viewBox="0 0 560 244" role="img" aria-label="Ilustrovani put kroz brda sa crnim Pogon električnim biciklom">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#e0eee9"/><stop offset="1" stop-color="#f1f3dc"/></linearGradient><g id="tree"><path d="M0 0L-7 16H-3L-10 26H10L3 16H7Z" fill="#6c967c"/><path d="M0 26v6" stroke="#68846a" stroke-width="2"/></g><g id="wheel-art">
+<circle r="23" fill="#262c29"/><circle r="19.7" fill="#eaf0e4" stroke="#68746b" stroke-width="1.6"/><circle r="18.1" fill="none" stroke="#b5c0b3" stroke-width=".75"/>
+<g stroke="#859287" stroke-width=".8"><path d="M0-19V19M-19 0H19M-13.4-13.4L13.4 13.4M-13.4 13.4L13.4-13.4M-7.3-17.5L7.3 17.5M-17.5-7.3L17.5 7.3M-17.5 7.3L17.5-7.3M-7.3 17.5L7.3-17.5"/></g>
+<path d="M10 13l5 4" stroke="#ed9b31" stroke-width="3.2" stroke-linecap="round"/><circle r="6" fill="#b1bab0" stroke="#58645c" stroke-width=".8"/><circle r="2.7" fill="#363d38"/>
+</g></defs>
+<g id="camera">
+<rect width="560" height="244" fill="url(#sky)"/><circle cx="462" cy="47" r="22" fill="#f8f4da"/>
+<path d="M0 127Q45 103 87 114T176 86T258 105T339 72T414 85T490 67T560 76V244H0Z" fill="#bdcebd"/><path d="M0 157Q75 110 130 142T247 117T346 110T441 82T560 92V244H0Z" fill="#a3bda3"/><path d="M0 194Q88 160 150 171T271 132T376 152T480 108T560 118V244H0Z" fill="#87a88a"/>
+<g fill="#e8eadf" stroke="#8da79a" stroke-width="1.2"><path d="M23 152v-21h13v21m3 0v-16h15v16m4 0v-29h8v29m4 0v-16h13v16"/><path d="M91 153v-42h4v42m-24-13 22-25 25 25m-42 0h36" fill="none"/></g>
+<use href="#tree" transform="translate(155 119) scale(.7)"/><use href="#tree" transform="translate(188 120) scale(.55)"/><use href="#tree" transform="translate(352 94) scale(.8)"/><use href="#tree" transform="translate(371 103) scale(.65)"/><use href="#tree" transform="translate(506 111) scale(.9)"/><use href="#tree" transform="translate(524 120) scale(.65)"/>
+<path id="trail" d="M60 218C200 218 330 214 460 208C482 207 494 199 494 191C494 183 482 176 460 175C360 172 250 172 160 170C138 170 126 162 126 154C126 146 138 139 160 138C260 137 370 133 470 128C492 127 504 119 504 111C504 103 492 96 470 95C380 93 280 92 190 90" stroke="none" stroke-width="21" fill="none" stroke-linecap="round"/>
+<path d="M-12 222Q30 218 60 218C200 218 330 214 460 208C482 207 494 199 494 191C494 183 482 176 460 175C360 172 250 172 160 170C138 170 126 162 126 154C126 146 138 139 160 138C260 137 370 133 470 128C492 127 504 119 504 111C504 103 492 96 470 95C380 93 280 92 190 90Q174 90 158 90" stroke="#607c68" stroke-width="21" fill="none" stroke-linecap="round"/><path d="M-12 222Q30 218 60 218C200 218 330 214 460 208C482 207 494 199 494 191C494 183 482 176 460 175C360 172 250 172 160 170C138 170 126 162 126 154C126 146 138 139 160 138C260 137 370 133 470 128C492 127 504 119 504 111C504 103 492 96 470 95C380 93 280 92 190 90Q174 90 158 90" stroke="#f0eee2" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M-12 222Q30 218 60 218C200 218 330 214 460 208C482 207 494 199 494 191C494 183 482 176 460 175C360 172 250 172 160 170C138 170 126 162 126 154C126 146 138 139 160 138C260 137 370 133 470 128C492 127 504 119 504 111C504 103 492 96 470 95C380 93 280 92 190 90Q174 90 158 90" stroke="#9ca99b" stroke-width="1.3" stroke-dasharray="5 6" fill="none"/>
+<path id="trailFill" d="M60 218C200 218 330 214 460 208C482 207 494 199 494 191C494 183 482 176 460 175C360 172 250 172 160 170C138 170 126 162 126 154C126 146 138 139 160 138C260 137 370 133 470 128C492 127 504 119 504 111C504 103 492 96 470 95C380 93 280 92 190 90" stroke="#368251" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g transform="translate(158 90)"><path d="M0 0V-25" stroke="#2b4c38" stroke-width="2"/><rect x="1" y="-25" width="24" height="14" rx="2" fill="#7fff00" stroke="#406541" stroke-width="1"/><path d="M4-22h4v4H4zm8 0h4v4h-4zm8 0h3v4h-3zm-12 4h4v4H8zm8 0h4v4h-4z" fill="#25412e"/></g>
+<g id="rider" transform="translate(100 205)">
+  <g id="speed" aria-hidden="true" transform="scale(.585)"><path d="M-96 -70H-140M-92 -48H-154M-98 -26H-136"/></g><g id="bike-pitch"><g id="bike" transform="scale(.65) translate(-72 -83)">
+    <ellipse cx="72" cy="84" rx="66" ry="3.5" fill="#294c37" opacity=".18"/>
+    <g transform="translate(27 60)"><g id="rearWheel"><use href="#wheel-art"/></g></g>
+    <g transform="translate(117 60)"><g id="frontWheel"><use href="#wheel-art"/></g></g>
+    <g fill="none" stroke="#29302d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 53Q6 35 27 35T50 53M94 53Q96 35 117 35T140 53"/><path d="M6 30H48L53 34L27 59M12 34H45M17 32L27 60"/></g>
+    <g fill="none" stroke="#222927" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M27 60L61 59L52 25L27 60M52 25L49 13" stroke-width="4.3"/>
+      <path d="M61 59Q71 62 79 51L101 23" stroke-width="19"/>
+      <path d="M66 53Q74 54 82 44L101 21" stroke="#434a43" stroke-width="1.15"/>
+      <path d="M101 23L117 60" stroke-width="5.4"/><path d="M104 34L112 52" stroke="#8d9890" stroke-width="2.7"/>
+      <path d="M101 23L104 9L114 5M104 9L116 8" stroke-width="3.6"/><path d="M40 13H59M111 5H119" stroke-width="5.4"/>
+      <path d="M105 10Q92 16 105 32" stroke-width=".9"/><path d="M28 62L61 62" stroke-width="1.8"/>
+      <circle cx="61" cy="61" r="7" stroke-width="2.2"/><path d="M61 61l7 9h7" stroke-width="2.5"/>
+    </g>
+    <g id="bike-logo" transform="translate(85 41) rotate(-52)">
+      <text x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="12.2" font-weight="950" font-family="Arial,Helvetica,sans-serif" textLength="41" lengthAdjust="spacingAndGlyphs">POGON</text>
+    </g>
+  </g></g>
+</g>
+</g>
+</svg><div class="scene-top"><div><div class="tiny" data-t="Pređena udaljenost">Pređena udaljenost</div><div class="scene-score"><span id="sceneScore">0</span> <small>km</small></div></div><span class="rise" id="rise"></span></div><div class="scene-bottom"><span class="scene-tag" id="sceneTag"></span><span class="tiny" id="scenePct"></span></div></div><div class="route-legend"><span data-t="Domet današnje vožnje">Domet današnje vožnje</span><strong><span id="routeScore">0</span> / 110 km</strong></div>
+<div class="battery"><span class="battery-icon" aria-hidden="true"><i id="batteryFill"></i></span><div id="cells" class="cells" aria-label="Rezultati po pitanjima"></div><span id="roundCounter" class="counter"></span></div></section>
+<section class="card hero" id="intro"><div class="hero-top"><p class="eyebrow" data-t="Dnevni izazov">Dnevni izazov</p><h1 class="title" id="mainTitle">UZBRDO</h1><h2 class="tagline" data-t="Koliko daleko možeš?">Koliko daleko možeš?</h2></div><div class="hero-bottom"><button id="start" class="primary"><span id="startText" data-t="Kreni">Kreni</span><span class="arrow">→</span></button><p class="intro-caption" data-t="7 pitanja. Jedna vožnja. Svaki dan.">7 pitanja. Jedna vožnja. Svaki dan.</p><div id="previewControls" class="preview"><span data-t="Probna verzija: pitanja za odobrenje">Probna verzija: pitanja za odobrenje</span><select id="demoSelect" aria-label="Izaberi probnu vožnju"></select></div></div></section>
+<section class="card" id="play" hidden><div class="qmeta"><span class="category"><span class="category-symbol" id="categorySymbol"></span><span id="category"></span></span><span class="tiny muted" id="questionNumber"></span></div><h2 class="question" id="question" tabindex="-1"></h2><form id="answerForm" novalidate><label for="answer" class="input-label" data-t="Tvoj odgovor">Tvoj odgovor</label><div class="input-wrap"><input id="answer" autocomplete="off" inputmode="decimal" maxlength="30" placeholder="0" aria-describedby="unit inputError"><span class="unit" id="unit"></span></div><p id="inputError" class="error" role="alert" hidden></p><button class="primary" type="submit"><span data-t="Potvrdi odgovor">Potvrdi odgovor</span><span class="arrow">→</span></button></form><p class="preview-note" data-t="Ne moraš da znaš tačan broj. Proceni!">Ne moraš da znaš tačan broj. Proceni!</p></section>
+<section class="card" id="reveal" hidden><div class="qmeta"><span class="category" id="revealCategory"></span><span class="tiny muted" id="revealRound"></span></div><h2 class="question" id="revealQuestion" tabindex="-1"></h2><div class="comparison"><div class="values"><div><p class="value-label" data-t="Tvoj odgovor">Tvoj odgovor</p><div class="value" id="guessValue"></div></div><div><p class="value-label" data-t="Tačan odgovor">Tačan odgovor</p><div class="value actual" id="actualValue"></div></div></div><div class="warmth" id="warmth" role="meter" aria-labelledby="warmthTitle" aria-valuemin="0" aria-valuemax="125"><div class="warmth-head"><span id="warmthTitle" data-t="Koliko si blizu?">Koliko si blizu?</span><strong class="warmth-status" id="warmthLabel" aria-live="polite"></strong></div><div class="warmth-meter" id="warmthMeter" aria-hidden="true"><i class="warmth-fill" id="warmthFill"></i><i class="warmth-marker" id="warmthMarker"></i></div><div class="warmth-scale" aria-hidden="true"><span data-t="Hladno">Hladno</span><span data-t="Mlako">Mlako</span><span data-t="Toplo">Toplo</span><span data-t="Vrelo">Vrelo</span></div></div></div><div class="reveal-head"><h3 class="feedback" id="feedback"></h3><div class="gain"><span id="gain"></span> <small>km</small></div></div><p class="accuracy" id="accuracy"></p><p class="fact"><span id="fact"></span><a id="source" target="_blank" rel="noopener noreferrer"></a></p><button class="primary" id="next"><span id="nextText"></span><span class="arrow">→</span></button></section>
+<section class="card" id="finish" hidden><p class="eyebrow" data-t="Završena vožnja">Završena vožnja</p><h2 class="result-heading" data-t="Tvoj rezultat">Tvoj rezultat</h2><div class="big-score" tabindex="-1"><span id="total"></span> <small>km</small></div><p class="rank" id="rank"></p><section class="score-distribution" id="scoreDistribution" hidden aria-labelledby="scoreDistributionTitle"><div class="score-distribution-head"><span id="scoreDistributionTitle"></span><span class="score-distribution-note" id="scoreDistributionNote"></span></div><svg id="scoreDistributionChart" viewBox="0 0 520 152" role="img"></svg><p class="score-percentile" id="scorePercentile" aria-live="polite"></p></section><div class="stats"><div class="stat"><b id="streak"></b><span data-t="Dana u nizu">Dana u nizu</span></div><div class="stat"><b id="best"></b><span data-t="Rekord (km)">Rekord (km)</span></div><div class="stat"><b id="played"></b><span data-t="Vožnji">Vožnji</span></div></div><div class="share-card"><b id="shareHeadline"></b><div class="squares" id="squares" aria-label="Rezultati sedam pitanja"></div><div class="share-url">ridepogon.com/uzbrdo</div></div><div class="share-actions"><button id="share" class="primary"><span data-t="Podeli">Podeli</span><span class="arrow">↗</span></button><button id="copy" class="secondary" data-t="Kopiraj">Kopiraj</button></div><textarea id="shareFallback" class="share-text" readonly hidden aria-label="Rezultat za kopiranje"></textarea><p id="shareStatus" class="share-status" role="status"></p><div class="next-day"><span data-t="Sledeća vožnja za">Sledeća vožnja za</span><b id="countdown">--:--:--</b></div><button id="newDay" class="secondary" hidden data-t="Nova vožnja je spremna">Nova vožnja je spremna</button><button id="replay" class="secondary" style="margin-top:12px;width:100%" data-t="Ponovi probnu vožnju">Ponovi probnu vožnju</button><a class="cta" href="https://wa.me/381631505003?text=Zdravo%2C%20igrao%20sam%20Uzbrdo%20i%20%C5%BEelim%20da%20zaka%C5%BEem%20test%20vo%C5%BEnju." id="testRide" target="_blank" rel="noopener"><span><span data-t="Probaj i pravu vožnju.">Probaj i pravu vožnju.</span><small data-t="Zakaži test vožnju preko WhatsApp-a.">Zakaži test vožnju preko WhatsApp-a.</small></span><span>↗</span></a></section>
+<section class="card unavailable" id="unavailable" hidden><h1 data-t="Pripremamo vožnju.">Pripremamo vožnju.</h1><p data-t="Današnja pitanja još nisu objavljena. Navrati kasnije.">Današnja pitanja još nisu objavljena. Navrati kasnije.</p><button class="secondary" id="retryDay" data-t="Osveži stranicu">Osveži stranicu</button></section>
+</div><footer class="footer"><span data-t="Pogon">Pogon</span><div class="footer-tools"><button id="analyticsOpen" data-t="Probna statistika">Probna statistika</button><a href="/privatnost" target="_blank" rel="noopener" data-t="Privatnost">Privatnost</a></div></footer></main>
+<dialog class="dialog" id="help"><h2 data-t="Kako se igra?">Kako se igra?</h2><ol><li data-t="Sedam pitanja. Svaki odgovor je broj.">Sedam pitanja. Svaki odgovor je broj.</li><li data-t="Svako pitanje nosi do 125 poena. Ukupno 875 poena donosi maksimalnih 110 km. Tačan odgovor daje oko 15,7 km.">Svako pitanje nosi do 125 poena. Ukupno 875 poena donosi maksimalnih 110 km. Tačan odgovor daje oko 15,7 km.</li><li data-t="Svi igraju ista pitanja. Nova vožnja stiže u ponoć po vremenu u Srbiji.">Svi igraju ista pitanja. Nova vožnja stiže u ponoć po vremenu u Srbiji.</li><li data-t="Nema naloga ni vremenske kazne. Tvoj rezultat ostaje u pregledaču.">Nema naloga ni vremenske kazne. Tvoj rezultat ostaje u pregledaču.</li></ol><p data-t="Udaljenost je rezultat igre, a ne garancija stvarnog dometa bicikla.">Udaljenost je rezultat igre, a ne garancija stvarnog dometa bicikla.</p><button class="primary" id="helpClose" data-t="Razumem">Razumem</button></dialog>
+<dialog class="dialog" id="analyticsDialog"><h2 data-t="Probna statistika">Probna statistika</h2><p data-t="Ovo su samo lokalni događaji za testiranje. Ništa se ne šalje na server.">Ovo su samo lokalni događaji za testiranje. Ništa se ne šalje na server.</p><pre id="analyticsLog" style="font:12px/1.7 monospace;white-space:pre-wrap;max-height:260px;overflow:auto"></pre><button class="primary" id="analyticsClose" data-t="Zatvori">Zatvori</button></dialog>
+<script id="bank" type="application/json">{"version":1,"mode":"preview","timezone":"Europe/Belgrade","days":[{"date":"2026-11-29","number":1,"questions":[{"id":"p-sindjelici","category":"popkultura","q":"Koje godine je počelo emitovanje serije „Sinđelići“?","answer":2013,"unit":"godina","scoring":"years","fact":"Prva epizoda emitovana je u oktobru 2013. godine.","source":"https://emotion.rs/portfolio/sindjelici/"},{"id":"h-cer","category":"istorija","q":"Koje godine je održana Cerska bitka?","answer":1914,"unit":"godina","scoring":"years","fact":"Smatra se prvom savezničkom pobedom u Prvom svetskom ratu.","source":"https://www.mod.gov.rs/eng/7025/obelezena-100-godisnjica-cerske-bitke-7025"},{"id":"e-lidl-staff","category":"procena","q":"Koliko zaposlenih je Lidl Srbija imao 2025. godine?","answer":3520,"unit":"zaposlenih","scoring":"ratio","fact":"Prema podacima APR-a, Lidl Srbija je 2025. bio među 20 najvećih poslodavaca u Srbiji.","source":"https://firme.biznisprice.com/najvece/zaposleni"},{"id":"g-avala","category":"opste","q":"Koliko metara je visok Avalski toranj? Zaokruži na ceo metar.","answer":205,"unit":"m","scoring":"ratio","fact":"Visina tornja je 204,68 m.","source":"https://www.beograd.rs/lat/zivot-u-beogradu/beogradska-riznica/a86590/Avalski-toranj-jedinstvena-znamenitost-glavnog-grada.html"},{"id":"p-molitva","category":"popkultura","q":"Koje godine je Marija Šerifović pobedila na Evroviziji?","answer":2007,"unit":"godina","scoring":"years","fact":"Pobeda pesme „Molitva“ dovela je Evroviziju u Beograd 2008. godine.","source":"https://eurovision.tv/video/marija-serifovic-molitva-serbia-2007-eurovision-song-contest"},{"id":"h-uprising","category":"istorija","q":"Koje godine je počeo Prvi srpski ustanak?","answer":1804,"unit":"godina","scoring":"years","fact":"Ustanak je predvodio Karađorđe.","source":"https://www.beograd.rs/en/discover-belgrade/a2014/History.html"},{"id":"b-instagram","category":"biznis","q":"Za koliko miliona dolara je Facebook najavio kupovinu Instagrama 2012. godine?","answer":1000,"unit":"miliona dolara","scoring":"ratio","fact":"Cena od oko milijardu dolara plaćena je kombinacijom gotovine i Facebook akcija.","source":"https://about.fb.com/news/2012/04/facebook-to-acquire-instagram/"}]},{"date":"2026-11-30","number":2,"questions":[{"id":"h-tesla","category":"istorija","q":"Koje godine je osnovan Muzej Nikole Tesle u Beogradu?","answer":1952,"unit":"godina","scoring":"years","fact":"Muzej čuva Teslinu zaostavštinu.","source":"https://tesla-museum.org/en/museum/history/"},{"id":"g-mars","category":"opste","q":"Koliko zemaljskih dana traje jedna godina na Marsu?","answer":687,"unit":"dana","scoring":"ratio","fact":"Mars obiđe Sunce za skoro dve zemaljske godine.","source":"https://science.nasa.gov/mars/facts/"},{"id":"f-nbs-note","category":"finansije","q":"Koliko dinara je vredela prva papirna novčanica izdata nakon osnivanja Privilegovane narodne banke Kraljevine Srbije?","answer":100,"unit":"dinara","scoring":"ratio","fact":"Prva papirna novčanica bila je plativa u zlatu.","source":"https://www.nbs.rs/en/novac-i-placanja/numizmatika_str/istorijat-novca/"},{"id":"h-olympics","category":"istorija","q":"Koje godine su održane prve moderne Olimpijske igre?","answer":1896,"unit":"godina","scoring":"years","fact":"Domaćin je bila Atina.","source":"https://www.olympics.com/ioc/history"},{"id":"g-avala-old","category":"opste","q":"Koje godine je otvoren novi Avalski toranj?","answer":2010,"unit":"godina","scoring":"years","fact":"Novi toranj je replika prethodnog, ali je viši.","source":"https://www.beograd.rs/lat/zivot-u-beogradu/beogradska-riznica/a86590/Avalski-toranj-jedinstvena-znamenitost-glavnog-grada.html"},{"id":"f-compound2","category":"finansije","q":"Uložiš 50.000 dinara uz 4% godišnje kamate. Koliko imaš posle dve godine uz godišnje ukamaćivanje, bez poreza i naknada?","answer":54080,"unit":"dinara","scoring":"ratio","fact":"50.000 × 1,04² = 54.080 dinara.","source":"https://www.consumerfinance.gov/ask-cfpb/how-does-compound-interest-work-en-1683/"},{"id":"b-telekom","category":"biznis","q":"Koje godine je osnovan Telekom Srbija?","answer":1997,"unit":"godina","scoring":"years","fact":"Mobilne usluge pokrenute su 1998. godine.","source":"https://telekomsrbija.com/sr/o-nama/prekretnice-u-poslovanju/"}]},{"date":"2026-12-01","number":3,"questions":[{"id":"h-school","category":"istorija","q":"Koje godine je osnovana Velika škola u Beogradu?","answer":1808,"unit":"godina","scoring":"years","fact":"Osnovao ju je Dositej Obradović.","source":"https://www.beograd.rs/en/discover-belgrade/a2014/History.html"},{"id":"g-moon-radius","category":"opste","q":"Koliki je približan poluprečnik Meseca u kilometrima?","answer":1740,"unit":"km","scoring":"ratio","fact":"Mesec je uži od trećine Zemlje.","source":"https://science.nasa.gov/moon/facts/"},{"id":"f-bank","category":"finansije","q":"Koje godine je osnovana Privilegovana narodna banka Kraljevine Srbije?","answer":1884,"unit":"godina","scoring":"years","fact":"Nakon osnivanja pojavile su se prve papirne novčanice.","source":"https://www.nbs.rs/en/novac-i-placanja/numizmatika_str/istorijat-novca/"},{"id":"h-museum","category":"istorija","q":"Koje godine je osnovan Narodni muzej u Beogradu?","answer":1844,"unit":"godina","scoring":"years","fact":"Narodni muzej je osnovan u 19. veku.","source":"https://www.beograd.rs/en/discover-belgrade/a2014/History.html"},{"id":"g-mars-day","category":"opste","q":"Koliko približno sati traje jedan Marsov dan? Zaokruži na ceo sat.","answer":25,"unit":"sati","scoring":"ratio","fact":"Marsov dan traje oko 24,6 sati.","source":"https://science.nasa.gov/mars/facts/"},{"id":"f-euro-notes","category":"finansije","q":"Koliko različitih apoena novčanica je imala prva serija evra iz 2002. godine?","answer":7,"unit":"apoena","scoring":"count","fact":"Apoeni: 5, 10, 20, 50, 100, 200 i 500 evra.","source":"https://www.ecb.europa.eu/euro/banknotes/current/html/index.en.html"},{"id":"b-nis","category":"biznis","q":"Koje godine je osnovano preduzeće za istraživanje i proizvodnju nafte od kojeg NIS računa početke svog razvoja?","answer":1949,"unit":"godina","scoring":"years","fact":"Prvo nalazište prirodnog gasa u Srbiji otkriveno je pet meseci kasnije.","source":"https://www.nis.rs/en/history"}]}]}</script><script>/* Pure gameplay functions; scoring deliberately independent of speed. */
+(function(root){
+const CATEGORIES=['istorija','opste','finansije','biznis','popkultura','procena'];
+const MAX=125, TOTAL=875, RANGE_KM=110, TZ='Europe/Belgrade';
+const dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+function dayKey(ms=Date.now()){const p=Object.fromEntries(dayFmt.formatToParts(ms).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`;}
+function shiftDay(key,n){return new Date(Date.parse(key+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);}
+function nextMidnight(ms=Date.now()){const key=dayKey(ms);let low=ms,high=ms+27*3600000;while(high-low>1){const mid=Math.floor((low+high)/2);if(dayKey(mid)===key)low=mid;else high=mid;}return high;}
+function parseGuess(value){let s=String(value).trim().replace(/[\s\u00a0\u202f]/g,'');if(!s)return null;
+if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');else if(/^\d+(?:[.,]\d+)?$/.test(s))s=s.replace(',','.');else return null;
+const x=Number(s);return Number.isFinite(x)&&x>=0&&x<=1e15?x:null;}
+// 125 points per question; equal weight across all seven. Convert cumulative points to km.
+function score(guess,q){if(!Number.isFinite(guess)||guess<0)return 0;const a=q.answer;if(guess===a)return MAX;let base,near=false;if(q.scoring==='years'){base=100*Math.exp(-Math.abs(guess-a)/25);}else if(a>0&&guess>0){base=100*Math.exp(-2*Math.abs(Math.log(guess/a)));near=Math.abs(guess-a)/a<=.01;}else if(a===0){base=100*Math.exp(-Math.abs(guess));}else return 0;return Math.max(0,Math.min(MAX-1,Math.round(base)+(near?25:0)));}
+function km(points){return Math.round(Math.max(0,Math.min(TOTAL,points))*RANGE_KM/TOTAL*10)/10;}
+function gain(previous,current){return Math.round((km(current)-km(previous))*10)/10;}
+function band(points){return points>=80?'good':points>=40?'mid':'low';}
+function achievement(points){const d=km(points);return d===110?'Pun domet':d>=85?'Duga vožnja':d>=55?'Odličan tempo':d>=25?'Dobar start':'Prvi kilometri';}
+function validateBank(bank){if(bank.timezone!==TZ||!Array.isArray(bank.days))throw Error('Neispravan format pitanja');const dates=new Set(),ids=new Set(),numbers=new Set();for(const d of bank.days){if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||dates.has(d.date)||!Number.isSafeInteger(d.number)||numbers.has(d.number)||d.questions.length!==7)throw Error('Neispravan set');const sc=d.scoreCrowd;if(sc&&(!Number.isFinite(sc.mu)||sc.mu<0||sc.mu>TOTAL||!Number.isFinite(sc.sigma)||sc.sigma<=0||(sc.n!==undefined&&(!Number.isSafeInteger(sc.n)||sc.n<1))))throw Error('Neispravna raspodela rezultata');dates.add(d.date);numbers.add(d.number);for(const q of d.questions){if(ids.has(q.id)||!Number.isFinite(q.answer)||q.answer<=0||!['years','ratio','count'].includes(q.scoring)||!q.q||!q.unit||!q.fact||!/^https:\/\//.test(q.source))throw Error('Neispravno pitanje');ids.add(q.id);if(!CATEGORIES.includes(q.category))throw Error('Neispravne kategorije');}}return true;}
+function streak(days,key){let n=0;while(days[key]?.done){n++;key=shiftDay(key,-1);}return n;}
+const map={a:'а',b:'б',v:'в',g:'г',d:'д',đ:'ђ',e:'е',ž:'ж',z:'з',i:'и',j:'ј',k:'к',l:'л',lj:'љ',m:'м',n:'н',nj:'њ',o:'о',p:'п',r:'р',s:'с',t:'т',ć:'ћ',u:'у',f:'ф',h:'х',c:'ц',č:'ч',dž:'џ',š:'ш'};
+function cyr(s){return String(s).replace(/dž|lj|nj|[abvgdđežzijklmnoprstćufhcčš]/gi,x=>{const y=map[x.toLowerCase()];return x[0]===x[0].toUpperCase()?y.toUpperCase():y;});}
+const api={MAX,TOTAL,RANGE_KM,TZ,km,gain,dayKey,shiftDay,nextMidnight,parseGuess,score,band,achievement,validateBank,streak,cyr};if(typeof module!=='undefined')module.exports=api;else root.UzbrdoCore=api;
+})(globalThis);
+</script><script>(()=>{
+'use strict';
+const C=UzbrdoCore,$=id=>document.getElementById(id),bank=JSON.parse($('bank').textContent),preview=bank.mode==='preview';C.validateBank(bank);
+const KEY='pogon-uzbrdo-v2-'+(preview?'preview':'live'),EVENT_KEY=KEY+'-events';
+const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f;}catch{return f;}};const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+let saved=get(KEY,{days:{},script:'lat'});if(!saved?.days)saved={days:{},script:'lat'};saved.visitorId||=globalThis.crypto?.randomUUID?.()||'local-'+Math.random().toString(36).slice(2);let events=get(EVENT_KEY,[]);if(!Array.isArray(events))events=[];
+let script=saved.script==='cyr'?'cyr':'lat',day,state,stage='intro',frame=0,displayed=0,lastDate=C.dayKey(),draft='';const cats={istorija:['Istorija','◷'],opste:['Opšte znanje','◎'],finansije:['Finansije','◈'],biznis:['Biznis','▦'],popkultura:['Pop kultura','♫'],procena:['Procena','≈']};const tr=s=>script==='cyr'?C.cyr(s):s;const fmt=x=>new Intl.NumberFormat('sr-Latn-RS',{maximumFractionDigits:6}).format(x);const number=()=>day?String(day.number).padStart(3,'0'):'---';const total=()=>state?.answers.reduce((a,x)=>a+x.points,0)||0;const label=(id,s)=>$(id).textContent=tr(s);const persist=()=>put(KEY,saved);
+function record(event,extra={}){events.push({event,visitor_id:saved.visitorId,ride:day?.number??null,date:day?.date??null,at:new Date().toISOString(),preview,...extra});events=events.slice(-300);put(EVENT_KEY,events);if(!preview)window.dispatchEvent(new CustomEvent('pogon:uzbrdo-event',{detail:{event,ride:day?.number??null,date:day?.date??null,...extra}}));}
+function normalize(s){if(!s||!Array.isArray(s.answers))return null;const valid=[];for(let i=0;i<Math.min(7,s.answers.length);i++){const x=s.answers[i],q=day.questions[i];if(x.id!==q.id||!Number.isFinite(x.guess)||x.guess<0)break;valid.push({id:q.id,guess:x.guess,points:C.score(x.guess,q)});}return {started:!!s.started||valid.length>0,answers:valid,phase:s.phase==='reveal'&&valid.length?'reveal':'play',done:!!s.done&&valid.length===7};}
+function language(){document.documentElement.lang=script==='cyr'?'sr-Cyrl':'sr-Latn';$('latin').setAttribute('aria-pressed',script==='lat');$('cyrillic').setAttribute('aria-pressed',script==='cyr');for(const node of document.querySelectorAll('[data-t]'))node.textContent=tr(node.dataset.t);label('mainTitle','UZBRDO');}
+function showDay(target){held=0;freshReveal=false;stopReveal();day=target||null;draft='';if(!day){state=null;stage='unavailable';render();return;}state=normalize(saved.days[day.date])||{started:false,answers:[],phase:'play',done:false};saved.days[day.date]=state;stage=state.done?'finish':state.started?state.phase:'intro';if(state.answers.length===7&&stage==='play'){state.done=true;stage='finish';}persist();displayed=total();$('demoSelect').value=day.date;render();}
+function findDay(){return bank.days.find(d=>d.date===C.dayKey())||(preview?bank.days[0]:null);}
+function progress(){const n=state?.answers.length||0,cells=$('cells');cells.replaceChildren();for(let i=0;i<7;i++){const a=state?.answers[i],cell=document.createElement('span');const pend=freshReveal&&i===n-1;cell.className=a&&!pend?C.band(a.points):pend?'current pulse':i===n?'current':'';cell.setAttribute('aria-label',`${i+1}: ${a?fmt(C.km(a.points))+' km':tr('Nije odgovoreno')}`);cells.append(cell);}$('roundCounter').textContent=`${n} / 7`;}
+const trail=$('trail'),len=trail.getTotalLength();$('trailFill').style.strokeDasharray=String(len);
+// SVG y increases downward, so a positive angle rotates clockwise. The bike faces right.
+// Both wheels roll at the same speed. Rotation is derived from forward distance, not a repeating GIF.
+const BIKE_SCALE=.65,WHEEL_RADIUS=23*BIKE_SCALE;
+// Camera: zooms the whole scene. The view is 560x244; (x,y) is the scene point shown at the centre.
+const VIEW_W=560,VIEW_H=244,FULL_VIEW={z:1,x:VIEW_W/2,y:VIEW_H/2};let cam={...FULL_VIEW},camFrame=0,holdTimer=0;
+const easeInOut=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,easeOut=k=>1-Math.pow(1-k,3);
+function setCamera(v){
+  const z=Math.max(1,v.z),hw=VIEW_W/2/z,hh=VIEW_H/2/z;
+  cam={z,x:Math.max(hw,Math.min(VIEW_W-hw,v.x)),y:Math.max(hh,Math.min(VIEW_H-hh,v.y))};
+  $('camera').setAttribute('transform',cam.z===1?'':`translate(${VIEW_W/2} ${VIEW_H/2}) scale(${cam.z}) translate(${-cam.x} ${-cam.y})`);
+}
+function tweenCamera(to,ms,done){
+  cancelAnimationFrame(camFrame);const from={...cam},t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/ms),e=easeInOut(k);setCamera({z:from.z+(to.z-from.z)*e,x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e});if(k<1)camFrame=requestAnimationFrame(step);else done?.();};
+  camFrame=requestAnimationFrame(step);
+}
+function popScore(){const el=document.querySelector('.scene-score');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+function resetCamera(){cancelAnimationFrame(camFrame);clearTimeout(holdTimer);setCamera(FULL_VIEW);}
+// Ride camera: fixed zoom, centred a little ahead of and above the bike.
+const RIDE_ZOOM=2.6,distanceOf=m=>len*Math.max(0,Math.min(1,m/C.TOTAL));
+// lead > 0 puts the camera ahead of the bike (bike sits left of centre); lead < 0 lets the bike pass the centre.
+function focusAt(distance,lead=0){const p=trail.getPointAtLength(Math.max(0,Math.min(len,distance+lead)));return{z:RIDE_ZOOM,x:p.x,y:p.y-18};}
+function positionBike(distance){
+  const p=trail.getPointAtLength(distance),before=trail.getPointAtLength(Math.max(0,distance-5)),after=trail.getPointAtLength(Math.min(len,distance+5));
+  const dx=after.x-before.x,dy=after.y-before.y,facing=Math.max(-1,Math.min(1,dx/(Math.hypot(dx,dy)||1)*2.5))||.01;
+  let angle=Math.atan2(dy,dx)*180/Math.PI;if(dx<0)angle=((angle-180)+540)%360-180; // mirrored bike: measure from the leftward direction
+  const pitch=Math.max(-13,Math.min(13,angle));
+  $('rider').setAttribute('transform',`translate(${p.x} ${p.y})`);$('bike-pitch').setAttribute('transform',`rotate(${pitch}) scale(${facing} 1)`);
+  // when the bike is mirrored, un-mirror the POGON lettering so it stays readable
+  $('bike-logo').setAttribute('transform',facing<0?'translate(85 41) rotate(-52) scale(-1 1)':'translate(85 41) rotate(-52)');
+  $('speed').setAttribute('transform',`scale(${facing<0?-.585:.585} .585)`);
+  const rotation=distance/WHEEL_RADIUS*180/Math.PI;
+  $('frontWheel').setAttribute('transform',`rotate(${rotation})`);$('rearWheel').setAttribute('transform',`rotate(${rotation})`);
+}
+function paint(m){
+  displayed=m;const pct=Math.max(0,Math.min(1,m/C.TOTAL)),distance=len*pct;
+  $('sceneScore').textContent=fmt(C.km(m));$('routeScore').textContent=fmt(C.km(m));$('scenePct').textContent=Math.round(pct*100)+'%';
+  $('trailFill').style.strokeDashoffset=String(len-distance);$('batteryFill').style.width=(pct*100)+'%';$('rider').style.opacity='1';positionBike(distance);
+  label('sceneTag',C.achievement(m));
+}
+// A short forward-only idle ride. It never adds points. Fade at the loop boundary rather than reversing the wheels.
+function animateIntro(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const start=performance.now(),duration=4400;
+  function tick(t){if(stage!=='intro')return;const elapsed=(t-start)%duration,phase=elapsed/duration;
+    positionBike(Math.max(0,phase)*140);$('rider').style.opacity=String(Math.max(0,Math.min(1,elapsed/400,(duration-elapsed)/500)));
+    frame=requestAnimationFrame(tick);
+  }frame=requestAnimationFrame(tick);
+}
+function animateTo(target){cancelAnimationFrame(frame);if(matchMedia('(prefers-reduced-motion: reduce)').matches||target===displayed){resetCamera();paint(target);return;}const from=displayed,start=performance.now();function tick(t){const x=Math.min(1,(t-start)/1250);paint(from+(target-from)*easeOut(x));if(x<1)frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);}
+// The answer ride: one clock from the moment the answer is submitted, 2 s in total.
+// Every phase is pinned to that clock, so a slow frame never pushes the end later.
+const RIDE={zoomIn:350,rideEnd:1250,holdEnd:1450,end:2000};let revealT0=0;
+function cinematicRide(from,target){
+  cancelAnimationFrame(frame);cancelAnimationFrame(camFrame);clearTimeout(holdTimer);
+  const T0=revealT0,cam0={...cam},d0=distanceOf(from),d1=distanceOf(target),lead=Math.min(45,(d1-d0)/2),start=focusAt(d0,lead),end=focusAt(d1,-lead),mix=(a,b,e)=>({z:a.z+(b.z-a.z)*e,x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e});
+  function tick(t){
+    const el=t-T0;
+    if(el<RIDE.zoomIn){setCamera(mix(cam0,start,easeInOut(el/RIDE.zoomIn)));paint(from);}           // bike gets bigger
+    else if(el<RIDE.rideEnd){const e=easeOut((el-RIDE.zoomIn)/(RIDE.rideEnd-RIDE.zoomIn)),m=from+(target-from)*e;setCamera(focusAt(distanceOf(m),lead*(1-2*e)));paint(m);} // bike crosses the frame while the camera pans // bike rides
+    else if(el<RIDE.holdEnd){setCamera(end);paint(target);}                                          // short hold
+    else if(el<RIDE.end){setCamera(mix(end,FULL_VIEW,easeInOut((el-RIDE.holdEnd)/(RIDE.end-RIDE.holdEnd))));paint(target);} // zoom out
+    else{setCamera(FULL_VIEW);paint(target);popScore();return;}                                       // exact score
+    frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+}
+function render({animate=false,focus=false}={}){if(stage!=='reveal')$('rise').classList.remove('show');language();for(const k of ['intro','play','reveal','finish','unavailable'])$(k).hidden=k!==stage;$('layout').dataset.stage=stage;$('previewControls').hidden=!preview;$('replay').hidden=!preview;$('analyticsOpen').hidden=!preview;$('dateLabel').textContent=day?new Intl.DateTimeFormat(script==='cyr'?'sr-Cyrl-RS':'sr-Latn-RS',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(day.date+'T12:00:00Z')):'';label('rideLabel',`Vožnja #${number()}`);progress();if(animate)animateTo(total());else{cancelAnimationFrame(frame);resetCamera();paint(total()-held);if(stage==='intro')animateIntro();}
+if(stage==='play'){const i=state.answers.length,q=day.questions[i];label('category',cats[q.category][0]);$('categorySymbol').textContent=cats[q.category][1];label('questionNumber',`Pitanje ${i+1} / 7`);label('question',q.q);$('unit').textContent=['km','m'].includes(q.unit)?q.unit:tr(q.unit);$('answer').value=draft;$('inputError').hidden=true;if(focus)$('question').focus({preventScroll:true});}
+if(stage==='reveal'){const i=state.answers.length-1,q=day.questions[i],r=state.answers[i],m=r.points;label('revealCategory',cats[q.category][0]);label('revealRound',`Pitanje ${i+1} / 7`);label('revealQuestion',q.q);label('feedback',m===C.MAX?'Pogođeno!':m>=120?'Skoro pogođeno!':m>=80?'Odlična procena!':m>=40?'Solidna procena!':'Sledeća prilika!');$('gain').textContent='+'+fmt(C.gain(total()-m,total()));$('accuracy').textContent=tr('Osvojeni poeni: ')+m+' / '+C.MAX;$('guessValue').textContent=q.scoring==='years'?String(r.guess):fmt(r.guess);$('actualValue').textContent=q.scoring==='years'?String(q.answer):fmt(q.answer);label('fact',q.fact);$('source').href=q.source;$('source').textContent=tr('Izvor: ')+new URL(q.source).hostname.replace(/^www\./,'')+' ↗';label('nextText',i===6?'Vidi rezultat':'Dalje');if(focus)$('revealQuestion').focus({preventScroll:true});questionReveal(q,r,freshReveal);}
+if(stage==='finish'){const sum=total();$('total').textContent=fmt(C.km(sum));label('rank','Nivo: '+C.achievement(sum));renderScoreDistribution(sum);$('streak').textContent=C.streak(saved.days,day.date);const done=Object.values(saved.days).filter(d=>d?.done&&Array.isArray(d.answers));$('best').textContent=fmt(C.km(Math.max(sum,...done.map(d=>d.answers.reduce((a,r)=>a+(Number(r.points)||0),0)))));$('played').textContent=done.length;label('shareHeadline',`Uzbrdo #${number()} 🚲 ${fmt(C.km(sum))} / 110 km`);$('squares').replaceChildren();state.answers.forEach((r,i)=>{const d=document.createElement('span');d.className=C.band(r.points);d.textContent=String(i+1);d.setAttribute('aria-label',`${i+1}: ${fmt(C.km(r.points))} km`);$('squares').append(d);});$('shareFallback').hidden=true;$('shareStatus').textContent='';updateClock();if(focus)document.querySelector('.big-score').focus({preventScroll:true});}}
+
+/* uzbrdo-reveal-v2: dramatic answer warmth + final-score distribution */
+let held=0,freshReveal=false,revealBusy=false,revealRaf=0,revealTimers=[],revealKey='',landed=true,landFn=null,revealEpoch=0;
+let soundOn=saved.sound!==false,actx=null;
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const later=(ms,f)=>revealTimers.push(setTimeout(f,ms));
+function stopReveal(){
+  revealEpoch++;revealTimers.forEach(clearTimeout);revealTimers=[];cancelAnimationFrame(revealRaf);revealRaf=0;revealBusy=false;
+  document.querySelector('.visual')?.classList.remove('boost');$('rise')?.classList.remove('show');
+  document.querySelectorAll('.confetti').forEach(c=>c.remove());navigator.vibrate?.(0);
+}
+function finishReveal(){if(revealBusy&&landFn)landFn(true);}
+function tone(f,d,type,vol,slide){
+  if(!soundOn)return;
+  try{
+    actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
+    g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.03);
+  }catch{}
+}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function seeded(seed){return()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x));}
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+function warmthState(points){
+  if(points===C.MAX)return{label:'Pogodak!',level:'hit'};
+  if(points>=120)return{label:'Vrelo',level:'hot'};
+  if(points>=80)return{label:'Toplo',level:'warm'};
+  if(points>=40)return{label:'Mlako',level:'mild'};
+  return{label:'Hladno',level:'cold'};
+}
+// Real aggregate data belongs to the day: `"scoreCrowd":{"mu":520,"sigma":118,"n":824}`.
+// mu and sigma use total points (0..875). Preview uses a stable labelled simulation.
+function scoreModel(d){
+  const c=d?.scoreCrowd;
+  if(c&&Number.isFinite(c.mu)&&c.mu>=0&&c.mu<=C.TOTAL&&Number.isFinite(c.sigma)&&c.sigma>0)return{mu:c.mu,sigma:c.sigma,n:c.n,real:true};
+  if(!preview)return null;
+  const r=seeded(hashStr(d.date+':score-total'));
+  return{mu:7*(68+12*r()),sigma:Math.sqrt(7)*(36+10*r()),n:null,real:false};
+}
+function renderScoreDistribution(sum){
+  const section=$('scoreDistribution'),svg=$('scoreDistributionChart'),note=$('scoreDistributionNote'),rank=$('scorePercentile'),M=scoreModel(day);
+  if(!M){section.hidden=true;svg.replaceChildren();svg.removeAttribute('aria-label');note.textContent='';rank.textContent='';return;}
+  section.hidden=false;label('scoreDistributionTitle','Raspodela završnih rezultata');
+  note.textContent=M.real&&M.n?fmt(M.n)+' '+tr('igrača'):M.real?'':tr('probni podaci');note.hidden=!note.textContent;
+  const VW=Math.max(260,Math.round(svg.getBoundingClientRect().width)||520);svg.setAttribute('viewBox','0 0 '+VW+' 152');
+  const X0=14,X1=VW-14,BASE=128,H=88,xOf=v=>X0+Math.max(0,Math.min(C.TOTAL,v))/C.TOTAL*(X1-X0),yOf=v=>BASE-H*Math.exp(-.5*((v-M.mu)/M.sigma)**2);
+  let curve='';for(let i=0;i<=140;i++){const v=C.TOTAL*i/140;curve+=(i?'L':'M')+xOf(v).toFixed(1)+' '+yOf(v).toFixed(1);}
+  const area=curve+'L'+X1+' '+BASE+'L'+X0+' '+BASE+'Z';let ticks='';
+  for(let k=0;k<5;k++){const v=C.TOTAL*k/4,label=fmt(C.km(v))+(k===4?' km':'');ticks+=`<text class="c-tick" x="${xOf(v).toFixed(1)}" y="${BASE+17}" text-anchor="${k===0?'start':k===4?'end':'middle'}">${label}</text>`;}
+  const sx=xOf(sum),sy=yOf(sum),pill='Ti',pillW=34,pillY=Math.max(3,sy-29),pillLeft=Math.max(2,Math.min(VW-2-pillW,sx-pillW/2));
+  svg.setAttribute('class','');svg.innerHTML=`<defs><linearGradient id="scoreFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#28563d" stop-opacity=".2"/><stop offset="1" stop-color="#28563d" stop-opacity=".03"/></linearGradient></defs>`+
+    `<path class="c-area" d="${area}" fill="url(#scoreFill)"/><path class="c-curve" d="${curve}" pathLength="1"/><line class="c-base" x1="${X0}" x2="${X1}" y1="${BASE}" y2="${BASE}"/>${ticks}`+
+    `<g class="c-guess"><line class="c-guess-line" x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${BASE}" y2="${sy.toFixed(1)}"/><circle class="c-dot" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6.5"/><g class="c-pill"><rect x="${pillLeft.toFixed(1)}" y="${pillY.toFixed(1)}" width="${pillW}" height="20" rx="10" fill="#222b26"/><text x="${(pillLeft+pillW/2).toFixed(1)}" y="${(pillY+10.5).toFixed(1)}" fill="#fff">${tr(pill)}</text></g></g>`;
+  const low=Phi((0-M.mu)/M.sigma),high=Phi((C.TOTAL-M.mu)/M.sigma),raw=(Phi((sum-M.mu)/M.sigma)-low)/(high-low),pct=Math.max(1,Math.min(99,Math.round(raw*100)));
+  rank.replaceChildren(tr('Bolji rezultat od oko '));const b=document.createElement('b');b.textContent=pct+'%';rank.append(b,tr(' igrača'));
+  svg.setAttribute('aria-label',tr(`Tvoj rezultat je ${fmt(C.km(sum))} km. Bolji rezultat od oko ${pct}% igrača.`));
+  if(reduceMotion())svg.classList.add('drawn','shown','static');else requestAnimationFrame(()=>{if(stage==='finish')svg.classList.add('drawn','shown');});
+}
+function countUp(el,to,ms){const epoch=revealEpoch,t0=performance.now();const f=t=>{if(epoch!==revealEpoch)return;const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent='+'+fmt(Math.round(to*e*10)/10);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+function confetti(fromEl){
+  if(reduceMotion())return;
+  const epoch=revealEpoch;
+  const c=document.createElement('canvas');c.className='confetti';const dpr=Math.min(2,window.devicePixelRatio||1);
+  c.width=innerWidth*dpr;c.height=innerHeight*dpr;document.body.append(c);const x=c.getContext('2d');x.scale(dpr,dpr);
+  const b=fromEl.getBoundingClientRect(),ox=b.left+b.width/2,oy=b.top+b.height/2;
+  const cols=['#7fff00','#28563d','#e6bd60','#222b26','#5e9c69'];
+  const ps=Array.from({length:130},()=>{const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.2,s=6+Math.random()*10;return{x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,w:5+Math.random()*6,h:3+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]};});
+  const t0=performance.now();
+  const f=t=>{if(epoch!==revealEpoch){c.remove();return;}const k=(t-t0)/1800;x.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of ps){p.vy+=.32;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k*k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();}
+    if(k<1)requestAnimationFrame(f);else c.remove();};
+  requestAnimationFrame(f);
+}
+function questionReveal(q,r,animate){
+  const key=day.date+':'+q.id;
+  if(revealBusy&&key===revealKey)return;
+  stopReveal();$('reveal').classList.remove('static');revealKey=key;landed=false;
+  const anim=animate&&!reduceMotion(),yearMode=q.scoring==='years',floor=q.answer/1e4;
+  const sp=v=>yearMode?v:Math.log10(Math.max(v,floor)),inv=v=>yearMode?v:Math.pow(10,v),a=sp(q.answer),g=sp(r.guess);
+  const ansLabel=yearMode?String(q.answer):fmt(q.answer),band=C.band(r.points),heat=warmthState(r.points),heatPct=100*r.points/C.MAX,markerPct=Math.max(2,Math.min(98,heatPct));
+  const card=$('reveal'),fb=$('feedback'),gainEl=$('gain'),val=$('actualValue'),warmth=$('warmth'),fill=$('warmthFill'),marker=$('warmthMarker'),status=$('warmthLabel');
+  card.querySelector('.comparison').classList.remove('jolt');fb.classList.remove('stamp');
+  const setWarmth=final=>{
+    if(!final){warmth.classList.add('scanning');fill.style.width='0%';marker.style.left='50%';status.textContent='';delete status.dataset.level;warmth.removeAttribute('aria-valuenow');warmth.removeAttribute('aria-valuetext');return;}
+    warmth.classList.remove('scanning');fill.style.width=heatPct+'%';marker.style.left=markerPct+'%';status.textContent=tr(heat.label);status.dataset.level=heat.level;
+    warmth.setAttribute('aria-valuenow',String(r.points));warmth.setAttribute('aria-valuetext',tr(`${heat.label}, ${r.points} od ${C.MAX} poena`));
+  };
+  const finalGain=C.gain(total()-r.points,total());
+  const land=quiet=>{
+    if(landed)return;landed=true;stopReveal();if(quiet)card.classList.add('static');
+    setWarmth(true);val.textContent=ansLabel;val.classList.remove('rolling');
+    card.classList.remove('pending');card.removeAttribute('aria-busy');fb.dataset.band=band;
+    const wasFresh=freshReveal;held=0;freshReveal=false;progress();
+    if(quiet){gainEl.textContent='+'+fmt(finalGain);if(wasFresh){cancelAnimationFrame(frame);resetCamera();paint(total());}return;}
+    fb.classList.remove('stamp');void fb.offsetWidth;fb.classList.add('stamp');countUp(gainEl,finalGain,Math.max(150,revealT0+RIDE.rideEnd-performance.now()));
+    if(wasFresh&&finalGain>0){
+      const vis=document.querySelector('.visual');vis.classList.add('boost');later(1300,()=>vis.classList.remove('boost'));
+      const rise=$('rise');rise.textContent='+'+fmt(finalGain)+' km';rise.classList.remove('show');void rise.offsetWidth;rise.classList.add('show');later(1600,()=>rise.classList.remove('show'));
+    }
+    if(band==='good'){tone(660,.09,'triangle',.06);later(90,()=>tone(880,.09,'triangle',.06));later(180,()=>tone(1320,.25,'triangle',.06));}
+    else if(band==='mid'){tone(520,.1,'triangle',.05);later(110,()=>tone(660,.2,'triangle',.05));}
+    else{tone(220,.32,'sawtooth',.035,.55);const cmp=card.querySelector('.comparison');cmp.classList.remove('jolt');void cmp.offsetWidth;cmp.classList.add('jolt');}
+    if(r.points>=110){confetti(gainEl);navigator.vibrate?.([30,40,70]);}else navigator.vibrate?.(band==='low'?90:25);
+  };
+  landFn=land;
+  if(!anim){land(true);return;}
+  revealBusy=true;revealT0=performance.now();if(freshReveal&&finalGain>0)cinematicRide(displayed,total());card.classList.add('pending');card.setAttribute('aria-busy','true');setWarmth(false);
+  val.textContent='?';val.classList.add('rolling');gainEl.textContent='+0';delete fb.dataset.band;
+  later(0,()=>tone(300,.3,'sine',.025,2.2));
+  later(0,()=>{
+    const t0=revealT0,D=RIDE.zoomIn,amp=yearMode?Math.max(8,Math.abs(a-g)*.3):Math.max(.12,Math.abs(a-g)*.28),min=yearMode?0:Math.log10(floor);let last='',lastT=0;
+    const step=t=>{
+      const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);let v=a+(g-a)*(1-e)+amp*Math.sin(k*Math.PI*2.5)*Math.pow(1-k,1.7);v=Math.max(min,v);
+      const shown=yearMode?String(Math.round(v)):fmt(Number(inv(v).toPrecision(3)));
+      if(shown!==last&&t-lastT>50){last=shown;lastT=t;val.textContent=shown;tone(420+k*900,.025,'square',.018);}
+      if(k<1)revealRaf=requestAnimationFrame(step);else land(false);
+    };
+    revealRaf=requestAnimationFrame(step);
+  });
+}
+const ICON_ON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const ICON_OFF='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+const soundBtn=$('soundToggle');
+function soundUI(){soundBtn.setAttribute('aria-pressed',String(soundOn));soundBtn.setAttribute('aria-label',tr(soundOn?'Isključi zvuk':'Uključi zvuk'));soundBtn.innerHTML=soundOn?ICON_ON:ICON_OFF;}
+soundUI();
+soundBtn.onclick=()=>{soundOn=!soundOn;saved.sound=soundOn;persist();soundUI();if(soundOn)tone(880,.08,'triangle',.05);};
+$('reveal').addEventListener('click',e=>{if(revealBusy&&!e.target.closest('a'))finishReveal();});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||stage!=='reveal'||(e.target.closest&&e.target.closest('button,a,input,select,textarea')))return;e.preventDefault();$('next').click();});
+
+function setLanguage(lang){if(revealBusy)finishReveal();if(stage==='play')draft=$('answer').value;script=lang;saved.script=lang;persist();render();}
+$('latin').onclick=()=>setLanguage('lat');$('cyrillic').onclick=()=>setLanguage('cyr');$('helpOpen').onclick=()=>$('help').showModal();$('helpClose').onclick=()=>$('help').close();
+$('start').onclick=()=>{if(stage!=='intro'||!day)return;state.started=true;state.phase='play';persist();record('uzbrdo_started',{returning_player:Object.entries(saved.days).some(([d,s])=>d!==day.date&&s.done)});stage='play';render({focus:true});};
+$('answer').addEventListener('input',()=>{draft=$('answer').value;$('inputError').hidden=true;});$('answerForm').addEventListener('submit',e=>{e.preventDefault();if(stage!=='play'||state.answers.length>=7)return;const guess=C.parseGuess($('answer').value);if(guess===null){label('inputError','Unesi ispravan nenegativan broj.');$('inputError').hidden=false;$('answer').focus();return;}const q=day.questions[state.answers.length],points=C.score(guess,q);state.answers.push({id:q.id,guess,points});state.phase='reveal';persist();record('uzbrdo_round_completed',{round:state.answers.length,points,distance_km:C.gain(total()-points,total()),band:C.band(points)});stage='reveal';draft='';held=points;freshReveal=true;render({focus:true});});
+$('next').onclick=()=>{if(stage!=='reveal')return;if(revealBusy){finishReveal();return;}stopReveal();if(state.answers.length===7){if(!state.done){state.done=true;state.phase='finish';persist();record('uzbrdo_completed',{score_points:total(),distance_km:C.km(total()),streak:C.streak(saved.days,day.date)});}stage='finish';}else{state.phase='play';persist();stage='play';}render({focus:true});};
+function shareText(){const boxes=state.answers.map(r=>({good:'🟩',mid:'🟨',low:'🟥'})[C.band(r.points)]).join('');return `${tr('Uzbrdo')} #${number()} 🚲 ${fmt(C.km(total()))} / 110 km\n${boxes}\n${tr('Niz')}: ${C.streak(saved.days,day.date)} ${tr('dana')}\nhttps://ridepogon.com/uzbrdo`;}
+async function copyResult(){if(stage!=='finish')return;const t=shareText();try{await navigator.clipboard.writeText(t);record('uzbrdo_share_copied');label('shareStatus','Rezultat je kopiran!');}catch{const f=$('shareFallback');f.value=t;f.hidden=false;f.focus();f.select();try{if(document.execCommand('copy')){record('uzbrdo_share_copied');label('shareStatus','Rezultat je kopiran!');return;}}catch{}label('shareStatus','Označi i kopiraj tekst.');}}
+$('copy').onclick=copyResult;$('share').onclick=async()=>{if(stage!=='finish')return;record('uzbrdo_share_clicked');if(navigator.share){try{await navigator.share({text:shareText()});record('uzbrdo_share_completed');label('shareStatus','Rezultat je podeljen!');return;}catch(e){if(e.name==='AbortError')return;}}await copyResult();};$('testRide').addEventListener('click',()=>record('uzbrdo_test_ride_whatsapp_click'));
+$('replay').onclick=()=>{if(!preview||stage!=='finish')return;delete saved.days[day.date];persist();showDay(day);};for(const d of bank.days){const o=document.createElement('option');o.value=d.date;o.textContent=`#${String(d.number).padStart(3,'0')} · ${d.date}`;$('demoSelect').append(o);}$('demoSelect').onchange=()=>{if(preview)showDay(bank.days.find(d=>d.date===$('demoSelect').value));};
+function updateClock(){const now=Date.now(),remaining=Math.max(0,Math.ceil((C.nextMidnight(now)-now)/1000));$('countdown').textContent=[Math.floor(remaining/3600),Math.floor(remaining%3600/60),remaining%60].map(x=>String(x).padStart(2,'0')).join(':');const today=C.dayKey(now);if(today!==lastDate){lastDate=today;if(stage==='intro'||stage==='unavailable'){if(!preview&&!findDay()){location.reload();return;}showDay(findDay());}else if(stage==='finish')$('newDay').hidden=false;}if(stage==='finish'&&day?.date!==today&&!preview)$('newDay').hidden=false;}
+$('newDay').onclick=()=>{$('newDay').hidden=true;const next=findDay();if(!next&&!preview){location.reload();return;}showDay(next);};$('retryDay').onclick=()=>location.reload();$('analyticsOpen').onclick=()=>{const counts={};for(const e of events)counts[e.event]=(counts[e.event]||0)+1;$('analyticsLog').textContent=Object.entries(counts).map(([k,v])=>k+'  '+v).join('\n')||tr('Još nema događaja.');$('analyticsDialog').showModal();};$('analyticsClose').onclick=()=>$('analyticsDialog').close();
+window.addEventListener('storage',e=>{if(e.key===KEY){const fresh=get(KEY,null);if(fresh?.days){saved=fresh;script=saved.script==='cyr'?'cyr':'lat';showDay(day||findDay());}}});
+showDay(findDay());record('uzbrdo_view',{returning_player:Object.values(saved.days).some(d=>d?.done)});updateClock();setInterval(updateClock,1000);
+})();
+</script>
+</body></html>

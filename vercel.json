@@ -108,6 +108,10 @@
       "continue": true
     },
     {
+      "src": "^/uzbrdo/?$",
+      "dest": "/uzbrdo/index.html"
+    },
+    {
       "src": "^/oprema/$",
       "dest": "/oprema/index.html"
     },
