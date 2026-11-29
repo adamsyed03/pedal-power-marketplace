@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "mode": "preview",
+  "timezone": "Europe/Belgrade",
+  "days": [
+    {
+      "date": "2026-11-29",
+      "number": 1,
+      "questions": [
+        {
+          "id": "h-uprising",
+          "category": "istorija",
+          "q": "Koje godine je počeo Prvi srpski ustanak?",
+          "answer": 1804,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Ustanak je predvodio Karađorđe.",
+          "source": "https://www.beograd.rs/en/discover-belgrade/a2014/History.html",
+          "difficulty": 1
+        },
+        {
+          "id": "g-moon",
+          "category": "opste",
+          "q": "Koliko je kilometara Mesec u proseku udaljen od Zemlje?",
+          "answer": 384400,
+          "unit": "km",
+          "scoring": "ratio",
+          "fact": "Između Zemlje i Meseca stalo bi oko 30 planeta veličine Zemlje.",
+          "source": "https://science.nasa.gov/moon/facts/",
+          "difficulty": 3
+        },
+        {
+          "id": "f-euro",
+          "category": "finansije",
+          "q": "Koje godine su prve evro novčanice puštene u opticaj?",
+          "answer": 2002,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Prva serija imala je sedam apoena.",
+          "source": "https://www.ecb.europa.eu/euro/banknotes/current/html/index.en.html",
+          "difficulty": 2
+        },
+        {
+          "id": "h-apollo",
+          "category": "istorija",
+          "q": "Koje godine je Apolo 11 sleteo na Mesec?",
+          "answer": 1969,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Misija je krenula u julu i trajala nešto više od osam dana.",
+          "source": "https://www.nasa.gov/missions/apollo/apollo-11-mission-overview/",
+          "difficulty": 1
+        },
+        {
+          "id": "g-danube",
+          "category": "opste",
+          "q": "Koliko kilometara Dunav protiče kroz Srbiju, prema podacima Grada Beograda?",
+          "answer": 588,
+          "unit": "km",
+          "scoring": "ratio",
+          "fact": "Dunav povezuje Srbiju sa brojnim evropskim zemljama.",
+          "source": "https://www.beograd.rs/en/discover-belgrade/a2015/Facts-about-Belgrade.html",
+          "difficulty": 3
+        },
+        {
+          "id": "f-compound1",
+          "category": "finansije",
+          "q": "Uštediš 10.000 dinara uz 5% godišnje kamate. Koliko imaš posle dve godine uz godišnje ukamaćivanje, bez poreza i naknada?",
+          "answer": 11025,
+          "unit": "dinara",
+          "scoring": "ratio",
+          "fact": "10.000 × 1,05 × 1,05 = 11.025 dinara.",
+          "source": "https://www.consumerfinance.gov/ask-cfpb/how-does-compound-interest-work-en-1683/",
+          "difficulty": 2
+        },
+        {
+          "id": "b-aeroput",
+          "category": "biznis",
+          "q": "Koje godine je osnovan Aeroput, prethodnik današnje Er Srbije?",
+          "answer": 1927,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Aeroput je nastao u Beogradu, a prva redovna linija vodila je do Zagreba 1928.",
+          "source": "https://www.airserbia.com/sr_latin/about-us/our-story",
+          "difficulty": 3
+        }
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "number": 2,
+      "questions": [
+        {
+          "id": "h-tesla",
+          "category": "istorija",
+          "q": "Koje godine je osnovan Muzej Nikole Tesle u Beogradu?",
+          "answer": 1952,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Muzej je za posetioce otvoren 1955.",
+          "source": "https://tesla-museum.org/en/museum/history/",
+          "difficulty": 2
+        },
+        {
+          "id": "g-avala",
+          "category": "opste",
+          "q": "Koliko je metara visok današnji Avalski toranj? Zaokruži na ceo metar.",
+          "answer": 205,
+          "unit": "m",
+          "scoring": "ratio",
+          "fact": "Visina tornja je 204,68 m.",
+          "source": "https://www.beograd.rs/lat/zivot-u-beogradu/beogradska-riznica/a86590/Avalski-toranj-jedinstvena-znamenitost-glavnog-grada.html",
+          "difficulty": 2
+        },
+        {
+          "id": "f-nbs-note",
+          "category": "finansije",
+          "q": "Koliko dinara je vredela prva papirna novčanica izdata nakon osnivanja Privilegovane narodne banke Kraljevine Srbije?",
+          "answer": 100,
+          "unit": "dinara",
+          "scoring": "ratio",
+          "fact": "Prva papirna novčanica bila je plativa u zlatu.",
+          "source": "https://www.nbs.rs/en/novac-i-placanja/numizmatika_str/istorijat-novca/",
+          "difficulty": 3
+        },
+        {
+          "id": "h-olympics",
+          "category": "istorija",
+          "q": "Koje godine su održane prve moderne Olimpijske igre?",
+          "answer": 1896,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Domaćin je bila Atina.",
+          "source": "https://www.olympics.com/ioc/history",
+          "difficulty": 2
+        },
+        {
+          "id": "g-mars",
+          "category": "opste",
+          "q": "Koliko zemaljskih dana traje jedna godina na Marsu?",
+          "answer": 687,
+          "unit": "dana",
+          "scoring": "ratio",
+          "fact": "Mars se okrene oko Sunca sporije od Zemlje.",
+          "source": "https://science.nasa.gov/mars/facts/",
+          "difficulty": 3
+        },
+        {
+          "id": "f-compound2",
+          "category": "finansije",
+          "q": "Uložiš 50.000 dinara uz 4% godišnje kamate. Koliko imaš posle dve godine uz godišnje ukamaćivanje, bez poreza i naknada?",
+          "answer": 54080,
+          "unit": "dinara",
+          "scoring": "ratio",
+          "fact": "50.000 × 1,04² = 54.080 dinara.",
+          "source": "https://www.consumerfinance.gov/ask-cfpb/how-does-compound-interest-work-en-1683/",
+          "difficulty": 2
+        },
+        {
+          "id": "b-telekom",
+          "category": "biznis",
+          "q": "Koje godine je osnovan Telekom Srbija?",
+          "answer": 1997,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Kompanija je pokrenula usluge mobilne telefonije 1998.",
+          "source": "https://telekomsrbija.com/about-us/company-milestones/",
+          "difficulty": 2
+        }
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "number": 3,
+      "questions": [
+        {
+          "id": "h-school",
+          "category": "istorija",
+          "q": "Koje godine je Dositej Obradović osnovao Veliku školu u Beogradu?",
+          "answer": 1808,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Velika škola bila je značajan korak u razvoju obrazovanja u Srbiji.",
+          "source": "https://www.beograd.rs/en/discover-belgrade/a2014/History.html",
+          "difficulty": 3
+        },
+        {
+          "id": "g-kopaonik",
+          "category": "opste",
+          "q": "Koliko metara iznad mora ima Pančićev vrh na Kopaoniku?",
+          "answer": 2017,
+          "unit": "m",
+          "scoring": "ratio",
+          "fact": "Kopaonik je poznat kao planina sunca.",
+          "source": "https://www.serbia.travel/sr-lat/stories-items/zimska-prica-koja-se-pamti/",
+          "difficulty": 2
+        },
+        {
+          "id": "f-bank",
+          "category": "finansije",
+          "q": "Koje godine je osnovana Privilegovana narodna banka Kraljevine Srbije?",
+          "answer": 1884,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Po osnivanju banke pojavile su se prve srpske papirne novčanice.",
+          "source": "https://www.nbs.rs/en/novac-i-placanja/numizmatika_str/istorijat-novca/",
+          "difficulty": 3
+        },
+        {
+          "id": "h-keys",
+          "category": "istorija",
+          "q": "Koje godine su Turci predali ključeve Beograda?",
+          "answer": 1867,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Posle predaje ključeva grad je doživeo privredni i kulturni razvoj.",
+          "source": "https://www.beograd.rs/en/discover-belgrade/a2014/History.html",
+          "difficulty": 2
+        },
+        {
+          "id": "g-sava",
+          "category": "opste",
+          "q": "Koliko kilometara je duga reka Sava prema podacima Grada Beograda?",
+          "answer": 945,
+          "unit": "km",
+          "scoring": "ratio",
+          "fact": "Sava se uliva u Dunav ispod Kalemegdana.",
+          "source": "https://www.beograd.rs/en/discover-belgrade/a2015/Facts-about-Belgrade.html",
+          "difficulty": 3
+        },
+        {
+          "id": "f-euro-notes",
+          "category": "finansije",
+          "q": "Koliko različitih apoena novčanica je imala prva serija evra iz 2002. godine?",
+          "answer": 7,
+          "unit": "apoena",
+          "scoring": "count",
+          "fact": "Apoeni su bili 5, 10, 20, 50, 100, 200 i 500 evra.",
+          "source": "https://www.ecb.europa.eu/euro/banknotes/current/html/index.en.html",
+          "difficulty": 2
+        },
+        {
+          "id": "b-nis",
+          "category": "biznis",
+          "q": "Koje godine je osnovano preduzeće za istraživanje i proizvodnju nafte od kojeg NIS računa početke svog razvoja?",
+          "answer": 1949,
+          "unit": "godina",
+          "scoring": "years",
+          "fact": "Prvo nalazište prirodnog gasa u Srbiji otkriveno je pet meseci kasnije.",
+          "source": "https://www.nis.rs/en/history",
+          "difficulty": 3
+        }
+      ]
+    }
+  ]
+}
