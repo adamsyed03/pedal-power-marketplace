@@ -125,6 +125,12 @@ export type PaidOrder = {
   transactionDate: string | null;
 };
 
+export type UzbrdoStats = {
+  date: string;
+  playedToday: number;
+  playedTotal: number;
+};
+
 export const signInAdmin = async (password: string): Promise<AdminSession> => {
   const response = await request('/auth/v1/token?grant_type=password', {
     method: 'POST',
@@ -223,6 +229,24 @@ export const fetchPaidOrders = async (accessToken: string) => {
   }
   const body = await response.json() as { orders?: PaidOrder[] };
   return Array.isArray(body.orders) ? body.orders : [];
+};
+
+export const fetchUzbrdoStats = async (accessToken: string): Promise<UzbrdoStats> => {
+  const response = await fetch('/api/admin/uzbrdo-stats', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? 'ADMIN_SESSION_EXPIRED' : 'UZBRDO_STATS_UNAVAILABLE');
+  if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+    throw new Error('ADMIN_UZBRDO_API_NOT_RUNNING');
+  }
+  const body = await response.json() as Partial<UzbrdoStats>;
+  return {
+    date: typeof body.date === 'string' ? body.date : '',
+    playedToday: Number.isSafeInteger(body.playedToday) && Number(body.playedToday) >= 0 ? Number(body.playedToday) : 0,
+    playedTotal: Number.isSafeInteger(body.playedTotal) && Number(body.playedTotal) >= 0 ? Number(body.playedTotal) : 0,
+  };
 };
 
 export const updateLead = async (

@@ -1,6 +1,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, CalendarCheck, Check, Download, FilterX, Landmark, Lock, LogOut, PackageCheck, Plus, RefreshCw, Target, Users, X } from 'lucide-react';
-import { AdminSession, createLead, fetchLeads, fetchPaidOrders, Lead, PaidOrder, refreshAdminSession, signInAdmin, SUPABASE_ADMIN_EMAIL, updateLead } from '../../lib/supabase';
+import { ArrowUpDown, Bike, CalendarCheck, Check, Download, FilterX, Gamepad2, Landmark, Lock, LogOut, PackageCheck, Plus, RefreshCw, Target, Users, X } from 'lucide-react';
+import { AdminSession, createLead, fetchLeads, fetchPaidOrders, fetchUzbrdoStats, Lead, PaidOrder, refreshAdminSession, signInAdmin, SUPABASE_ADMIN_EMAIL, updateLead, UzbrdoStats } from '../../lib/supabase';
 import { AdminOrdersPanel } from './AdminOrdersPanel';
 
 const ADMIN_SESSION_KEY = 'pogon_supabase_admin_session';
@@ -76,6 +76,8 @@ export function AdminLeads() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [paidOrders, setPaidOrders] = useState<PaidOrder[]>([]);
   const [paidOrdersError, setPaidOrdersError] = useState('');
+  const [uzbrdoStats, setUzbrdoStats] = useState<UzbrdoStats | null>(null);
+  const [uzbrdoStatsError, setUzbrdoStatsError] = useState('');
   const [saveState, setSaveState] = useState<Record<string, 'saving' | 'saved' | 'error'>>({});
   const [filters, setFilters] = useState<LeadFilters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<{ column: SortableLeadColumn; direction: 'asc' | 'desc' } | null>(null);
@@ -94,8 +96,10 @@ export function AdminLeads() {
       { label: 'New today', value: newToday.toLocaleString('sr-RS'), icon: Target },
       { label: 'Contacted', value: contacted.toLocaleString('sr-RS'), icon: CalendarCheck },
       { label: 'Open follow-ups', value: Math.max(0, leads.length - contacted).toLocaleString('sr-RS'), icon: RefreshCw },
+      { label: 'Uzbrdo today', value: uzbrdoStats?.playedToday.toLocaleString('sr-RS') ?? '—', icon: Bike },
+      { label: 'Uzbrdo total', value: uzbrdoStats?.playedTotal.toLocaleString('sr-RS') ?? '—', icon: Gamepad2 },
     ];
-  }, [leads]);
+  }, [leads, uzbrdoStats]);
 
   const visibleLeads = useMemo(() => {
     const filtered = leads.filter((lead) => (Object.entries(filters) as [LeadColumn, string][]).every(([column, query]) => {
@@ -156,6 +160,15 @@ export function AdminLeads() {
           ? 'The orders API is not running in this preview. Open the deployed admin or use npm run dev:fullstack.'
           : 'Completed orders could not be loaded. Try Refresh again.');
       }
+      try {
+        setUzbrdoStats(await fetchUzbrdoStats(activeSession.access_token));
+        setUzbrdoStatsError('');
+      } catch (cause) {
+        if (cause instanceof Error && cause.message === 'ADMIN_SESSION_EXPIRED') throw cause;
+        setUzbrdoStatsError(cause instanceof Error && cause.message === 'ADMIN_UZBRDO_API_NOT_RUNNING'
+          ? 'The Uzbrdo stats API is not running in this preview. Open the deployed admin or use npm run dev:fullstack.'
+          : 'Uzbrdo counters could not be loaded. Try Refresh again.');
+      }
       setLoginError('');
     } catch {
       localStorage.removeItem(ADMIN_SESSION_KEY);
@@ -190,6 +203,8 @@ export function AdminLeads() {
     setLeads([]);
     setPaidOrders([]);
     setPaidOrdersError('');
+    setUzbrdoStats(null);
+    setUzbrdoStatsError('');
   };
 
   const scrollToOrders = () => {
@@ -340,7 +355,7 @@ export function AdminLeads() {
           </div>
         </header>
 
-        <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
           {totals.map(({ label, value, icon: Icon }) => (
             <div key={label} className="flex min-h-28 items-center justify-between rounded-2xl border border-black/10 bg-white px-5 py-4 shadow-sm">
               <div>
@@ -353,6 +368,11 @@ export function AdminLeads() {
             </div>
           ))}
         </section>
+        <div className="mb-6 mt-2 min-h-5 text-right text-xs text-black/45">
+          {uzbrdoStatsError
+            ? <span role="status" className="font-semibold text-amber-700">{uzbrdoStatsError}</span>
+            : uzbrdoStats && <span>Uzbrdo counts unique browsers that started a ride · {uzbrdoStats.date}</span>}
+        </div>
 
         {isAddingLead && (
           <form id="manual-lead-form" onSubmit={handleCreateLead} className="mb-6 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
