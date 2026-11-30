@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
 import { readFile } from 'node:fs/promises'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
@@ -61,15 +61,16 @@ function staticSeoPages(): Plugin {
 }
 
 // Plain Vite does not execute Vercel functions. This middleware is deliberately
-// scoped to the read-only admin orders route so local CRM previews behave like
+// scoped to the read-only admin routes so local CRM previews behave like
 // deployment without involving checkout or payment endpoints.
 function adminOrdersDevApi(): Plugin {
   return {
     name: 'admin-orders-dev-api',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/api/admin/orders', async (request, response) => {
-        const { default: handler } = await server.ssrLoadModule('/api/admin/orders.ts')
+      const handleAdminRequest = (moduleId: string, query?: Record<string, string>): Connect.NextHandleFunction => async (request, response) => {
+        if (query) Object.assign(request, { query })
+        const { default: handler } = await server.ssrLoadModule(moduleId)
         const apiResponse = {
           setHeader(name: string, value: string) {
             response.setHeader(name, value)
@@ -86,7 +87,9 @@ function adminOrdersDevApi(): Plugin {
           },
         }
         await handler(request, apiResponse)
-      })
+      }
+      server.middlewares.use('/api/admin/orders', handleAdminRequest('/api/admin/orders.ts'))
+      server.middlewares.use('/api/admin/uzbrdo-stats', handleAdminRequest('/api/uzbrdo.ts', { action: 'stats' }))
     },
   }
 }

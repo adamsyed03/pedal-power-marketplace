@@ -54,8 +54,7 @@ test('admin stats normalize PostgREST counts', async () => {
 test('game and admin are wired to the protected play counters', () => {
   const game = readFileSync(new URL('../public/uzbrdo/index.html', import.meta.url), 'utf8');
   const admin = readFileSync(new URL('../src/app/components/AdminLeads.tsx', import.meta.url), 'utf8');
-  const publicRoute = readFileSync(new URL('../api/uzbrdo/play.ts', import.meta.url), 'utf8');
-  const adminRoute = readFileSync(new URL('../api/admin/uzbrdo-stats.ts', import.meta.url), 'utf8');
+  const route = readFileSync(new URL('../api/uzbrdo.ts', import.meta.url), 'utf8');
   const migration = readFileSync(new URL('../supabase/migrations/20261130114517_uzbrdo_play_counter.sql', import.meta.url), 'utf8');
   const executableScripts = [...game.matchAll(/<script(?![^>]*type="application\/json")[^>]*>([\s\S]*?)<\/script>/g)];
   executableScripts.forEach((match, index) => new Script(match[1], { filename: `uzbrdo-inline-${index}.js` }));
@@ -66,8 +65,8 @@ test('game and admin are wired to the protected play counters', () => {
   assert.match(game, /fetch\('\/api\/uzbrdo\/play'/);
   assert.match(admin, /Uzbrdo today/);
   assert.match(admin, /Uzbrdo total/);
-  assert.match(publicRoute, /rateLimit\(`uzbrdo-play:/);
-  assert.match(adminRoute, /verifyAdminAccessToken/);
+  assert.match(route, /rateLimit\(`uzbrdo-play:/);
+  assert.match(route, /verifyAdminAccessToken/);
   assert.match(migration, /enable row level security/);
   assert.match(migration, /security_invoker = true/);
   assert.match(migration, /revoke all .* anon, authenticated/);

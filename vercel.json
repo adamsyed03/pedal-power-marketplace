@@ -101,6 +101,14 @@
       "continue": true
     },
     {
+      "src": "^/api/admin/uzbrdo-stats$",
+      "dest": "/api/uzbrdo?action=stats"
+    },
+    {
+      "src": "^/api/uzbrdo/play$",
+      "dest": "/api/uzbrdo?action=play"
+    },
+    {
       "src": "^/(1|uk/1)/?$",
       "headers": {
         "X-Robots-Tag": "noindex, nofollow, noarchive"
