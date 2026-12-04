@@ -150,6 +150,44 @@ test('INSTAGRAM subtracts 4,000 RSD once from Cargo and Glide orders', () => {
   assert.equal(discounted.items[0].promoCode, 'INSTAGRAM');
 });
 
+test('PRESEK is reusable with 3,000 RSD off Cargo and 6,000 RSD off Glide once per order', () => {
+  for (const [product, discountRsd] of [['cargo', 3_000], ['glide', 6_000]]) {
+    for (const quantity of [1, 2]) {
+      const cart = calculateCartTotal([{ product, quantity }]);
+      const discounted = applyPromotion(cart, ' presek ');
+      assert.equal(discounted.promoCode, 'PRESEK');
+      assert.equal(discounted.discountRsd, discountRsd);
+      assert.equal(discounted.subtotalRsd, cart.subtotalRsd - discountRsd);
+      assert.equal(discounted.items[0].lineTotalRsd, discounted.subtotalRsd);
+    }
+  }
+  const mixedCart = calculateCartTotal([
+    { product: 'helmet', quantity: 1 },
+    { product: 'cargo', quantity: 1 },
+    { product: 'glide', quantity: 1 },
+  ]);
+  const discounted = applyPromotion(mixedCart, 'PRESEK');
+  assert.equal(discounted.discountRsd, 6_000);
+  assert.equal(discounted.subtotalRsd, mixedCart.subtotalRsd - 6_000);
+  assert.equal(discounted.items[0].discountRsd, undefined);
+  assert.equal(discounted.items[1].discountRsd, undefined);
+  assert.equal(discounted.items[2].discountRsd, 6_000);
+  assert.equal(discounted.items[2].lineTotalRsd, 159_000);
+  assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), discounted.subtotalRsd);
+  const reversed = applyPromotion(calculateCartTotal([
+    { product: 'glide', quantity: 1 },
+    { product: 'cargo', quantity: 1 },
+    { product: 'helmet', quantity: 1 },
+  ]), 'PRESEK');
+  assert.equal(reversed.discountRsd, 6_000);
+  assert.equal(reversed.subtotalRsd, discounted.subtotalRsd);
+  assert.equal(reversed.items[0].discountRsd, 6_000);
+  assert.throws(
+    () => applyPromotion(calculateCartTotal([{ product: 'helmet', quantity: 1 }]), 'PRESEK'),
+    /PROMO_NOT_APPLICABLE/,
+  );
+});
+
 test('KOSMOS subtracts 2,000 RSD once from every available bike model', () => {
   for (const product of ['cargo', 'glide']) {
     const discounted = applyPromotion(calculateCartTotal([
@@ -163,10 +201,13 @@ test('KOSMOS subtracts 2,000 RSD once from every available bike model', () => {
 });
 
 test('promotion discounts cannot be stacked', () => {
-  const discounted = applyPromotion(calculateCartTotal([
-    { product: 'glide', quantity: 1 },
-  ]), 'KOSMOS');
-  assert.throws(() => applyPromotion(discounted, 'NBGD'), /DISCOUNT_ALREADY_APPLIED/);
+  for (const promoCode of ['KOSMOS', 'PRESEK']) {
+    const discounted = applyPromotion(calculateCartTotal([
+      { product: 'glide', quantity: 1 },
+    ]), promoCode);
+    assert.throws(() => applyPromotion(discounted, 'NBGD'), /DISCOUNT_ALREADY_APPLIED/);
+    assert.throws(() => applyPromotion(discounted, 'PRESEK'), /DISCOUNT_ALREADY_APPLIED/);
+  }
 });
 
 test('INSTAGRAM rejects ineligible orders and discounts an eligible item in mixed carts', () => {
@@ -191,6 +232,7 @@ test('promo codes are server-normalized and fail closed when invalid or inapplic
   assert.equal(normalizePromoCode(' zima '), 'ZIMA');
   assert.equal(normalizePromoCode(' glidegiveaway '), 'GLIDEGIVEAWAY');
   assert.equal(normalizePromoCode(' instagram '), 'INSTAGRAM');
+  assert.equal(normalizePromoCode(' presek '), 'PRESEK');
   assert.equal(normalizePromoCode(' kosmos '), 'KOSMOS');
   assert.equal(normalizePromoCode(''), null);
   assert.throws(() => applyPromotion(calculateCartTotal([{ product: 'cargo', quantity: 1 }]), 'NOTREAL'), /INVALID_PROMO_CODE/);
@@ -214,6 +256,7 @@ test('single-use promo reservation IDs are stable per environment and isolated f
   assert.equal(isSingleUsePromotion('ZIMA'), false);
   assert.equal(isSingleUsePromotion('GLIDEGIVEAWAY'), false);
   assert.equal(isSingleUsePromotion('INSTAGRAM'), false);
+  assert.equal(isSingleUsePromotion('PRESEK'), false);
   assert.equal(isSingleUsePromotion('KOSMOS'), false);
   assert.throws(() => singleUsePromotionOrderId('NBGD', { NESTPAY_ENV: 'test' }), /INVALID_PROMO_CODE/);
   assert.throws(() => singleUsePromotionOrderId('NOTREAL', { NESTPAY_ENV: 'test' }), /INVALID_PROMO_CODE/);

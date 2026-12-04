@@ -84,7 +84,7 @@ export function Checkout() {
   }, 0), [items]);
   const hasBike = items.some((item) => products.find((entry) => entry.key === item.product)?.category === 'bike');
   const cargoQuantity = items.find((item) => item.product === 'cargo')?.quantity ?? 0;
-  const hasInstagramModel = items.some((item) => item.product === 'cargo' || item.product === 'glide');
+  const hasCargoOrGlide = items.some((item) => item.product === 'cargo' || item.product === 'glide');
   const hasGlide = items.some((item) => item.product === 'glide');
   const displayedDiscount = promoCode === 'MILEBANJA'
     ? cargoQuantity * 10_000
@@ -94,6 +94,8 @@ export function Checkout() {
         ? Math.min(15_000, displayedTotal)
        : promoCode === 'INSTAGRAM'
          ? Math.min(4_000, displayedTotal)
+       : promoCode === 'PRESEK'
+         ? Math.min(hasGlide ? 6_000 : 3_000, displayedTotal)
        : promoCode === 'KOSMOS'
          ? Math.min(2_000, displayedTotal)
        : 0;
@@ -117,10 +119,10 @@ export function Checkout() {
       setPromoError('Kod MILEBANJA važi samo za Pogon Cargo.');
       return;
     }
-    if (promoCode === 'INSTAGRAM' && !hasInstagramModel) {
+    if ((promoCode === 'INSTAGRAM' || promoCode === 'PRESEK') && !hasCargoOrGlide) {
       setPromoCode(null);
       setPromoInput('');
-      setPromoError('Kod INSTAGRAM važi samo za Pogon Cargo i Glide.');
+      setPromoError(`Kod ${promoCode} važi samo za Pogon Cargo i Glide.`);
       return;
     }
     if (promoCode === 'GLIDEGIVEAWAY' && !hasGlide) {
@@ -128,7 +130,7 @@ export function Checkout() {
       setPromoInput('');
       setPromoError('Kod GLIDEGIVEAWAY važi samo za Pogon Glide.');
     }
-  }, [cargoQuantity, hasBike, hasGlide, hasInstagramModel, promoCode]);
+  }, [cargoQuantity, hasBike, hasGlide, hasCargoOrGlide, promoCode]);
 
   const applyPromoCode = () => {
     const normalized = promoInput.trim().toUpperCase();
@@ -138,7 +140,7 @@ export function Checkout() {
       setPromoError('');
       return;
     }
-    if (!['MILEBANJA', 'NBGD', 'POGONNS', 'ZIMA', 'GLIDEGIVEAWAY', 'INSTAGRAM', 'KOSMOS'].includes(normalized)) {
+    if (!['MILEBANJA', 'NBGD', 'POGONNS', 'ZIMA', 'GLIDEGIVEAWAY', 'INSTAGRAM', 'PRESEK', 'KOSMOS'].includes(normalized)) {
       setPromoCode(null);
       setPromoError('Kod za popust nije važeći.');
       return;
@@ -153,9 +155,9 @@ export function Checkout() {
       setPromoError('Kod MILEBANJA važi samo za Pogon Cargo.');
       return;
     }
-    if (normalized === 'INSTAGRAM' && !hasInstagramModel) {
+    if ((normalized === 'INSTAGRAM' || normalized === 'PRESEK') && !hasCargoOrGlide) {
       setPromoCode(null);
-      setPromoError('Kod INSTAGRAM važi samo za Pogon Cargo i Glide.');
+      setPromoError(`Kod ${normalized} važi samo za Pogon Cargo i Glide.`);
       return;
     }
     if (normalized === 'GLIDEGIVEAWAY' && !hasGlide) {

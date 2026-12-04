@@ -36,6 +36,13 @@ const PROMOTIONS = Object.freeze({
     discountRsd: 4_000,
     products: Object.freeze(['cargo', 'glide']),
   }),
+  PRESEK: Object.freeze({
+    code: 'PRESEK',
+    kind: 'fixed_order_discount',
+    discountRsd: 3_000,
+    discountRsdByProduct: Object.freeze({ glide: 6_000 }),
+    products: Object.freeze(['cargo', 'glide']),
+  }),
   KOSMOS: Object.freeze({
     code: 'KOSMOS',
     kind: 'fixed_order_discount',
@@ -66,11 +73,21 @@ export function applyPromotion(cart, value) {
   if (!promotion) throw new Error('INVALID_PROMO_CODE');
 
   if (promotion.kind === 'fixed_order_discount') {
-    const discountedItemIndex = cart.items.findIndex((item) => promotion.products
-      ? promotion.products.includes(item.product)
-      : item.category === 'bike');
+    let discountedItemIndex = -1;
+    let eligibleDiscountRsd = 0;
+    cart.items.forEach((item, index) => {
+      const eligible = promotion.products
+        ? promotion.products.includes(item.product)
+        : item.category === 'bike';
+      if (!eligible) return;
+      const itemDiscountRsd = promotion.discountRsdByProduct?.[item.product] ?? promotion.discountRsd;
+      if (itemDiscountRsd > eligibleDiscountRsd) {
+        discountedItemIndex = index;
+        eligibleDiscountRsd = itemDiscountRsd;
+      }
+    });
     if (discountedItemIndex === -1) throw new Error('PROMO_NOT_APPLICABLE');
-    const discountRsd = Math.min(promotion.discountRsd, cart.subtotalRsd);
+    const discountRsd = Math.min(eligibleDiscountRsd, cart.subtotalRsd);
     const items = cart.items.map((item, index) => index === discountedItemIndex ? {
       ...item,
       lineTotalRsd: item.lineTotalRsd - discountRsd,
