@@ -17,6 +17,16 @@
       "status": 308
     },
     {
+      "src": "^/uk(?:/.*)?$",
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "geolocation=(), camera=(), microphone=()"
+      },
+      "continue": true
+    },
+    {
       "src": "^/(elektricni-bicikli|electric-bikes|oprema|vodici|o-nama|partneri|kontakt|dostava)$",
       "headers": {
         "Location": "/$1/"
@@ -148,15 +158,32 @@
       "dest": "/vodici/$1/index.html"
     },
     {
-      "src": "^/(admin(?:/finance(?:/analytics|payments|inventory)?)?|checkout|kviz|partneri|kontakt|uslovi-kupovine|informacije-o-trgovcu|dostava|reklamacije|povracaj-sredstava|privatnost|bezbednost-placanja|payment/card|payment/success|payment/failed|uk|1|uk/1)/?$",
+      "src": "^/(admin(?:/finance(?:/analytics|payments|inventory)?)?|checkout|kviz|partneri|kontakt|uslovi-kupovine|informacije-o-trgovcu|dostava|reklamacije|povracaj-sredstava|privatnost|bezbednost-placanja|payment/card|payment/success|payment/failed|1)/?$",
       "dest": "/index.html"
     },
     {
       "src": "^/uk/products/(core|cargo|glide|fold)/$",
-      "dest": "/index.html"
+      "dest": "/uk/products/$1/index.html"
+    },
+    {
+      "src": "^/uk/(terms-and-conditions|privacy-policy|cookie-policy|returns-and-refunds|delivery|warranty|recycling|contact)/?$",
+      "dest": "/uk/$1/index.html"
+    },
+    {
+      "src": "^/uk/?$",
+      "dest": "/uk/index.html"
+    },
+    {
+      "src": "^/uk/1/?$",
+      "dest": "/uk/index.html"
     },
     {
       "handle": "filesystem"
+    },
+    {
+      "src": "^/uk/.*$",
+      "status": 404,
+      "dest": "/uk/not-found/index.html"
     },
     {
       "src": "/(.*)",

@@ -1,3 +1,4 @@
+import { isUkPath } from '../uk/consent.mjs';
 export type AnalyticsEvent =
   | 'site_loaded'
   | 'phone_call_click'
@@ -41,7 +42,7 @@ type AnalyticsWindow = Window & {
 };
 
 const loadAnalyticsPackage = async () => {
-  if (!isBrowser || analyticsLoadStarted || !posthogKey) return;
+  if (!isBrowser || isUkPath(window.location.pathname) || analyticsLoadStarted || !posthogKey) return;
   analyticsLoadStarted = true;
   const analyticsWindow = window as AnalyticsWindow;
   try {
@@ -110,7 +111,7 @@ const loadAnalyticsPackage = async () => {
 };
 
 export const initAnalytics = () => {
-  if (!isBrowser) return;
+  if (!isBrowser || isUkPath(window.location.pathname)) return;
 
   const analyticsWindow = window as AnalyticsWindow;
   analyticsWindow.__pogonAnalytics = {
@@ -132,6 +133,7 @@ export const initAnalytics = () => {
 };
 
 export const trackEvent = (eventName: AnalyticsEvent, properties: Record<string, string> = {}) => {
+  if (isBrowser && isUkPath(window.location.pathname)) return;
   if (!isBrowser || !posthogKey) {
     console.info('[tracking]', eventName, properties);
     return;

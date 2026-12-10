@@ -1,3 +1,4 @@
+import { isUkPath } from '../uk/consent.mjs';
 type MetaPixelFunction = (...args: unknown[]) => void;
 
 type MetaPixelWindow = Window & {
@@ -5,7 +6,7 @@ type MetaPixelWindow = Window & {
 };
 
 export const trackMetaLead = (source: string) => {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isUkPath(window.location.pathname)) return;
 
   const fbq = (window as MetaPixelWindow).fbq;
   if (typeof fbq !== 'function') return;

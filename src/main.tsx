@@ -1,3 +1,7 @@
+import { UkLegalPage } from './uk/UkLegalPage';
+import { UkCookieConsent } from './uk/UkCookieConsent';
+import { UK_COMPANY, UK_LEGAL_LINKS, ukOrganisationData } from './uk/company.mjs';
+import { isUkPath } from './uk/consent.mjs';
 
   import { createRoot, hydrateRoot } from "react-dom/client";
   import App from "./app/App.tsx";
@@ -103,9 +107,22 @@
     });
   }
 
+  const ukSlug = route.slice('/uk/'.length);
+  const ukLegal = UK_LEGAL_LINKS.find(([slug]) => slug === ukSlug);
+  if (isUkPath(route)) {
+    const author = document.querySelector('meta[name="author"]');
+    author?.setAttribute('content', UK_COMPANY.legalName);
+    setPageMetadata({ title: ukLegal ? ukLegal[1] + ' | POGON UK' : 'POGON UK | Electric bikes for everyday motion',
+      description: ukLegal ? ukLegal[1] + ' for the POGON UK enquiry website and upcoming retail launch.' : 'Explore the POGON UK electric bike range. Expressions of interest only; no payment or reservation is taken.',
+      path: route, language: 'en-GB', locale: 'en_GB', structuredData: ukOrganisationData(),
+      ...(!ukLegal && route !== '/uk' && !ukProductKey ? { robots: 'noindex, nofollow' } : {}),
+    });
+  }
   initAnalytics();
   const initialLanguage = languageFromSearch(window.location.search);
-  const page = ukProductKey
+  const pageContent = ukLegal
+    ? <UkLegalPage slug={ukSlug} />
+    : ukProductKey
     ? <UkProductPage productKey={ukProductKey} />
     : productKey
     ? <ProductPage productKey={productKey} initialLanguage={initialLanguage} />
@@ -139,7 +156,10 @@
     ? <CardPayment />
     : route === "/payment/success" || route === "/payment/failed"
     ? <PaymentResult />
+    : isUkPath(route)
+    ? <UkLegalPage slug="not-found" />
     : <App heroVideoTest />;
+  const page = isUkPath(route) ? <>{pageContent}<UkCookieConsent /></> : pageContent;
   const root = document.getElementById("root")!;
   const canHydrateHomepage = root.dataset.prerenderedHome === "true"
     && !privateRoute

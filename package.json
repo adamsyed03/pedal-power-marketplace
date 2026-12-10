@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "build": "npm run homepage:prerender && npm run products:prerender && vite build && node scripts/publish-app-css.mjs",
+    "build": "npm run homepage:prerender && npm run products:prerender && vite build && node scripts/publish-app-css.mjs && npm run uk:prerender",
     "dev": "vite --port 5174",
     "dev:fullstack": "vercel dev --listen 4175",
     "homepage:prerender": "node scripts/prerender-homepage.mjs",
@@ -12,7 +12,9 @@
     "seo:generate": "node scripts/generate-seo-pages.mjs",
     "seo:check": "node scripts/verify-seo.mjs",
     "test": "npm run test:checkout",
-    "test:checkout": "node --test tests/*.test.mjs"
+    "test:checkout": "node --test tests/*.test.mjs",
+    "uk:prerender": "node scripts/prerender-uk.mjs",
+    "uk:check": "node scripts/verify-uk.mjs"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",

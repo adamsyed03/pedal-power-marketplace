@@ -1,3 +1,5 @@
+import { UkFooter } from '../uk/UkFooter';
+import { UkLaunchNotice, UK_PRODUCT_FACTS } from '../uk/UkProductInformation';
 import { FormEvent, useCallback, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { ImageWithFallback } from './components/ImageWithFallback';
 import { Battery, Bike, CloudRain, Smartphone, Zap, Gauge, Shield, ArrowRight, Star, MapPin, Clock, Instagram, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw, X, MessageCircle, Phone, CalendarCheck, CheckCircle2, ChevronDown, Truck, Wrench, Calculator, Car, HeartPulse, Fuel, Timer, Sparkles, Cpu, WalletCards, Headphones, Gift, ShoppingCart, Play } from 'lucide-react';
@@ -267,8 +269,10 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
     modelsCopy: 'Four premium models. One European vision. A world of possibilities.',
     heroPrimary: 'Contact the UK team',
     buyNow: 'Register interest',
+    range: 'Catalogue range estimate*',
     finalTitle: 'Choose your Pogon. Find a new way forward.',
-    finalBody: `Message our UK team on WhatsApp at ${UK_PHONE_DISPLAY}, or leave your details and we’ll reply on WhatsApp.`,
+    finalBody: 'Contact the UK team with your questions about the upcoming launch.',
+    finalSecondary: 'Contact UK team',
   } : defaultCopy;
   const tr = <T,>(translations: Localized<T>) => translations[lang];
   const cartEntries = products
@@ -305,7 +309,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
     const requestedLanguage = isUk ? 'en' : languageFromSearch(window.location.search);
     setLang(requestedLanguage);
     if (!isUk && new URLSearchParams(window.location.search).has('lang')) persistSiteLanguage(requestedLanguage);
-    setCart(readStoredCart(cartStorageKey, !isUk));
+    setCart(isUk ? {} : readStoredCart(cartStorageKey, true));
     setHasRestoredCart(true);
   }, [cartStorageKey, isUk]);
 
@@ -315,8 +319,9 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
 
   useEffect(() => {
     if (!hasRestoredCart) return;
+    if (isUk) return;
     try { localStorage.setItem(cartStorageKey, JSON.stringify(cart)); } catch { /* Cart remains available for this visit. */ }
-  }, [cart, cartStorageKey, hasRestoredCart]);
+  }, [cart, cartStorageKey, hasRestoredCart, isUk]);
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -572,9 +577,12 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
   const ui = isUk ? {
     ...defaultUi,
     navPartners: 'Why Pogon',
-    services: defaultUi.services.map((service, index) => index === 2
-      ? { title: 'UK enquiries', body: 'Register your interest and our UK team will message you on WhatsApp with availability and next steps.' }
-      : service),
+    ctaBullets: ['UK launch enquiries', 'Planned two-year warranty', 'Indicative GBP prices'],
+    services: [
+      { title: 'Connected features', body: 'Proposed app and GPS features depend on the final UK model and service arrangements.' },
+      { title: 'Warranty plans', body: 'A two-year commercial warranty is planned, in addition to statutory consumer rights.' },
+      { title: 'UK enquiries', body: 'Contact the UK team about final specifications, availability and support.' },
+    ],
     footerBody: 'A premium European electric bike brand, created for everyday adventure and a different way of seeing the road ahead.',
     footerSupportLinks: ['UK enquiry', 'Service information', 'Product questions'],
     footerCompanyLinks: ['About Pogon', 'Contact', 'UK launch', 'Models'],
@@ -582,7 +590,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
   const whatsappNumber = isUk ? UK_WHATSAPP_NUMBER : '381631505003';
   const phoneHref = 'tel:+381631505003';
   const phoneDisplay = '063 15 05 003';
-  const buildWhatsappLink = (text: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
+  const buildWhatsappLink = (text: string) => isUk && !whatsappNumber ? '/uk/contact' : `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
   const testRideWhatsappText = tr({
     sr: 'Zdravo, želim da zakažem test vožnju Pogon e-bike-a.',
     en: 'Hi, I want to book a Pogon e-bike test ride.',
@@ -593,6 +601,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
   const openContactWidget = useCallback(() => setIsContactWidgetOpen(true), []);
   const closeContactWidget = useCallback(() => setIsContactWidgetOpen(false), []);
   const openLeadModal = (source: string) => {
+    if (isUk) { window.location.assign('/uk/contact'); return; }
     const event = isUk
       ? source.startsWith('model-') || source.startsWith('purchase-') ? 'uk_model_interest' : 'uk_primary_cta_click'
       : source.includes('hero') ? 'primary_cta_click' : 'test_ride_click';
@@ -683,7 +692,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
     }, 250);
 
     return () => window.clearTimeout(scrollTimeout);
-  }, [isSavingsQuizRoute]);
+  }, [isSavingsQuizRoute, isUk]);
   const footerSupportMessages = tr({
     sr: [
         'Zdravo, želim da zakažem test vožnju.',
@@ -833,12 +842,17 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
   const reviewLoop = [...reviews, ...reviews];
 
   const reviewText = (review: { text: Localized<string> }) => review.text[lang];
-  const trustBadges = tr({
+  const trustBadges = isUk ? ['UK launch enquiries', 'Final specifications before purchase', 'Consumer rights protected'] : tr({
     sr: ['Test vožnja dostupna', 'Servis i podrška', 'Dostava dostupna', 'Legalno za vožnju', 'Garancija'],
     en: ['Test ride available', 'Service and support', 'Delivery available', 'Road legal', 'Warranty'],
     ru: ['Есть тест-драйв', 'Сервис и поддержка', 'Есть доставка', 'Разрешён на дорогах', 'Гарантия'],
   });
-  const faqItems = tr({
+  const faqItems = isUk ? [
+    { question: 'Can I order a bicycle now?', answer: 'UK pages collect enquiries only. No payment or reservation is taken.' },
+    { question: 'Are UK specifications and road use verified?', answer: 'Final power rating, cut-off, throttle operation, markings and conformity evidence need verification before UK sales. No road-legal claim is made.' },
+    { question: 'What is the range?', answer: 'Catalogue estimates vary by model and depend on rider and cargo weight, terrain, temperature, assistance level and battery condition. Final UK battery configuration is to be confirmed.' },
+    { question: 'How will delivery and support work?', answer: 'UK delivery charges, regions, timings and service arrangements will be confirmed before any purchase. Contact the UK team to ask about the launch.' },
+  ] : tr({
     sr: [
         { question: 'Koliki je domet?', answer: 'Realni domet zavisi od rute, težine vozača, temperature i nivoa asistencije. Najbolje ga proveriš na test vožnji.' },
         { question: 'Da li mogu da probam bicikl pre kupovine?', answer: 'Da. Besplatne test vožnje zakazuju se u Beogradu, Novom Sadu, Kragujevcu i Nišu, od ponedeljka do subote od 09 do 18 h.' },
@@ -1026,7 +1040,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
   }, []);
 
   useEffect(() => {
-    if (isSavingsQuizRoute) return;
+    if (isSavingsQuizRoute || isUk) return;
 
     const popupStorageKey = window.matchMedia('(min-width: 768px)').matches
       ? 'pogon_popup_done_desktop'
@@ -1237,8 +1251,8 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
         points: ukCopy.points,
         originalPrice: undefined,
         price: ukPrice.current,
-        mobileSpecs: { range: '140 km', power: '250 W', battery: model.key === 'glide' ? '1200 Wh' : '840 Wh' },
-        isUnavailable: model.isUnavailable,
+        mobileSpecs: { range: UK_PRODUCT_FACTS[model.key].range + '*', power: '250 W*', battery: UK_PRODUCT_FACTS[model.key].battery + '*' },
+        isUnavailable: false,
       };
     }),
     {
@@ -1582,7 +1596,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] py-3.5 text-sm font-bold text-white/70 transition-all hover:bg-white/10 hover:text-white active:scale-[0.98]"
                     >
                       <MessageCircle className="size-4 text-[#25D366]" />
-                      {tr({ sr: 'Piši nam na WhatsApp', en: 'Message us on WhatsApp', ru: 'Написать в WhatsApp' })}
+                      {tr({ sr: 'Piši nam na WhatsApp', en: isUk ? 'Contact UK team' : 'Message us on WhatsApp', ru: 'Написать в WhatsApp' })}
                     </motion.a>
                   </>
                 )}
@@ -1613,7 +1627,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 <a href={lang === 'sr' ? '/oprema/' : `/oprema/?lang=${lang}`} className="transition-colors hover:text-black">{ui.navAccessories}</a>
               )}
               {isUk ? <a href="/uk#app" className="transition-colors hover:text-black">App</a> : null}
-              <a href="#iskustva" className="transition-colors hover:text-black">{ui.navReviews}</a>
+              {isUk ? <a href="/uk/warranty" className="transition-colors hover:text-black">Warranty</a> : <a href="#iskustva" className="transition-colors hover:text-black">{ui.navReviews}</a>}
               <a href={isUk ? '/uk#zasto-pogon' : '/partneri/'} className="transition-colors hover:text-black">{ui.navPartners}</a>
               <a href={isUk ? '/uk#kontakt' : '/kontakt/'} className="transition-colors hover:text-black">{ui.navContact}</a>
             </div>
@@ -1903,6 +1917,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
         </div>
       </section>
 
+      {isUk ? <UkLaunchNotice /> : null}
       {/* Product Intro */}
       <section className="relative overflow-hidden bg-background px-4 py-6 text-foreground sm:px-6 sm:py-8 lg:py-9">
         <div className="mx-auto max-w-7xl">
@@ -2091,7 +2106,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                     ) : null}
                     {model.isUnavailable ? (
                       <div className="absolute left-3 top-4 z-30 -rotate-6 border-2 border-white bg-red-600 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[4px_4px_0_rgba(0,0,0,0.75)] lg:left-2 lg:top-3">
-                        {tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}
+                        {isUk ? 'UK launch pending' : tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}
                       </div>
                     ) : null}
                     <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-3.5 pb-3 pt-12 text-white lg:hidden">
@@ -2148,7 +2163,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                     {model.isUnavailable ? (
                       <div className="hidden min-h-[4rem] items-center justify-center pb-2 lg:flex">
                         <div className="w-[12rem] rounded-full bg-black px-3 py-2 text-center text-[0.62rem] font-black leading-tight tracking-[0.04em] text-white shadow-lg">
-                        <span className="block">{tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}</span>
+                        <span className="block">{isUk ? 'UK launch pending' : tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}</span>
                         </div>
                       </div>
                     ) : null}
@@ -2191,12 +2206,12 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                         {copy.heroPrimary}
                       </button>
                     )}
-                    {model.isUnavailable ? (
+                    {model.isUnavailable && !isUk ? (
                       <span
                         aria-disabled="true"
                         className="desktop-product-action mt-1.5 inline-flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/20 py-2 text-[0.56rem] font-black uppercase tracking-wider text-current opacity-65 lg:mt-1 lg:py-1.5 lg:text-[0.54rem]"
                       >
-                        {tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}
+                        {isUk ? 'UK launch pending' : tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}
                       </span>
                     ) : isUk ? (
                       <a
@@ -2292,7 +2307,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
               {[
                 { icon: Smartphone, title: 'Phone-first control', body: 'Manage supported bike controls and connected functions directly through the Pogon app.' },
                 { icon: MapPin, title: 'Bike visibility', body: 'Check your bike location and connected status from your phone wherever supported services are available.' },
-                { icon: Shield, title: 'Smart security', body: 'GPS-backed visibility and connected security tools add confidence before, during and after every ride.' },
+                { icon: Shield, title: 'Smart security', body: 'Proposed GPS functions depend on the final UK specification, provider and service coverage. They are not a theft-prevention guarantee.' },
               ].map(({ icon: Icon, title, body }) => (
                 <article key={title} className="rounded-3xl border border-white/15 bg-white/[0.06] p-7">
                   <span className="grid size-12 place-items-center rounded-full bg-[#7fff00] text-black"><Icon className="size-5" /></span>
@@ -2338,7 +2353,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 { icon: Timer, stat: isUk ? '59 hours yearly' : tr({ sr: '150 sati godišnje', en: '150 hours yearly', ru: '150 часов в год' }), title: tr({ sr: 'Vreme', en: 'Time', ru: 'Время' }), body: isUk ? 'UK drivers lost an average of 59 hours to congestion in 2025. Make local journeys part of the adventure instead.' : tr({ sr: 'Prosečan beogradski vozač provede najmanje 150 sati godišnje u saobraćajnim gužvama. Pogon prolazi dalje.', en: 'An average Belgrade driver spends at least 150 hours in traffic every year. Pogon keeps moving.', ru: 'Средний белградский водитель проводит в пробках не менее 150 часов ежегодно. Pogon продолжает движение.' }) },
                 { icon: Sparkles, stat: isUk ? 'Cutting edge' : '360°', title: tr({ sr: 'Estetika i elegancija', en: 'Aesthetics & elegance', ru: 'Эстетика и элегантность' }), body: isUk ? 'Premium European design, considered details and a finish made to turn heads from every angle.' : tr({ sr: 'Čiste linije, premium završna obrada i dizajn koji privlači pogled iz svakog ugla.', en: 'Clean lines, premium finishing and a design that turns heads from every angle.', ru: 'Чистые линии, премиальная отделка и дизайн, который притягивает взгляд с любого ракурса.' }) },
                 { icon: Cpu, stat: isUk ? 'App connected' : 'GPS', title: isUk ? 'Bike control from your phone' : tr({ sr: 'Tehnologija', en: 'Technology', ru: 'Технологии' }), body: isUk ? 'The Pogon app brings supported controls, bike information and connected security together on your phone.' : tr({ sr: 'Pametna GPS zaštita, električna asistencija i savremene komponente u jednom povezanom biciklu.', en: 'Smart GPS protection, electric assistance and modern components in one connected bike.', ru: 'Умная GPS-защита, электроподдержка и современные компоненты в одном подключённом велосипеде.' }) },
-                { icon: WalletCards, stat: isUk ? 'UK pricing' : tr({ sr: 'Jasna cena', en: 'Clear price', ru: 'Понятная цена' }), title: tr({ sr: 'Cena i vrednost', en: 'Price & value', ru: 'Цена и ценность' }), body: isUk ? 'UK model prices are shown in pounds with VAT included, so you can register interest with the important details clear.' : tr({ sr: 'Cena proizvoda, dostava i ukupan iznos jasno su prikazani pre plaćanja, bez skrivenih troškova.', en: 'The product price, delivery and total are shown clearly before payment, with no hidden costs.', ru: 'Цена товара, доставка и итоговая сумма ясно указаны до оплаты, без скрытых расходов.' }) },
+                { icon: WalletCards, stat: isUk ? 'UK pricing' : tr({ sr: 'Jasna cena', en: 'Clear price', ru: 'Понятная цена' }), title: tr({ sr: 'Cena i vrednost', en: 'Price & value', ru: 'Цена и ценность' }), body: isUk ? 'UK prices are indicative in pounds and include applicable taxes. Final prices and delivery charges will be confirmed before sales open.' : tr({ sr: 'Cena proizvoda, dostava i ukupan iznos jasno su prikazani pre plaćanja, bez skrivenih troškova.', en: 'The product price, delivery and total are shown clearly before payment, with no hidden costs.', ru: 'Цена товара, доставка и итоговая сумма ясно указаны до оплаты, без скрытых расходов.' }) },
                 { icon: Headphones, stat: isUk ? 'UK team' : tr({ sr: '2× zaštita', en: '2× protection', ru: 'Двойная защита' }), title: tr({ sr: 'Podrška i servis', en: 'Support & service', ru: 'Поддержка и сервис' }), body: isUk ? 'Our UK team is here for product questions, availability and after-sales support.' : tr({ sr: 'GPS sigurnosni tim čuva bicikl, a naš mehaničar brine da ostane u savršenom stanju.', en: 'Our GPS security team watches over your bike, while our mechanic keeps it in perfect condition.', ru: 'Команда GPS-безопасности защищает велосипед, а наш механик поддерживает его в идеальном состоянии.' }) },
               ].map(({ icon: Icon, stat, title, body }, index) => (
                 <motion.li key={title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.4, delay: index * 0.04 }} className="group grid grid-cols-[2rem_1fr_auto] items-start gap-3 border-b border-white/15 py-4 sm:grid-cols-[2.5rem_0.6fr_1.4fr] sm:gap-4 sm:py-5">
@@ -2373,7 +2388,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/65">
                 {tr({
                   sr: 'Ne moraš da kupiš e-bike na osnovu slika. Zakaži test vožnju, probaj kako vuče, kako koči i da li ti odgovara za tvoju rutu.',
-                  en: 'You do not have to choose an e-bike from photos alone. Book a test ride, feel the pull and braking, and see if it fits your route.',
+                  en: isUk ? 'Contact us to ask about future UK demonstrations and availability. UK test-ride locations and appointments have not yet been confirmed.' : 'You do not have to choose an e-bike from photos alone. Book a test ride, feel the pull and braking, and see if it fits your route.',
                   ru: 'Не выбирай электровелосипед только по фотографиям. Запишись на тест-драйв, почувствуй тягу и торможение и проверь, подходит ли он для твоего маршрута.',
                 })}
               </p>
@@ -2386,7 +2401,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                   className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-4 text-sm font-black uppercase tracking-wider text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <MessageCircle className="size-5" />
-                  {tr({ sr: 'Zakaži preko WhatsApp-a', en: 'Book on WhatsApp', ru: 'Записаться через WhatsApp' })}
+                  {tr({ sr: 'Zakaži preko WhatsApp-a', en: isUk ? 'Contact UK team' : 'Book on WhatsApp', ru: 'Записаться через WhatsApp' })}
                 </a>
                 {!isUk ? <a
                   href={phoneHref}
@@ -2403,7 +2418,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
               {[
                 ...tr({
                   sr: ['Pošalji poruku ili pozovi', 'Dogovorimo termin', 'Probaš bicikl i odlučiš bez pritiska'],
-                  en: isUk ? ['Send us a WhatsApp message', 'We arrange a time', 'Try the bike and decide without pressure'] : ['Send a message or call', 'We arrange a time', 'Try the bike and decide without pressure'],
+                  en: isUk ? ['Contact our UK team', 'Ask about launch availability', 'Confirm product and service details before deciding'] : ['Send a message or call', 'We arrange a time', 'Try the bike and decide without pressure'],
                   ru: ['Напиши или позвони', 'Договоримся об удобном времени', 'Пробуешь велосипед и спокойно решаешь'],
                 }),
               ].map((step, index) => (
@@ -2700,7 +2715,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       </section>
 
       {/* Testimonials */}
-      <section id="iskustva" className="py-14 sm:py-28">
+      {!isUk ? <section id="iskustva" className="py-14 sm:py-28">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-8 sm:mb-20">
             <div className="inline-block px-4 py-1 bg-primary/10 rounded-full text-xs uppercase tracking-widest font-semibold mb-4">{ui.reviewsEyebrow}</div>
@@ -2750,7 +2765,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             </div>
           </div>
         </div>
-      </section>
+      </section> : null}
 
       {/* Previous Why Pogon location */}
       <section aria-hidden="true" className="hidden">
@@ -2780,7 +2795,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 { icon: Timer, stat: isUk ? '59 hours yearly' : tr({ sr: '150 sati godišnje', en: '150 hours yearly', ru: '150 часов в год' }), title: tr({ sr: 'Vreme', en: 'Time', ru: 'Время' }), body: isUk ? 'UK drivers lost an average of 59 hours to congestion in 2025. Make local journeys part of the adventure instead.' : tr({ sr: 'Prosečan beogradski vozač provede najmanje 150 sati godišnje u saobraćajnim gužvama. Pogon prolazi dalje.', en: 'An average Belgrade driver spends at least 150 hours in traffic every year. Pogon keeps moving.', ru: 'Средний белградский водитель проводит в пробках не менее 150 часов ежегодно. Pogon продолжает движение.' }) },
                 { icon: Sparkles, stat: isUk ? 'Cutting edge' : '360°', title: tr({ sr: 'Estetika i elegancija', en: 'Aesthetics & elegance', ru: 'Эстетика и элегантность' }), body: isUk ? 'Premium European design, considered details and a finish made to turn heads from every angle.' : tr({ sr: 'Čiste linije, premium završna obrada i dizajn koji privlači pogled iz svakog ugla.', en: 'Clean lines, premium finishing and a design that turns heads from every angle.', ru: 'Чистые линии, премиальная отделка и дизайн, который притягивает взгляд с любого ракурса.' }) },
                 { icon: Cpu, stat: isUk ? 'App connected' : 'GPS', title: isUk ? 'Bike control from your phone' : tr({ sr: 'Tehnologija', en: 'Technology', ru: 'Технологии' }), body: isUk ? 'The Pogon app brings supported controls, bike information and connected security together on your phone.' : tr({ sr: 'Pametna GPS zaštita, električna asistencija i savremene komponente u jednom povezanom biciklu.', en: 'Smart GPS protection, electric assistance and modern components in one connected bike.', ru: 'Умная GPS-защита, электроподдержка и современные компоненты в одном подключённом велосипеде.' }) },
-                { icon: WalletCards, stat: isUk ? 'UK pricing' : tr({ sr: 'Jasna cena', en: 'Clear price', ru: 'Понятная цена' }), title: tr({ sr: 'Cena i vrednost', en: 'Price & value', ru: 'Цена и ценность' }), body: isUk ? 'UK model prices are shown in pounds with VAT included, so you can register interest with the important details clear.' : tr({ sr: 'Cena proizvoda, dostava i ukupan iznos jasno su prikazani pre plaćanja, bez skrivenih troškova.', en: 'The product price, delivery and total are shown clearly before payment, with no hidden costs.', ru: 'Цена товара, доставка и итоговая сумма ясно указаны до оплаты, без скрытых расходов.' }) },
+                { icon: WalletCards, stat: isUk ? 'UK pricing' : tr({ sr: 'Jasna cena', en: 'Clear price', ru: 'Понятная цена' }), title: tr({ sr: 'Cena i vrednost', en: 'Price & value', ru: 'Цена и ценность' }), body: isUk ? 'UK prices are indicative in pounds and include applicable taxes. Final prices and delivery charges will be confirmed before sales open.' : tr({ sr: 'Cena proizvoda, dostava i ukupan iznos jasno su prikazani pre plaćanja, bez skrivenih troškova.', en: 'The product price, delivery and total are shown clearly before payment, with no hidden costs.', ru: 'Цена товара, доставка и итоговая сумма ясно указаны до оплаты, без скрытых расходов.' }) },
                 { icon: Headphones, stat: isUk ? 'UK team' : tr({ sr: '2× zaštita', en: '2× protection', ru: 'Двойная защита' }), title: tr({ sr: 'Podrška i servis', en: 'Support & service', ru: 'Поддержка и сервис' }), body: isUk ? 'Our UK team is here for product questions, availability and after-sales support.' : tr({ sr: 'GPS sigurnosni tim čuva bicikl, a naš mehaničar brine da ostane u savršenom stanju.', en: 'Our GPS security team watches over your bike, while our mechanic keeps it in perfect condition.', ru: 'Команда GPS-безопасности защищает велосипед, а наш механик поддерживает его в идеальном состоянии.' }) },
               ].map(({ icon: Icon, stat, title, body }, index) => (
                 <motion.li
@@ -2841,7 +2856,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
                   <CheckCircle2 className="mb-3 size-8 text-primary" />
                   <p className="font-bold">
-                    {isUk ? 'Thank you! The UK team will message you on WhatsApp to arrange your test ride.' : tr({
+                    {isUk ? 'Thank you. The UK team will reply about availability. No test-ride appointment has been booked.' : tr({
                       sr: 'Hvala! Javićemo ti se uskoro da dogovorimo test vožnju.',
                       en: 'Thank you! We will contact you soon to arrange your test ride.',
                       ru: 'Спасибо! Скоро свяжемся с тобой и договоримся о тест-драйве.',
@@ -2850,6 +2865,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 </div>
               ) : (
                 <form onSubmit={handleTestRideFormSubmit} className="space-y-4">
+                  {isUk ? <p className="text-sm leading-6 text-black/75">We use your details to reply to this enquiry. No appointment or marketing subscription is created. <a href="/uk/privacy-policy" className="underline">Privacy policy</a>.</p> : null}
                   {[
                     { key: 'name', label: tr({ sr: 'Ime', en: 'Name', ru: 'Имя' }), type: 'text', autoComplete: 'name' },
                     { key: 'phone', label: isUk ? 'WhatsApp number' : tr({ sr: 'Telefon', en: 'Phone', ru: 'Телефон' }), type: 'tel', autoComplete: 'tel' },
@@ -2978,7 +2994,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 className="inline-flex items-center justify-center gap-3 border-2 border-border px-8 py-5 rounded-full hover:bg-accent transition-all active:scale-[0.98] text-sm sm:text-base uppercase tracking-wider font-bold"
               >
                 <MessageCircle className="size-5" />
-                WhatsApp
+                {isUk ? 'Contact UK team' : 'WhatsApp'}
               </a>
               {!isUk ? <a
                 href={phoneHref}
@@ -3184,7 +3200,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       ) : null}
 
       {/* Footer */}
-      <footer id={isUk ? 'kontakt' : undefined} className="border-t border-border/50 py-8 sm:py-16 bg-muted/20">
+      {isUk ? <UkFooter /> : <footer id={isUk ? 'kontakt' : undefined} className="border-t border-border/50 py-8 sm:py-16 bg-muted/20">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-3 gap-x-5 gap-y-8 mb-8 md:grid-cols-5 md:gap-12 md:mb-12">
             <div className="col-span-3 md:col-span-2">
@@ -3261,7 +3277,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             </div>
           </div>
         </div>
-      </footer>
+      </footer>}
 
       <motion.button
         layout

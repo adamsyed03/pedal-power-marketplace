@@ -19,10 +19,11 @@ test('UK landing route, navigation and WhatsApp contact stay inside the UK surfa
   const vercel = JSON.parse(read('vercel.json'));
 
   assert.match(main, /route === "\/uk"[\s\S]*<App market="uk"/);
-  assert.ok(vercel.routes.some((route) => route.dest === '/index.html' && new RegExp(route.src).test('/uk')));
-  assert.match(ukMarket, /https:\/\/wa\.me\/\$\{UK_WHATSAPP_NUMBER\}/);
+  assert.ok(vercel.routes.some((route) => route.dest === '/uk/index.html' && new RegExp(route.src).test('/uk')));
+  assert.match(ukMarket, /UK_WHATSAPP_NUMBER.*UK_COMPANY\.whatsappNumber/);
   assert.doesNotMatch(ukMarket, /tel:\+447403113911/);
-  assert.match(ukMarket, /\+44 7403 113911/);
+  assert.match(read('src/uk/company.mjs'), /telephone: null/);
+  assert.doesNotMatch(ukMarket, /\+44 7403 113911/);
   assert.match(app, /market = 'serbia'/);
   assert.match(app, /isUk \? '\/uk#modeli'/);
   assert.match(app, /isUk \? '\/uk#kontakt'/);
@@ -49,19 +50,14 @@ test('UK mode reuses the original homepage without entering Serbian checkout', (
   assert.match(app, /!isUk \? <PaymentBranding compact \/>/);
 });
 
-test('UK enquiries use the existing lead path with an explicit UK label and +44 normalisation', () => {
+test('UK enquiries use a validated server endpoint and the existing labelled CRM record', () => {
   const adapter = read('src/uk/ukLeads.ts');
-  const originalLeadClient = read('src/lib/supabase.ts');
-
-  assert.match(adapter, /import \{ submitLead, type Lead \} from '\.\.\/lib\/supabase'/);
-  assert.match(adapter, /await submitLead\(buildUkLead\(input\)\)/);
-  assert.match(adapter, /source: `UK landing page \| \$\{input\.source/);
-  assert.match(adapter, /country: 'UK'/);
-  assert.match(adapter, /if \(digits\.startsWith\('0'\)\) return `\+44\$\{digits\.slice\(1\)\}`/);
-  assert.match(adapter, /UK landing page enquiry/);
-  assert.doesNotMatch(adapter, /fetch\('\/api\/uk\/leads'/);
-  assert.doesNotMatch(adapter, /checkout|order|payment|delivery|fiscal/i);
-  assert.match(originalLeadClient, /request\('\/rest\/v1\/leads'/);
+  const server = read('api/_lib/uk-enquiry.mjs');
+  assert.match(adapter, /fetch\('\/api\/contact'/);
+  assert.match(adapter, /marketingConsent: false/);
+  assert.match(server, /UK landing page \| /);
+  assert.match(server, /General marketing consent: no/);
+  assert.doesNotMatch(adapter, /supabase|checkout|payment/i);
 });
 
 test('UK product pages use isolated routes, GBP pricing and enquiry-only calls to action', () => {
@@ -76,15 +72,15 @@ test('UK product pages use isolated routes, GBP pricing and enquiry-only calls t
   assert.match(main, /cargo\|core\|glide\|fold/);
   assert.match(main, /<UkProductPage productKey=\{ukProductKey\}/);
   for (const route of ['/uk/products/cargo/', '/uk/products/core/', '/uk/products/glide/', '/uk/products/fold/']) {
-    assert.ok(vercel.routes.some((entry) => entry.dest === '/index.html' && new RegExp(entry.src).test(route)), route);
+    assert.ok(vercel.routes.some((entry) => entry.dest === '/uk/products/$1/index.html' && new RegExp(entry.src).test(route)), route);
   }
   assert.match(market, /cargo: \{ current: '£1,199', amount: 1199 \}/);
   assert.match(market, /core: \{ current: '£1,700', amount: 1700 \}/);
   assert.match(market, /glide: \{ current: '£1,699', amount: 1699 \}/);
   assert.match(market, /fold: \{ current: '£1,099', amount: 1099 \}/);
-  assert.match(market, /UK_WHATSAPP_NUMBER = '447403113911'/);
+  assert.match(market, /UK_WHATSAPP_NUMBER = UK_COMPANY\.whatsappNumber/);
   assert.match(page, /No payment or reservation is taken/);
-  assert.match(page, /Currently unavailable\. More coming soon/);
+  assert.match(page, /UK sales not yet open/);
   const foldProductGallery = page.match(/const foldGallery: ProductMedia\[\] = \[[\s\S]*?\n\];/)?.[0] ?? '';
   assert.match(foldProductGallery, /Cargo fold\.jpg/);
   assert.doesNotMatch(foldProductGallery, /Cargo Main\.jpg|Cargo 1\.jpg/);
@@ -104,21 +100,21 @@ test('UK product pages use isolated routes, GBP pricing and enquiry-only calls t
 
 test('Fold notifications and UK product leads capture WhatsApp numbers and product context', () => {
   const form = read('src/uk/UkInterestForm.tsx');
-  const adapter = read('src/uk/ukLeads.ts');
+  const adapter = read('api/_lib/uk-enquiry.mjs');
   assert.match(form, /WhatsApp number<input required type="tel"/);
   assert.match(form, /phone: form\.phone\.trim\(\)/);
-  assert.match(adapter, /Displayed price: £\$\{input\.displayedPriceGbp\} VAT included/);
-  assert.match(adapter, /Lead type: \$\{input\.leadType\}/);
-  assert.match(adapter, /Postcode: \$\{postcode\}/);
+  assert.match(adapter, /Indicative displayed price: £/);
+  assert.match(adapter, /Lead type: /);
+  assert.match(adapter, /Postcode: /);
 });
 
 test('existing admin can identify UK rows through the shared lead source and phone country code', () => {
   const admin = read('src/app/components/AdminLeads.tsx');
-  const adapter = read('src/uk/ukLeads.ts');
+  const adapter = read('api/_lib/uk-enquiry.mjs');
   assert.match(admin, /lead\.source/);
   assert.match(admin, /lead\.phone/);
-  assert.match(adapter, /source: `UK landing page/);
-  assert.match(adapter, /return `\+44/);
+  assert.match(adapter, /source: 'UK landing page/);
+  assert.match(adapter, /'\+44'/);
 });
 
 test('product videos are shared safely across UK and Serbian galleries and enabled only after R2 verification passes', () => {
@@ -174,8 +170,8 @@ test('latest UK-only merchandising changes do not rewrite Serbian content', () =
 
   assert.match(app, /id="accessories"[\s\S]*choose adventure\.[\s\S]*a premium european feel at the frontier of the micromobility revolution/);
   assert.match(app, /phone holder[\s\S]*free (?:—|and) included/);
-  assert.match(page, /included at no extra cost[\s\S]*phone holder[\s\S]*free/);
-  assert.match(app, /sold out[\s\S]*more coming soon/);
+  assert.match(page, /Planned for the UK launch[\s\S]*phone holder/);
+  assert.match(app, /UK launch pending/);
   assert.match(app, /model\.isUnavailable \? 'select-none blur-\[5px\]/);
   assert.match(page, /unavailable \? 'select-none blur-\[6px\]/);
   assert.match(app, /isUk[\s\S]*meet the electric bike raising the standard\.[\s\S]*: tr\(\{/);
@@ -229,7 +225,7 @@ test('product specification dropdowns use the corrected multilingual single-batt
   assert.match(dropdown, /ru: \{[\s\S]*title: 'Характеристики'/);
   assert.match(panel, /DeliveryWarrantyService|ProductSpecificationsDropdown/);
   assert.match(panel, /t\.service[\s\S]*<ProductSpecificationsDropdown details=\{details\}/);
-  assert.match(ukPage, /<ProductSpecificationsDropdown details=\{productKey === 'fold' \? undefined : productDetails\[productKey\]\} language="en"/);
+  assert.match(ukPage, /<UkProductInformation model=\{productKey\}/);
 });
 
 test('video hero is default on UK and Serbia while /1 preserves the original image hero', () => {
@@ -258,7 +254,7 @@ test('video hero is default on UK and Serbia while /1 preserves the original ima
   assert.match(video, /visibilitychange/);
   assert.ok(vercel.routes.some((entry) => entry.src === '^/(1|uk/1)/?$' && entry.headers?.['X-Robots-Tag'] === 'noindex, nofollow, noarchive'));
   assert.ok(vercel.routes.some((entry) => entry.dest === '/index.html' && new RegExp(entry.src).test('/1')));
-  assert.ok(vercel.routes.some((entry) => entry.dest === '/index.html' && new RegExp(entry.src).test('/uk/1')));
+  assert.ok(vercel.routes.some((entry) => entry.dest === '/uk/index.html' && new RegExp(entry.src).test('/uk/1')));
 });
 
 test('landing product cards omit bullet descriptions across every market and route variant', () => {
@@ -266,7 +262,7 @@ test('landing product cards omit bullet descriptions across every market and rou
 
   assert.doesNotMatch(app, /model\.points\.map/);
   assert.doesNotMatch(app, /desktop-product-points|desktop-product-point/);
-  assert.match(app, /sold out[\s\S]*more coming soon/);
+  assert.match(app, /UK launch pending/);
 });
 
 test('landing product-card specification tiles stay compact and single-line at every breakpoint', () => {

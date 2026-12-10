@@ -1,3 +1,4 @@
+import { isUkPath } from '../uk/consent.mjs';
 const googleAdsId = 'AW-18415875509';
 const defaultLeadConversionLabel = 'rDHlCKvGk-ocELXrr81E';
 const leadConversionLabel = import.meta.env.VITE_GOOGLE_ADS_LEAD_CONVERSION_LABEL?.trim()
@@ -17,7 +18,7 @@ type GoogleAdsWindow = Window & {
  * is created and is supplied at build time through the Vite environment.
  */
 export const trackGoogleAdsLead = () => {
-  if (typeof window === 'undefined' || !leadConversionLabel) return;
+  if (typeof window === 'undefined' || isUkPath(window.location.pathname) || !leadConversionLabel) return;
 
   const gtag = (window as GoogleAdsWindow).gtag;
   if (typeof gtag !== 'function') return;
