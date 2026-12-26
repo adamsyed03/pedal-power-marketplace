@@ -54,7 +54,7 @@ test('accessory prices are server-authoritative and unavailable products cannot 
     'rearview-mirror': 1_300,
     gloves: 2_000,
     'phone-holder': 2_000,
-    'gps-addon': 3_000,
+    'gps-addon': 5_000,
   };
   for (const [product, price] of Object.entries(prices)) {
     assert.equal(calculateOrderTotal(product, 1).unitPriceRsd, price, product);
@@ -1678,7 +1678,8 @@ test('accessories navigation opens an indexable catalog containing every current
   }
   const optimizedImageBytes = accessoryImages.reduce((total, image) => total + statSync(new URL(`../public/oprema/${image}.optimized.jpg`, import.meta.url)).size, 0);
   assert.ok(optimizedImageBytes < 750_000);
-  for (const price of ['6.000 RSD', '1.999 RSD', '3.999 RSD', '2.999 RSD', '1.300 RSD', '2.000 RSD', '3.000 RSD']) assert.match(accessories, new RegExp(price.replace('.', '\\.')));
+  for (const price of ['6.000 RSD', '1.999 RSD', '3.999 RSD', '2.999 RSD', '1.300 RSD', '2.000 RSD', '5.000 RSD']) assert.match(accessories, new RegExp(price.replace('.', '\\.')));
+  assert.match(accessories, /"name":"GPS dodatak — 1 godina"[\s\S]*?"price":"5000"/);
   assert.match(accessories, /Trenutno rasprodato/);
   assert.doesNotMatch(accessories, /checkout\?product=basket/);
   for (const key of ['chain', 'helmet-with-visor', 'helmet', 'rearview-mirror', 'gloves', 'phone-holder', 'gps-addon']) assert.match(accessories, new RegExp(`class="accessory-buy add-to-cart"[^>]+data-product="${key}"`));
@@ -1716,7 +1717,7 @@ test('accessories navigation opens an indexable catalog containing every current
     assert.match(source, /chain[\s\S]*1_999/);
     assert.match(source, /helmet-with-visor[\s\S]*3_999/);
     assert.match(source, /rearview-mirror[\s\S]*1_300/);
-    assert.match(source, /gps-addon[\s\S]*3_000/);
+    assert.match(source, /gps-addon[\s\S]*5_000/);
   }
   assert.match(sitemap, /https:\/\/ridepogon\.com\/oprema\//);
 });
