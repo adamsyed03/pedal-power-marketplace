@@ -255,14 +255,15 @@ function renderProduct(model) {
     faqSchema(model.faq),
   ];
   const price = model.listPrice ? `<p class="price"><del>${model.listPrice}</del> ${model.priceDisplay}</p>` : `<p class="price">${model.priceDisplay}</p>`;
+  const soldOutCta = `<span class="button" aria-disabled="true">Rasprodato</span><a class="button" href="/products/${model.slug}/?preorder=1">Rezerviši uz avans i popust</a>`;
   const purchaseCta = model.available === false
-    ? '<span class="button" aria-disabled="true">Rasprodato</span>'
+    ? soldOutCta
     : `<a class="button" href="/checkout?model=${model.slug}">Naruči ${esc(model.name)}</a>`;
   const finalPurchaseCta = model.available === false
-    ? '<span class="button" aria-disabled="true">Rasprodato</span>'
+    ? soldOutCta
     : `<a class="button" href="/checkout?model=${model.slug}">Naruči ${esc(model.name.replace('Pogon ', ''))}</a>`;
   const finalCtaBody = model.available === false
-    ? 'Model je trenutno rasprodat. Uporedite specifikacije i zakažite test vožnju ili proveru buduće dostupnosti.'
+    ? 'Model je trenutno rasprodat. Rezervišite ga uz avans i popust ili zakažite test vožnju.'
     : 'Uporedite specifikacije, zakažite test vožnju ili nastavite na postojeći siguran proces poručivanja.';
   const facts = [
     ['Model', model.name], ['Tip', model.type], ['Motor', model.motor], ['Baterija', model.battery], ['Deklarisani domet', model.range],

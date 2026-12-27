@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Battery, Bike, CalendarCheck, CheckCircle2, ChevronDown, CircleGauge, CreditCard,
   FoldHorizontal, Lightbulb, LockKeyhole, MapPin, MessageCircle, PackageCheck,
@@ -9,6 +9,7 @@ import { ProductPurchasePanel } from './ProductPurchasePanel';
 import { ProductRatingStars } from './ProductRatingStars';
 import { ProductCartDrawer, ProductFooter, ProductHeader, type ProductCartState } from './ProductSiteChrome';
 import { ImageWithFallback } from '../ImageWithFallback';
+import { LeadContactModal } from '../LeadContactModal';
 import { formatRsd, isProductAvailable, products, type ProductKey } from '../../../lib/products';
 import { bikeProductDetails, getProductDetails, localize, persistSiteLanguage, type BikeKey, type ProductDetails, type SiteLanguage } from '../../../lib/productDetails';
 import { formatProductRating, productRatings, productReviews } from '../../../lib/productReviews';
@@ -30,6 +31,12 @@ const pageCopy = {
   ru: {
     home: 'Главная', models: 'Модели', reassurance: 'Покупка без догадок', highlights: 'Главное с первого взгляда', features: 'Больше причин выбрать эту модель', specsEyebrow: 'Технические данные', specs: 'Все характеристики в одном месте', boxEyebrow: 'Комплект', box: 'Что входит в комплект?', boxCta: 'Уточнить комплект', delivery: 'Доставка по Сербии', deliveryBody: 'Для моделей в наличии опубликованный срок — 1–3 рабочих дня. Итоговый срок и стоимость подтверждаются до оплаты.', warranty: 'Гарантия 2 года', warrantyBody: 'Сохраните подтверждение покупки и свяжитесь с поддержкой при первых признаках проблемы. Условия зависят от компонента и правильной эксплуатации.', service: 'Сервис и поддержка', serviceBody: 'Поддержка доступна в нескольких городах. Ближайшую точку, услуги и часы работы уточняйте у команды Pogon.', testEyebrow: 'Попробуйте до решения', testTitle: 'Не покупайте велосипед только по фотографии.', testBody: 'Прокатитесь на Pogon до покупки. Тест-драйвы доступны по записи в Белграде, Нови-Саде, Крагуеваце и Нише.', name: 'Имя и фамилия', phone: 'Телефон', city: 'Город', time: 'Желаемое время', send: 'Отправить заявку', sending: 'Отправка...', success: 'Спасибо! Мы свяжемся с вами и подтвердим модель, время и место.', error: 'Укажите имя, телефон и город, чтобы мы могли связаться с вами.', reviewsEyebrow: 'Реальный опыт Pogon', reviews: 'Что говорят владельцы', faqEyebrow: 'Без мелкого шрифта', faq: 'Частые вопросы', compareEyebrow: 'Три модели, три задачи', compare: 'Какой Pogon подходит вам?', price: 'Цена', range: 'Запас хода', battery: 'Батарея', frame: 'Рама', wheels: 'Колёса', folding: 'Складной', gps: 'GPS', bestFor: 'Лучше всего для', yes: 'Да', no: 'Нет', finalTitle: 'Готовы выбрать Pogon?', finalBody: 'Купите модель сейчас или сначала запишитесь на тест-драйв.', add: 'Купить сейчас', test: 'Записаться на тест-драйв', stickyAdded: 'Добавлено', breadcrumb: 'Навигация', photo: 'Фото покупателя', confirmed: 'Подтверждённые данные, ясная цена и поддержка до и после покупки.', payments: 'До 12 платежей', paymentsBody: 'Для карт Banca Intesa; банк показывает точные условия до подтверждения.', testAvailable: 'Бесплатный тест-драйв', testAvailableBody: 'По предварительной записи в четырёх городах.', support: 'Прямая поддержка', supportBody: 'Телефон и WhatsApp: +381 63 15 05 003.',
   },
+};
+
+const preorderCopy = {
+  sr: { cta: 'Rezerviši uz avans', finalBody: 'Model je trenutno rasprodat. Rezerviši ga uz avans i popust ili prvo zakaži test vožnju.', whatsapp: (name: string) => `Zdravo, želim da rezervišem ${name} uz avans i popust.` },
+  en: { cta: 'Pre-order at a discount', finalBody: 'This model is currently sold out. Pre-order it with a deposit at a discount, or book a test ride first.', whatsapp: (name: string) => `Hi, I would like to pre-order the ${name} with a deposit and discount.` },
+  ru: { cta: 'Предзаказ со скидкой', finalBody: 'Модель сейчас распродана. Оформите предзаказ с депозитом и скидкой или сначала запишитесь на тест-драйв.', whatsapp: (name: string) => `Здравствуйте, хочу оформить предзаказ ${name} с депозитом и скидкой.` },
 };
 
 const featureIcons = {
@@ -121,13 +128,18 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
   const [showStickyPurchase, setShowStickyPurchase] = useState(false);
   const [testForm, setTestForm] = useState({ name: '', phone: '', city: '', time: '' });
   const [testStatus, setTestStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [preorderAccessories, setPreorderAccessories] = useState<ProductKey[] | null>(null);
+  const closePreorder = useCallback(() => setPreorderAccessories(null), []);
   const purchasePanelRef = useRef<HTMLDivElement | null>(null);
   const t = pageCopy[language];
+  const preorder = preorderCopy[language];
   const isSoldOut = !isProductAvailable(details.product);
 
   const cartEntries = useMemo(() => products.map((product) => ({ product, quantity: cart[product.key] || 0 })).filter((entry) => entry.quantity > 0 && isProductAvailable(entry.product)), [cart]);
 
   useEffect(() => { setCart(readCart()); setCartRestored(true); }, []);
+  // Static pages link here with ?preorder=1 to open the form directly.
+  useEffect(() => { if (isSoldOut && new URLSearchParams(window.location.search).get('preorder') === '1') setPreorderAccessories([]); }, [isSoldOut]);
   useEffect(() => { if (cartRestored) { try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch { /* keep in memory */ } } }, [cart, cartRestored]);
   useEffect(() => { if (!cartOpen) return; const old = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = old; }; }, [cartOpen]);
   useEffect(() => {
@@ -182,6 +194,10 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
     trackEvent('checkout_started', { source, product: details.key, accessories: accessoryKeys.join(',') });
     window.location.assign(`/checkout?cart=${encodeURIComponent(parameter)}`);
   };
+  const openPreorder = (source: string, accessoryKeys: ProductKey[] = []) => {
+    trackEvent('preorder_click', { source, product: details.key });
+    setPreorderAccessories(accessoryKeys);
+  };
   const checkout = () => {
     const parameter = cartEntries.map(({ product, quantity }) => `${product.key}:${quantity}`).join(',');
     if (!parameter) return;
@@ -209,7 +225,7 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
           <nav aria-label={t.breadcrumb} className="mb-6 flex flex-wrap items-center gap-2 border-b border-black/10 pb-4 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-black/40"><a href="/" className="hover:text-black">{t.home}</a><span>/</span><a href="/#modeli" className="hover:text-black">{t.models}</a><span>/</span><span className="text-black">{details.product.name}</span></nav>
           <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-0">
             <ProductGallery media={details.gallery} language={language} productName={details.product.name} video={productVideo} />
-            <ProductPurchasePanel details={details} language={language} onBuyNow={(accessoryKeys) => buyNow('pdp-purchase-panel', accessoryKeys)} onTestRide={scrollToTestRide} purchasePanelRef={purchasePanelRef} />
+            <ProductPurchasePanel details={details} language={language} onBuyNow={(accessoryKeys) => buyNow('pdp-purchase-panel', accessoryKeys)} onPreorder={(accessoryKeys) => openPreorder('pdp-purchase-panel', accessoryKeys)} onTestRide={scrollToTestRide} purchasePanelRef={purchasePanelRef} />
           </div>
         </section>
         <Reassurance language={language} />
@@ -226,11 +242,21 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
         <ReviewsSection details={details} language={language} />
         <section className="bg-[#030213] py-16 text-white sm:py-24"><div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.75fr_1.25fr]"><SectionHeading eyebrow={t.faqEyebrow} title={t.faq} inverse /><div className="space-y-3">{details.faq.map((item, index) => <details key={localize(item.question, language)} open={index === 0} className="group rounded-2xl border border-white/15 bg-white/[0.06]"><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold"><span>{localize(item.question, language)}</span><ChevronDown className="size-5 shrink-0 text-[#7fff00] transition-transform group-open:rotate-180" /></summary><p className="border-t border-white/10 px-5 pb-5 pt-4 text-sm leading-relaxed text-white/60">{localize(item.answer, language)}</p></details>)}</div></div></section>
         <ProductComparison activeKey={details.key} language={language} />
-        <section className="bg-white py-16 sm:py-24"><div className="mx-auto max-w-5xl px-5 text-center sm:px-6"><p className="text-[0.68rem] font-black uppercase tracking-[0.22em] text-[#397700]">{details.product.name}</p><h2 className="mt-4 text-5xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-7xl">{t.finalTitle}</h2><p className="mx-auto mt-5 max-w-xl text-black/55">{t.finalBody}</p><div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><button type="button" onClick={() => buyNow('pdp-final-cta')} disabled={isSoldOut} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-black px-8 text-sm font-black uppercase tracking-[0.12em] text-white disabled:cursor-not-allowed disabled:opacity-45"><CreditCard className="size-5" />{isSoldOut ? ({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' } as const)[language] : t.add}</button><button type="button" onClick={scrollToTestRide} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-black px-8 text-sm font-black uppercase tracking-[0.12em]"><CalendarCheck className="size-5" />{t.test}</button></div></div></section>
+        <section className="bg-white py-16 sm:py-24"><div className="mx-auto max-w-5xl px-5 text-center sm:px-6"><p className="text-[0.68rem] font-black uppercase tracking-[0.22em] text-[#397700]">{details.product.name}</p><h2 className="mt-4 text-5xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-7xl">{t.finalTitle}</h2><p className="mx-auto mt-5 max-w-xl text-black/55">{isSoldOut ? preorder.finalBody : t.finalBody}</p><div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><button type="button" onClick={() => isSoldOut ? openPreorder('pdp-final-cta') : buyNow('pdp-final-cta')} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-black px-8 text-sm font-black uppercase tracking-[0.12em] text-white"><CreditCard className="size-5" />{isSoldOut ? preorder.cta : t.add}</button><button type="button" onClick={scrollToTestRide} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-black px-8 text-sm font-black uppercase tracking-[0.12em]"><CalendarCheck className="size-5" />{t.test}</button></div></div></section>
       </main>
 
       <ProductFooter language={language} />
-      {showStickyPurchase ? <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-black/10 bg-white/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md"><div className="mx-auto flex max-w-7xl items-center gap-3"><img src={details.product.image} alt="" width={56} height={56} className="hidden size-12 rounded-xl bg-black object-cover sm:block" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-black sm:text-base">{details.product.name}</p><p className="text-xs font-bold text-black/55 sm:text-sm">{formatRsd(details.product.priceRsd)}</p></div><button type="button" onClick={() => buyNow('pdp-sticky-bar')} disabled={isSoldOut} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-black px-5 text-xs font-black uppercase tracking-[0.1em] text-white disabled:cursor-not-allowed disabled:opacity-45 sm:px-8"><CreditCard className="size-4" />{isSoldOut ? ({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' } as const)[language] : t.add}</button></div></div> : null}
+      <LeadContactModal
+        isOpen={preorderAccessories !== null}
+        lang={language}
+        source={`preorder-${details.key}`}
+        intent="preorder"
+        preorderModel={details.product.name}
+        preorderDetails={preorderAccessories?.length ? `accessories: ${preorderAccessories.map((key) => products.find((product) => product.key === key)?.name ?? key).join(', ')}` : undefined}
+        whatsappHref={`https://wa.me/381631505003?text=${encodeURIComponent(preorder.whatsapp(details.product.name))}`}
+        onClose={closePreorder}
+      />
+      {showStickyPurchase ? <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-black/10 bg-white/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md"><div className="mx-auto flex max-w-7xl items-center gap-3"><img src={details.product.image} alt="" width={56} height={56} className="hidden size-12 rounded-xl bg-black object-cover sm:block" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-black sm:text-base">{details.product.name}</p><p className="text-xs font-bold text-black/55 sm:text-sm">{formatRsd(details.product.priceRsd)}</p></div><button type="button" onClick={() => isSoldOut ? openPreorder('pdp-sticky-bar') : buyNow('pdp-sticky-bar')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-black px-5 text-xs font-black uppercase tracking-[0.1em] text-white sm:px-8"><CreditCard className="size-4" />{isSoldOut ? preorder.cta : t.add}</button></div></div> : null}
     </div>
   );
 }

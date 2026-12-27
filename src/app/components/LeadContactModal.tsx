@@ -8,7 +8,11 @@ type LeadContactModalProps = {
   isOpen: boolean;
   lang: 'en' | 'sr' | 'ru';
   source: string;
-  intent?: 'test-ride' | 'purchase' | 'consultation';
+  intent?: 'test-ride' | 'purchase' | 'consultation' | 'preorder';
+  /** Bike name shown in the pre-order copy and saved with the CRM lead. */
+  preorderModel?: string;
+  /** Extra details appended to the CRM comment of a pre-order. */
+  preorderDetails?: string;
   whatsappHref: string;
   market?: 'serbia' | 'uk';
   onClose: () => void;
@@ -26,7 +30,7 @@ const formatLocalPhone = (value: string) => {
   return [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 9)].filter(Boolean).join(' ');
 };
 
-export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', whatsappHref, market = 'serbia', onClose }: LeadContactModalProps) {
+export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', preorderModel = 'Pogon', preorderDetails, whatsappHref, market = 'serbia', onClose }: LeadContactModalProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
@@ -36,6 +40,7 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', w
   const tr = (translations: Record<typeof lang, string>) => translations[lang];
   const isPurchase = intent === 'purchase';
   const isConsultation = intent === 'consultation';
+  const isPreorder = intent === 'preorder';
   const isNameValid = name.trim().length >= 2;
   const isUk = market === 'uk';
   const localPhoneDigits = isUk ? phone.replace(/\D/g, '') : getLocalPhoneDigits(phone);
@@ -76,7 +81,8 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', w
         await submitUkLead({ name: cleanName, phone: cleanPhone, source, message: `UK ${intent} enquiry` });
         trackEvent('uk_lead_submit', { source, intent, market: 'uk' });
       } else {
-        await submitLead({ name: cleanName, phone: cleanPhone, source, language: lang, city: null, country: null, date_contacted: null, comment: null });
+        await submitLead({ name: cleanName, phone: cleanPhone, source, language: lang, city: null, country: null, date_contacted: null, comment: isPreorder ? [`PRE-ORDER: ${preorderModel}`, 'wants to leave a deposit for a discounted future bike', preorderDetails].filter(Boolean).join(' · ') : null });
+        if (isPreorder) trackEvent('preorder_submitted', { source, model: preorderModel });
       }
       setSubmitted(true);
       setError('');
@@ -106,6 +112,8 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', w
               ? 'The UK team will message you on WhatsApp soon.'
               : isConsultation
               ? tr({ sr: 'Naš stručnjak će vas uskoro kontaktirati.', en: 'One of our specialists will contact you soon.', ru: 'Наш специалист скоро с тобой свяжется.' })
+              : isPreorder
+              ? tr({ sr: 'Zabeležili smo vašu rezervaciju. Javićemo vam se sa iznosom avansa, popustom i očekivanim rokom.', en: 'Your pre-order request is saved. We will contact you with the deposit amount, your discount and the expected timing.', ru: 'Мы записали твой предзаказ. Свяжемся с тобой и сообщим сумму депозита, скидку и ожидаемый срок.' })
               : isPurchase
               ? tr({ sr: 'Javićemo vam se uskoro sa svim informacijama o kupovini.', en: 'We will call you soon with the purchase details.', ru: 'Скоро свяжемся с тобой и расскажем все детали покупки.' })
               : tr({ sr: 'Javićemo vam se uskoro da dogovorimo test vožnju.', en: 'We will call you soon to arrange your test ride.', ru: 'Скоро позвоним и договоримся о тест-драйве.' })}</p>
@@ -120,10 +128,16 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', w
               ? 'Message a Pogon specialist'
               : isConsultation
               ? tr({ sr: 'Zakažite razgovor sa stručnjakom', en: 'Book a call with a specialist', ru: 'Запишись на разговор со специалистом' })
+              : isPreorder
+              ? tr({ sr: `Rezerviši ${preorderModel}`, en: `Pre-order ${preorderModel}`, ru: `Предзаказ ${preorderModel}` })
               : isPurchase
               ? tr({ sr: 'Zainteresovani ste za kupovinu?', en: 'Interested in buying?', ru: 'Интересует покупка?' })
               : tr({ sr: 'Zakaži test vožnju', en: 'Book a test ride', ru: 'Запишись на тест-драйв' })}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/60">{isUk ? 'Continue in WhatsApp now, or leave your WhatsApp number for the UK team.' : tr({ sr: 'Izaberite kako želite da vas kontaktiramo.', en: 'Choose how you would like to get in touch.', ru: 'Выбери, как тебе удобнее связаться.' })}</p>
+            <p className="mt-2 text-sm leading-relaxed text-white/60">{isUk ? 'Continue in WhatsApp now, or leave your WhatsApp number for the UK team.' : isPreorder ? tr({
+              sr: 'Model je trenutno rasprodat. Ostavite podatke, rezervišite bicikl iz sledeće isporuke uz avans i dobijate ga po nižoj ceni. Sada ništa ne plaćate — iznos avansa i popust dogovaramo sa vama.',
+              en: 'This model is currently sold out. Leave your details, reserve a bike from a future delivery with a deposit and get it at a discount. You pay nothing now — we will agree the deposit and discount with you.',
+              ru: 'Модель сейчас распродана. Оставь контакты, забронируй велосипед из следующей поставки с депозитом и получи его со скидкой. Сейчас платить не нужно — сумму депозита и скидку согласуем с тобой.',
+            }) : tr({ sr: 'Izaberite kako želite da vas kontaktiramo.', en: 'Choose how you would like to get in touch.', ru: 'Выбери, как тебе удобнее связаться.' })}</p>
 
             <a href={whatsappHref} target="_blank" rel="noreferrer" className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-bold text-black transition-transform hover:scale-[1.02]">
               <MessageCircle className="size-5" />
@@ -194,6 +208,8 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', w
               <button type="submit" disabled={!isFormValid || isSubmitting} className="w-full rounded-full bg-white px-5 py-3.5 text-sm font-bold uppercase tracking-wider text-black transition-all hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:scale-100">
                 {isSubmitting
                   ? tr({ sr: 'Čuvanje…', en: 'Saving…', ru: 'Сохранение…' })
+                  : isPreorder
+                  ? tr({ sr: 'Rezerviši uz avans i popust', en: 'Pre-order at a discount', ru: 'Предзаказ со скидкой' })
                   : tr({ sr: 'Nastavi', en: 'Continue', ru: 'Продолжить' })}
               </button>
               <p className="text-center text-[0.68rem] leading-relaxed text-white/30">

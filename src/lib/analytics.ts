@@ -8,6 +8,8 @@ export type AnalyticsEvent =
   | 'primary_cta_click'
   | 'savings_quiz_route_view'
   | 'checkout_started'
+  | 'preorder_click'
+  | 'preorder_submitted'
   | 'models_shortcut_click'
   | 'uk_page_view'
   | 'uk_primary_cta_click'

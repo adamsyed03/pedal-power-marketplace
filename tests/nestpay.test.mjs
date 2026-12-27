@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateCartTotal, calculateOrderTotal } from '../api/_lib/catalog.mjs';
+import { PRODUCTS, calculateCartTotal, calculateOrderTotal } from '../api/_lib/catalog.mjs';
 import { applyPromotion, isSingleUsePromotion, normalizePromoCode, singleUsePromotionOrderId } from '../api/_lib/promotions.mjs';
 import { createOrderId } from '../api/_lib/order.mjs';
 import {
@@ -40,9 +40,9 @@ const productionEnv = {
 };
 
 test('server calculates authoritative product total and ignores browser price', () => {
-  assert.deepEqual(calculateOrderTotal('glide', 2).totalRsd, 330_000);
-  assert.throws(() => calculateOrderTotal('glide', 0), /INVALID_QUANTITY/);
-  assert.throws(() => calculateOrderTotal('glide', 100), /INVALID_QUANTITY/);
+  assert.deepEqual(calculateOrderTotal('helmet', 2).totalRsd, 5_998);
+  assert.throws(() => calculateOrderTotal('helmet', 0), /INVALID_QUANTITY/);
+  assert.throws(() => calculateOrderTotal('helmet', 100), /INVALID_QUANTITY/);
   assert.throws(() => calculateOrderTotal('unknown', 1), /INVALID_PRODUCT/);
 });
 
@@ -59,19 +59,34 @@ test('accessory prices are server-authoritative and unavailable products cannot 
   for (const [product, price] of Object.entries(prices)) {
     assert.equal(calculateOrderTotal(product, 1).unitPriceRsd, price, product);
   }
-  assert.throws(() => calculateOrderTotal('core', 1), /PRODUCT_UNAVAILABLE/);
+  for (const bike of ['cargo', 'core', 'glide']) assert.throws(() => calculateOrderTotal(bike, 1), /PRODUCT_UNAVAILABLE/, bike);
   assert.throws(() => calculateOrderTotal('basket', 1), /INVALID_PRODUCT/);
 });
 
-test('mixed-model totals are authoritative and quantities are not capped at five', () => {
-  const cart = calculateCartTotal([{ product: 'glide', quantity: 7 }, { product: 'cargo', quantity: 2 }]);
+test('mixed-product totals are authoritative and quantities are not capped at five', () => {
+  const cart = calculateCartTotal([{ product: 'helmet', quantity: 7 }, { product: 'gloves', quantity: 2 }]);
   assert.equal(cart.totalQuantity, 9);
-  assert.equal(cart.subtotalRsd, 1_415_000);
-  assert.throws(() => calculateCartTotal([{ product: 'glide', quantity: 1 }, { product: 'glide', quantity: 2 }]), /DUPLICATE_PRODUCT/);
+  assert.equal(cart.subtotalRsd, 24_993);
+  assert.throws(() => calculateCartTotal([{ product: 'helmet', quantity: 1 }, { product: 'helmet', quantity: 2 }]), /DUPLICATE_PRODUCT/);
+  assert.throws(() => calculateCartTotal([{ product: 'helmet', quantity: 1 }, { product: 'glide', quantity: 1 }]), /PRODUCT_UNAVAILABLE/);
 });
 
+// Promotion rules must stay correct for when bikes are back in stock, so these
+// carts use the real catalog prices but skip the current stock check.
+const cartIgnoringStock = (entries) => {
+  const items = entries.map(({ product, quantity }) => {
+    const { name, category, unitPriceRsd } = PRODUCTS[product];
+    return { product, name, category, quantity, unitPriceRsd, lineTotalRsd: unitPriceRsd * quantity };
+  });
+  return {
+    items,
+    totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0),
+    subtotalRsd: items.reduce((sum, item) => sum + item.lineTotalRsd, 0),
+  };
+};
+
 test('MILEBANJA sets each Cargo bike to 120,000 RSD without discounting other models', () => {
-  const cart = calculateCartTotal([
+  const cart = cartIgnoringStock([
     { product: 'cargo', quantity: 2 },
     { product: 'glide', quantity: 1 },
   ]);
@@ -89,7 +104,7 @@ test('MILEBANJA sets each Cargo bike to 120,000 RSD without discounting other mo
 });
 
 test('NBGD subtracts 5,000 RSD once from any order', () => {
-  const cart = calculateCartTotal([
+  const cart = cartIgnoringStock([
     { product: 'glide', quantity: 2 },
     { product: 'cargo', quantity: 1 },
   ]);
@@ -105,7 +120,7 @@ test('NBGD subtracts 5,000 RSD once from any order', () => {
 
 test('POGONNS and ZIMA each subtract 5,000 RSD once from a bike order', () => {
   for (const promoCode of ['POGONNS', 'ZIMA']) {
-    const discounted = applyPromotion(calculateCartTotal([
+    const discounted = applyPromotion(cartIgnoringStock([
       { product: 'cargo', quantity: 1 },
       { product: 'glide', quantity: 1 },
     ]), promoCode.toLowerCase());
@@ -118,7 +133,7 @@ test('POGONNS and ZIMA each subtract 5,000 RSD once from a bike order', () => {
 });
 
 test('GLIDEGIVEAWAY subtracts 15,000 RSD once and only when Glide is in the cart', () => {
-  const discounted = applyPromotion(calculateCartTotal([
+  const discounted = applyPromotion(cartIgnoringStock([
     { product: 'cargo', quantity: 1 },
     { product: 'glide', quantity: 1 },
   ]), ' glidegiveaway ');
@@ -130,13 +145,13 @@ test('GLIDEGIVEAWAY subtracts 15,000 RSD once and only when Glide is in the cart
   assert.equal(discounted.items[1].discountRsd, 15_000);
   assert.equal(discounted.items[1].lineTotalRsd, 150_000);
   assert.throws(
-    () => applyPromotion(calculateCartTotal([{ product: 'cargo', quantity: 1 }]), 'GLIDEGIVEAWAY'),
+    () => applyPromotion(cartIgnoringStock([{ product: 'cargo', quantity: 1 }]), 'GLIDEGIVEAWAY'),
     /PROMO_NOT_APPLICABLE/,
   );
 });
 
 test('INSTAGRAM subtracts 4,000 RSD once from Cargo and Glide orders', () => {
-  const cart = calculateCartTotal([
+  const cart = cartIgnoringStock([
     { product: 'glide', quantity: 1 },
     { product: 'cargo', quantity: 1 },
   ]);
@@ -153,7 +168,7 @@ test('INSTAGRAM subtracts 4,000 RSD once from Cargo and Glide orders', () => {
 test('PRESEK is reusable with 3,000 RSD off Cargo and 6,000 RSD off Glide once per order', () => {
   for (const [product, discountRsd] of [['cargo', 3_000], ['glide', 6_000]]) {
     for (const quantity of [1, 2]) {
-      const cart = calculateCartTotal([{ product, quantity }]);
+      const cart = cartIgnoringStock([{ product, quantity }]);
       const discounted = applyPromotion(cart, ' presek ');
       assert.equal(discounted.promoCode, 'PRESEK');
       assert.equal(discounted.discountRsd, discountRsd);
@@ -161,7 +176,7 @@ test('PRESEK is reusable with 3,000 RSD off Cargo and 6,000 RSD off Glide once p
       assert.equal(discounted.items[0].lineTotalRsd, discounted.subtotalRsd);
     }
   }
-  const mixedCart = calculateCartTotal([
+  const mixedCart = cartIgnoringStock([
     { product: 'helmet', quantity: 1 },
     { product: 'cargo', quantity: 1 },
     { product: 'glide', quantity: 1 },
@@ -174,7 +189,7 @@ test('PRESEK is reusable with 3,000 RSD off Cargo and 6,000 RSD off Glide once p
   assert.equal(discounted.items[2].discountRsd, 6_000);
   assert.equal(discounted.items[2].lineTotalRsd, 159_000);
   assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), discounted.subtotalRsd);
-  const reversed = applyPromotion(calculateCartTotal([
+  const reversed = applyPromotion(cartIgnoringStock([
     { product: 'glide', quantity: 1 },
     { product: 'cargo', quantity: 1 },
     { product: 'helmet', quantity: 1 },
@@ -183,14 +198,14 @@ test('PRESEK is reusable with 3,000 RSD off Cargo and 6,000 RSD off Glide once p
   assert.equal(reversed.subtotalRsd, discounted.subtotalRsd);
   assert.equal(reversed.items[0].discountRsd, 6_000);
   assert.throws(
-    () => applyPromotion(calculateCartTotal([{ product: 'helmet', quantity: 1 }]), 'PRESEK'),
+    () => applyPromotion(cartIgnoringStock([{ product: 'helmet', quantity: 1 }]), 'PRESEK'),
     /PROMO_NOT_APPLICABLE/,
   );
 });
 
 test('KOSMOS subtracts 2,000 RSD once from every available bike model', () => {
   for (const product of ['cargo', 'glide']) {
-    const discounted = applyPromotion(calculateCartTotal([
+    const discounted = applyPromotion(cartIgnoringStock([
       { product, quantity: 1 },
     ]), ' kosmos ');
     assert.equal(discounted.promoCode, 'KOSMOS');
@@ -202,7 +217,7 @@ test('KOSMOS subtracts 2,000 RSD once from every available bike model', () => {
 
 test('promotion discounts cannot be stacked', () => {
   for (const promoCode of ['KOSMOS', 'PRESEK']) {
-    const discounted = applyPromotion(calculateCartTotal([
+    const discounted = applyPromotion(cartIgnoringStock([
       { product: 'glide', quantity: 1 },
     ]), promoCode);
     assert.throws(() => applyPromotion(discounted, 'NBGD'), /DISCOUNT_ALREADY_APPLIED/);
@@ -212,10 +227,10 @@ test('promotion discounts cannot be stacked', () => {
 
 test('INSTAGRAM rejects ineligible orders and discounts an eligible item in mixed carts', () => {
   assert.throws(
-    () => applyPromotion(calculateCartTotal([{ product: 'helmet', quantity: 1 }]), 'INSTAGRAM'),
+    () => applyPromotion(cartIgnoringStock([{ product: 'helmet', quantity: 1 }]), 'INSTAGRAM'),
     /PROMO_NOT_APPLICABLE/,
   );
-  const discounted = applyPromotion(calculateCartTotal([
+  const discounted = applyPromotion(cartIgnoringStock([
     { product: 'helmet', quantity: 1 },
     { product: 'glide', quantity: 1 },
   ]), 'INSTAGRAM');
@@ -235,10 +250,10 @@ test('promo codes are server-normalized and fail closed when invalid or inapplic
   assert.equal(normalizePromoCode(' presek '), 'PRESEK');
   assert.equal(normalizePromoCode(' kosmos '), 'KOSMOS');
   assert.equal(normalizePromoCode(''), null);
-  assert.throws(() => applyPromotion(calculateCartTotal([{ product: 'cargo', quantity: 1 }]), 'NOTREAL'), /INVALID_PROMO_CODE/);
-  assert.throws(() => applyPromotion(calculateCartTotal([{ product: 'glide', quantity: 1 }]), 'MILEBANJA'), /PROMO_NOT_APPLICABLE/);
-  assert.throws(() => applyPromotion(calculateCartTotal([{ product: 'helmet', quantity: 1 }]), 'NBGD'), /PROMO_NOT_APPLICABLE/);
-  const regular = applyPromotion(calculateCartTotal([{ product: 'cargo', quantity: 1 }]), null);
+  assert.throws(() => applyPromotion(cartIgnoringStock([{ product: 'cargo', quantity: 1 }]), 'NOTREAL'), /INVALID_PROMO_CODE/);
+  assert.throws(() => applyPromotion(cartIgnoringStock([{ product: 'glide', quantity: 1 }]), 'MILEBANJA'), /PROMO_NOT_APPLICABLE/);
+  assert.throws(() => applyPromotion(cartIgnoringStock([{ product: 'helmet', quantity: 1 }]), 'NBGD'), /PROMO_NOT_APPLICABLE/);
+  const regular = applyPromotion(cartIgnoringStock([{ product: 'cargo', quantity: 1 }]), null);
   assert.equal(regular.subtotalRsd, 130_000);
   assert.equal(regular.discountRsd, 0);
 });
@@ -1517,24 +1532,38 @@ test('admin CRM supports manual leads and sortable last-saved timestamps', () =>
   assert.match(repairMigration, /notify pgrst, 'reload schema'/);
 });
 
-test('Core is visibly sold out and rejected by every checkout path', () => {
+test('every bike is visibly sold out, rejected by checkout and open for pre-order', () => {
   const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
   const products = readFileSync(new URL('../src/lib/products.ts', import.meta.url), 'utf8');
   const checkout = readFileSync(new URL('../src/app/components/Checkout.tsx', import.meta.url), 'utf8');
   const productPage = readFileSync(new URL('../src/app/components/product/ProductPage.tsx', import.meta.url), 'utf8');
   const purchasePanel = readFileSync(new URL('../src/app/components/product/ProductPurchasePanel.tsx', import.meta.url), 'utf8');
   const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const corePage = readFileSync(new URL('../public/elektricni-bicikli/core/index.html', import.meta.url), 'utf8');
+  const modal = readFileSync(new URL('../src/app/components/LeadContactModal.tsx', import.meta.url), 'utf8');
 
-  assert.throws(() => calculateOrderTotal('core', 1), /PRODUCT_UNAVAILABLE/);
-  assert.match(app, /key: 'core'[\s\S]*isUnavailable: true/);
+  for (const model of ['cargo', 'core', 'glide']) {
+    assert.throws(() => calculateOrderTotal(model, 1), /PRODUCT_UNAVAILABLE/);
+    assert.match(products, new RegExp(`key: '${model}'.*available: false`));
+    assert.match(app, new RegExp(`key: '${model}',\\r?\\n(?:(?!      key: )[\\s\\S])*?isUnavailable: true`));
+    const page = readFileSync(new URL(`../public/elektricni-bicikli/${model}/index.html`, import.meta.url), 'utf8');
+    const productHtml = readFileSync(new URL(`../products/${model}/index.html`, import.meta.url), 'utf8');
+    for (const html of [page, productHtml]) {
+      assert.match(html, /schema\.org\/OutOfStock/);
+      assert.doesNotMatch(html, /schema\.org\/InStock/);
+    }
+    assert.match(productHtml, /Rezerviši uz avans i popust/);
+    assert.match(page, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+    assert.doesNotMatch(page, new RegExp(`href="/checkout\\?model=${model}"`));
+  }
   assert.match(app, /sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано'/);
-  assert.match(products, /key: 'core'[\s\S]*available: false/);
   assert.match(checkout, /isProductAvailable/);
   assert.match(productPage, /availability: isSoldOut \? 'out of stock' : 'in stock'/);
-  assert.match(purchasePanel, /disabled=\{isSoldOut\}/);
-  for (const html of [home, corePage]) assert.match(html, /schema\.org\/OutOfStock/);
-  assert.doesNotMatch(corePage, /href="\/checkout\?model=core"/);
+  assert.match(purchasePanel, /isSoldOut \? onPreorder\(selectedAccessoryKeys\) : onBuyNow\(selectedAccessoryKeys\)/);
+  assert.match(productPage, /if \(isSoldOut\) return;/);
+  assert.doesNotMatch(home, /schema\.org\/InStock/);
+  assert.match(app, /openLeadModal\(`preorder-\$\{model\.key\}`\)/);
+  assert.match(productPage, /source=\{`preorder-\$\{details\.key\}`\}/);
+  assert.match(modal, /PRE-ORDER: \$\{preorderModel\}/);
 });
 
 test('premium product pages are prerendered, routed, localized and linked from the homepage', () => {
@@ -1640,12 +1669,7 @@ test('model cards open their product pages and omit the add-to-cart action', () 
     assert.match(html, /"@type":"FAQPage"/);
     assert.match(html, /"shippingDetails"/);
     assert.match(html, /"hasMerchantReturnPolicy"/);
-    if (model === 'core') {
-      assert.doesNotMatch(html, /href="\/checkout\?model=core"/);
-      assert.match(html, /aria-disabled="true">Rasprodato/);
-    } else {
-      assert.match(html, new RegExp(`href="/checkout\\?model=${model}"`));
-    }
+    assert.match(html, /aria-disabled="true">Rasprodato/);
   }
 
   const glidePage = readFileSync(new URL('../public/elektricni-bicikli/glide/index.html', import.meta.url), 'utf8');

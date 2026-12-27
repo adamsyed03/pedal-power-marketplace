@@ -600,11 +600,14 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
   const closeLeadModal = useCallback(() => setLeadModalSource(null), []);
   const openContactWidget = useCallback(() => setIsContactWidgetOpen(true), []);
   const closeContactWidget = useCallback(() => setIsContactWidgetOpen(false), []);
+  const preorderModel = leadModalSource?.startsWith('preorder-')
+    ? products.find((product) => product.key === leadModalSource.replace('preorder-', ''))?.name
+    : undefined;
   const openLeadModal = (source: string) => {
     if (isUk) { window.location.assign('/uk/contact'); return; }
     const event = isUk
       ? source.startsWith('model-') || source.startsWith('purchase-') ? 'uk_model_interest' : 'uk_primary_cta_click'
-      : source.includes('hero') ? 'primary_cta_click' : 'test_ride_click';
+      : source.startsWith('preorder-') ? 'preorder_click' : source.includes('hero') ? 'primary_cta_click' : 'test_ride_click';
     trackEvent(event, { source, ...(isUk ? { market: 'uk' } : {}) });
     setLeadModalSource(source);
   };
@@ -1118,7 +1121,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       description: copy.glideDescription,
       originalPrice: undefined,
       price: '165.000,00 RSD',
-      isUnavailable: false,
+      isUnavailable: true,
       mobileSpecs: { range: '90–110 km', power: '250W motor', battery: '1200 Wh' },
       points: tr({
         sr: [
@@ -1210,7 +1213,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       description: copy.cargoDescription,
       originalPrice: undefined,
       price: '130.000,00 RSD',
-      isUnavailable: false,
+      isUnavailable: true,
       mobileSpecs: { range: '140–150 km', power: '250W motor', battery: '1512 Wh' },
       points: tr({
         sr: [
@@ -2104,20 +2107,29 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                         {copy[model.badgeKey]}
                       </div>
                     ) : null}
-                    {model.isUnavailable ? (
+                    {model.isUnavailable && isUk ? (
                       <div className="absolute left-3 top-4 z-30 -rotate-6 border-2 border-white bg-red-600 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[4px_4px_0_rgba(0,0,0,0.75)] lg:left-2 lg:top-3">
-                        {isUk ? 'UK launch pending' : tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}
+                        UK launch pending
                       </div>
+                    ) : model.isUnavailable ? (
+                      <button
+                        type="button"
+                        onClick={() => openLeadModal(`preorder-${model.key}`)}
+                        className="absolute left-3 top-4 z-30 -rotate-6 border-2 border-white bg-red-600 px-4 py-2 text-left text-sm font-black uppercase tracking-[0.12em] text-white shadow-[4px_4px_0_rgba(0,0,0,0.75)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white lg:left-2 lg:top-3"
+                      >
+                        <span className="block">{tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}</span>
+                        <span className="mt-0.5 block text-[0.58rem] leading-tight tracking-[0.06em] underline underline-offset-2">{tr({ sr: 'Rezerviši uz avans', en: 'Pre-order', ru: 'Предзаказ' })}</span>
+                      </button>
                     ) : null}
                     <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-3.5 pb-3 pt-12 text-white lg:hidden">
-                        <div className={`max-w-[78%] text-left ${model.isUnavailable ? 'select-none blur-[5px] opacity-45' : ''}`}>
+                        <div className={`max-w-[78%] text-left ${model.isUnavailable && isUk ? 'select-none blur-[5px] opacity-45' : ''}`}>
                         {isUk ? (
                           <a href={`/uk/products/${model.key}/`} onClick={(event) => event.stopPropagation()} className="text-xl font-black leading-none drop-shadow-md">{model.name}</a>
                         ) : (
                           <a href={`/products/${model.key}/`} onClick={(event) => event.stopPropagation()} className="text-xl font-black leading-none drop-shadow-md">{model.name}</a>
                         )}
                         {model.originalPrice ? <div className="mt-1 text-xs font-bold text-white/55 line-through decoration-2">{model.originalPrice}</div> : null}
-                        <div className="mt-2 flex items-center gap-1.5 text-white/65">
+                        <div className={`mt-2 flex items-center gap-1.5 text-white/65 ${model.isUnavailable && !isUk ? 'select-none blur-[5px] opacity-45' : ''}`}>
                           <span className="text-2xl font-black leading-none tracking-tight text-white drop-shadow-md">{model.price}</span>
                         </div>
                       </div>
@@ -2207,12 +2219,14 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       </button>
                     )}
                     {model.isUnavailable && !isUk ? (
-                      <span
-                        aria-disabled="true"
-                        className="desktop-product-action mt-1.5 inline-flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/20 py-2 text-[0.56rem] font-black uppercase tracking-wider text-current opacity-65 lg:mt-1 lg:py-1.5 lg:text-[0.54rem]"
+                      <button
+                        type="button"
+                        onClick={() => openLeadModal(`preorder-${model.key}`)}
+                        className="desktop-product-action mt-1.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-red-600 bg-red-600 py-2 text-[0.56rem] font-black uppercase tracking-wider text-white transition-colors hover:bg-red-700 active:scale-[0.98] lg:mt-1 lg:py-1.5 lg:text-[0.54rem]"
                       >
-                        {isUk ? 'UK launch pending' : tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}
-                      </span>
+                        {tr({ sr: 'Rezerviši uz avans i popust', en: 'Pre-order at a discount', ru: 'Предзаказ со скидкой' })}
+                        <ArrowRight className="size-3" />
+                      </button>
                     ) : isUk ? (
                       <a
                         href={`/uk/products/${model.key}/${model.key === 'fold' ? '#notify' : '#interest'}`}
@@ -3621,9 +3635,16 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
         isOpen={leadModalSource !== null}
         lang={lang}
         source={leadModalSource ?? 'unknown'}
-        intent={leadModalSource?.startsWith('purchase-') ? 'purchase' : leadModalSource === 'specialist-contact' ? 'consultation' : 'test-ride'}
+        intent={preorderModel ? 'preorder' : leadModalSource?.startsWith('purchase-') ? 'purchase' : leadModalSource === 'specialist-contact' ? 'consultation' : 'test-ride'}
+        preorderModel={preorderModel}
         whatsappHref={buildWhatsappLink(
-          leadModalSource === 'specialist-contact'
+          preorderModel
+            ? tr({
+                sr: `Zdravo, želim da rezervišem ${preorderModel} uz avans i popust.`,
+                en: `Hi, I would like to pre-order the ${preorderModel} with a deposit and discount.`,
+                ru: `Привет! Хочу оформить предзаказ ${preorderModel} с депозитом и скидкой.`,
+              })
+            : leadModalSource === 'specialist-contact'
             ? tr({
                 sr: 'Zdravo, želeo/la bih da razgovaram sa Pogon stručnjakom.',
                 en: 'Hi, I would like to speak with a Pogon specialist.',
