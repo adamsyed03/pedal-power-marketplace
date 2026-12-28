@@ -92,15 +92,16 @@ test('MILEBANJA sets each Cargo+ bike to 120,000 RSD without discounting other m
   ]);
   const discounted = applyPromotion(cart, '  milebanja  ');
   assert.equal(discounted.promoCode, 'MILEBANJA');
-  assert.equal(discounted.originalSubtotalRsd, 425_000);
-  assert.equal(discounted.discountRsd, 20_000);
-  assert.equal(discounted.subtotalRsd, 405_000);
+  const cargoDiscount = (PRODUCTS.cargo.unitPriceRsd - 120_000) * 2;
+  assert.equal(discounted.originalSubtotalRsd, cart.subtotalRsd);
+  assert.equal(discounted.discountRsd, cargoDiscount);
+  assert.equal(discounted.subtotalRsd, 240_000 + PRODUCTS.glide.unitPriceRsd);
   assert.deepEqual(discounted.items.find((item) => item.product === 'cargo'), {
     product: 'cargo', name: 'Pogon Cargo+', category: 'bike', quantity: 2,
-    originalUnitPriceRsd: 130_000, unitPriceRsd: 120_000,
-    lineTotalRsd: 240_000, discountRsd: 20_000, promoCode: 'MILEBANJA',
+    originalUnitPriceRsd: PRODUCTS.cargo.unitPriceRsd, unitPriceRsd: 120_000,
+    lineTotalRsd: 240_000, discountRsd: cargoDiscount, promoCode: 'MILEBANJA',
   });
-  assert.equal(discounted.items.find((item) => item.product === 'glide').unitPriceRsd, 165_000);
+  assert.equal(discounted.items.find((item) => item.product === 'glide').unitPriceRsd, PRODUCTS.glide.unitPriceRsd);
 });
 
 test('NBGD subtracts 5,000 RSD once from any order', () => {
@@ -110,10 +111,10 @@ test('NBGD subtracts 5,000 RSD once from any order', () => {
   ]);
   const discounted = applyPromotion(cart, ' nbgd ');
   assert.equal(discounted.promoCode, 'NBGD');
-  assert.equal(discounted.originalSubtotalRsd, 460_000);
+  assert.equal(discounted.originalSubtotalRsd, cart.subtotalRsd);
   assert.equal(discounted.discountRsd, 5_000);
-  assert.equal(discounted.subtotalRsd, 455_000);
-  assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), 455_000);
+  assert.equal(discounted.subtotalRsd, cart.subtotalRsd - 5_000);
+  assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), cart.subtotalRsd - 5_000);
   assert.equal(discounted.items[0].discountRsd, 5_000);
   assert.equal(discounted.items[0].promoCode, 'NBGD');
 });
@@ -125,10 +126,10 @@ test('POGONNS and ZIMA each subtract 5,000 RSD once from a bike order', () => {
       { product: 'glide', quantity: 1 },
     ]), promoCode.toLowerCase());
     assert.equal(discounted.promoCode, promoCode);
-    assert.equal(discounted.originalSubtotalRsd, 295_000);
+    assert.equal(discounted.originalSubtotalRsd, PRODUCTS.cargo.unitPriceRsd + PRODUCTS.glide.unitPriceRsd);
     assert.equal(discounted.discountRsd, 5_000);
-    assert.equal(discounted.subtotalRsd, 290_000);
-    assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), 290_000);
+    assert.equal(discounted.subtotalRsd, PRODUCTS.cargo.unitPriceRsd + PRODUCTS.glide.unitPriceRsd - 5_000);
+    assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), discounted.subtotalRsd);
   }
 });
 
@@ -138,12 +139,12 @@ test('GLIDEGIVEAWAY subtracts 15,000 RSD once and only when Glide is in the cart
     { product: 'glide', quantity: 1 },
   ]), ' glidegiveaway ');
   assert.equal(discounted.promoCode, 'GLIDEGIVEAWAY');
-  assert.equal(discounted.originalSubtotalRsd, 295_000);
+  assert.equal(discounted.originalSubtotalRsd, PRODUCTS.cargo.unitPriceRsd + PRODUCTS.glide.unitPriceRsd);
   assert.equal(discounted.discountRsd, 15_000);
-  assert.equal(discounted.subtotalRsd, 280_000);
+  assert.equal(discounted.subtotalRsd, PRODUCTS.cargo.unitPriceRsd + PRODUCTS.glide.unitPriceRsd - 15_000);
   assert.equal(discounted.items[0].discountRsd, undefined);
   assert.equal(discounted.items[1].discountRsd, 15_000);
-  assert.equal(discounted.items[1].lineTotalRsd, 150_000);
+  assert.equal(discounted.items[1].lineTotalRsd, PRODUCTS.glide.unitPriceRsd - 15_000);
   assert.throws(
     () => applyPromotion(cartIgnoringStock([{ product: 'cargo', quantity: 1 }]), 'GLIDEGIVEAWAY'),
     /PROMO_NOT_APPLICABLE/,
@@ -157,10 +158,10 @@ test('INSTAGRAM subtracts 4,000 RSD once from Cargo+ and Glide orders', () => {
   ]);
   const discounted = applyPromotion(cart, ' instagram ');
   assert.equal(discounted.promoCode, 'INSTAGRAM');
-  assert.equal(discounted.originalSubtotalRsd, 295_000);
+  assert.equal(discounted.originalSubtotalRsd, cart.subtotalRsd);
   assert.equal(discounted.discountRsd, 4_000);
-  assert.equal(discounted.subtotalRsd, 291_000);
-  assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), 291_000);
+  assert.equal(discounted.subtotalRsd, cart.subtotalRsd - 4_000);
+  assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), cart.subtotalRsd - 4_000);
   assert.equal(discounted.items[0].discountRsd, 4_000);
   assert.equal(discounted.items[0].promoCode, 'INSTAGRAM');
 });
@@ -187,7 +188,7 @@ test('PRESEK is reusable with 3,000 RSD off Cargo+ and 6,000 RSD off Glide once 
   assert.equal(discounted.items[0].discountRsd, undefined);
   assert.equal(discounted.items[1].discountRsd, undefined);
   assert.equal(discounted.items[2].discountRsd, 6_000);
-  assert.equal(discounted.items[2].lineTotalRsd, 159_000);
+  assert.equal(discounted.items[2].lineTotalRsd, PRODUCTS.glide.unitPriceRsd - 6_000);
   assert.equal(discounted.items.reduce((sum, item) => sum + item.lineTotalRsd, 0), discounted.subtotalRsd);
   const reversed = applyPromotion(cartIgnoringStock([
     { product: 'glide', quantity: 1 },
@@ -237,7 +238,7 @@ test('INSTAGRAM rejects ineligible orders and discounts an eligible item in mixe
   assert.equal(discounted.discountRsd, 4_000);
   assert.equal(discounted.items[0].discountRsd, undefined);
   assert.equal(discounted.items[1].discountRsd, 4_000);
-  assert.equal(discounted.items[1].lineTotalRsd, 161_000);
+  assert.equal(discounted.items[1].lineTotalRsd, PRODUCTS.glide.unitPriceRsd - 4_000);
 });
 
 test('promo codes are server-normalized and fail closed when invalid or inapplicable', () => {
@@ -254,7 +255,7 @@ test('promo codes are server-normalized and fail closed when invalid or inapplic
   assert.throws(() => applyPromotion(cartIgnoringStock([{ product: 'glide', quantity: 1 }]), 'MILEBANJA'), /PROMO_NOT_APPLICABLE/);
   assert.throws(() => applyPromotion(cartIgnoringStock([{ product: 'helmet', quantity: 1 }]), 'NBGD'), /PROMO_NOT_APPLICABLE/);
   const regular = applyPromotion(cartIgnoringStock([{ product: 'cargo', quantity: 1 }]), null);
-  assert.equal(regular.subtotalRsd, 130_000);
+  assert.equal(regular.subtotalRsd, PRODUCTS.cargo.unitPriceRsd);
   assert.equal(regular.discountRsd, 0);
 });
 
@@ -1532,7 +1533,7 @@ test('admin CRM supports manual leads and sortable last-saved timestamps', () =>
   assert.match(repairMigration, /notify pgrst, 'reload schema'/);
 });
 
-test('every bike is visibly sold out, rejected by checkout and open for pre-order', () => {
+test('unavailable bikes reject full-price checkout and offer an explicit 25% preorder checkout', () => {
   const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
   const products = readFileSync(new URL('../src/lib/products.ts', import.meta.url), 'utf8');
   const checkout = readFileSync(new URL('../src/app/components/Checkout.tsx', import.meta.url), 'utf8');
@@ -1547,22 +1548,24 @@ test('every bike is visibly sold out, rejected by checkout and open for pre-orde
     assert.match(app, new RegExp(`key: '${model}',\\r?\\n(?:(?!      key: )[\\s\\S])*?isUnavailable: true`));
     const page = readFileSync(new URL(`../public/elektricni-bicikli/${model}/index.html`, import.meta.url), 'utf8');
     const productHtml = readFileSync(new URL(`../products/${model}/index.html`, import.meta.url), 'utf8');
-    for (const html of [page, productHtml]) {
-      assert.match(html, /schema\.org\/OutOfStock/);
-      assert.doesNotMatch(html, /schema\.org\/InStock/);
-    }
-    assert.match(productHtml, /Rezerviši uz avans i popust/);
+    assert.match(page, /schema\.org\/OutOfStock/);
+    assert.match(productHtml, /schema\.org\/PreOrder/);
+    assert.doesNotMatch(productHtml, /schema\.org\/InStock/);
+    assert.match(productHtml, /Prednaruči/);
     assert.match(page, new RegExp(`href="/products/${model}/\\?preorder=1"`));
     assert.doesNotMatch(page, new RegExp(`href="/checkout\\?model=${model}"`));
   }
-  assert.match(app, /sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано'/);
+  assert.match(app, /sr: 'Pretprodaja · 25% avansa', en: 'Pre-order · 25% deposit'/);
   assert.match(checkout, /isProductAvailable/);
-  assert.match(productPage, /availability: isSoldOut \? 'out of stock' : 'in stock'/);
-  assert.match(purchasePanel, /isSoldOut \? onPreorder\(selectedAccessoryKeys\) : onBuyNow\(selectedAccessoryKeys\)/);
+  assert.match(productPage, /availability: isSoldOut \? 'preorder' : 'in stock'/);
+  assert.match(purchasePanel, /onClick=\{onPreorder\}/);
+  assert.match(purchasePanel, /Danas plaćaš 25%/);
+  assert.match(purchasePanel, /Preostalih 75%/);
   assert.match(productPage, /if \(isSoldOut\) return;/);
   assert.doesNotMatch(home, /schema\.org\/InStock/);
-  assert.match(app, /openLeadModal\(`preorder-\$\{model\.key\}`\)/);
-  assert.match(productPage, /source=\{`preorder-\$\{details\.key\}`\}/);
+  assert.match(app, /const preorderHref = `\/checkout\?model=\$\{model\.key\}&preorder=1`/);
+  assert.match(productPage, /window\.location\.assign\(`\/checkout\?model=\$\{details\.key\}&preorder=1`\)/);
+  assert.match(checkout, /purchaseType: isPreorder \? 'preorder' : 'purchase'/);
   assert.match(modal, /PRE-ORDER: \$\{preorderModel\}/);
 });
 
@@ -1573,7 +1576,6 @@ test('premium product pages are prerendered, routed, localized and linked from t
   const reviews = readFileSync(new URL('../src/lib/productReviews.ts', import.meta.url), 'utf8');
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
-  const prices = { cargo: '130000', core: '135000', glide: '165000' };
   const ratings = { cargo: '4.8', core: '5', glide: '4.9' };
 
   assert.match(main, /<ProductPage productKey=\{productKey\}/);
@@ -1592,10 +1594,10 @@ test('premium product pages are prerendered, routed, localized and linked from t
     assert.match(html, /"@type":"FAQPage"/);
     assert.match(html, /"aggregateRating"/);
     assert.match(html, new RegExp(`"ratingValue":"${ratings[model]}"`));
-    assert.match(html, /"shippingDetails"/);
+    assert.doesNotMatch(html, /"shippingDetails"/);
     assert.match(html, /"hasMerchantReturnPolicy"/);
-    assert.match(html, new RegExp(`"price":"${prices[model]}"`));
-    assert.match(html, /GPS dodatak — 1 godina/);
+    assert.match(html, new RegExp(`"price":"${PRODUCTS[model].unitPriceRsd}"`));
+    assert.match(html, /Opremu možeš poručiti zasebno/);
     assert.match(html, /id="specifications"/);
     assert.match(html, /id="test-ride"/);
     assert.match(html, /id="reviews"/);
@@ -1610,26 +1612,21 @@ test('premium product pages are prerendered, routed, localized and linked from t
   assert.equal(new RegExp(legacyRedirect.src).test('/elektricni-bicikli/core/'), true);
 });
 
-test('product pages show live interest and buy selected equipment as a bundle', () => {
+test('product pages separate 25% bike preorders from accessory purchases', () => {
   const page = readFileSync(new URL('../src/app/components/product/ProductPage.tsx', import.meta.url), 'utf8');
   const panel = readFileSync(new URL('../src/app/components/product/ProductPurchasePanel.tsx', import.meta.url), 'utf8');
   const reviews = readFileSync(new URL('../src/lib/productReviews.ts', import.meta.url), 'utf8');
 
   assert.match(reviews, /cargo: 4\.8,[\s\S]*core: 5,[\s\S]*glide: 4\.9/);
-  assert.match(panel, /Math\.floor\(Math\.random\(\) \* 21\) \+ 5/);
-  assert.match(panel, /Često kupljeno zajedno/);
-  assert.match(panel, /warrantyBenefit: '2 godine garancije'/);
-  assert.match(panel, /rearRack: 'Zadnji nosač \(gepek\)'/);
-  assert.match(panel, /fenders: 'Blatobrani'/);
-  assert.match(panel, /complimentary: 'Besplatno'/);
-  assert.match(panel, /checked readOnly disabled/);
+  assert.doesNotMatch(panel, /Math\.random/);
+  assert.match(panel, /warranty: '2 godine garancije'/);
+  assert.match(panel, /Dostava nije uključena u avans/);
+  assert.match(panel, /accessoriesNote: 'Opremu možeš poručiti zasebno/);
   assert.match(panel, /\['gps-addon', 'chain', 'helmet', 'helmet-with-visor', 'rearview-mirror', 'gloves', 'phone-holder'\]/);
   assert.match(panel, /gps-addon/);
-  assert.match(panel, /slice\(0, showMoreAccessories \? paidAccessories\.length : 1\)/);
-  assert.match(panel, /showMore: 'Prikaži više'/);
-  assert.doesNotMatch(panel, /href="#reviews"/);
+  assert.match(panel, /href="#reviews"/);
   assert.match(panel, /onBuyNow\(selectedAccessoryKeys\)/);
-  assert.match(panel, /buyNow: 'Kupi sada'/);
+  assert.match(panel, /buy: 'Kupi sada'/);
   assert.match(page, /\[details\.key, \.\.\.accessoryKeys\]\.map\(\(key\) => `\$\{key\}:1`\)/);
   assert.match(page, /window\.location\.assign\(`\/checkout\?cart=\$\{encodeURIComponent\(parameter\)\}`\)/);
 });

@@ -4,6 +4,7 @@ import {
 } from './nestpay.mjs';
 import { findOrderById, patchOrder } from './supabase.mjs';
 import { dispatchConfirmation } from './confirmation.mjs';
+import { orderPaymentSummary } from './order.mjs';
 
 // Exact card-data field names plus expiry-bearing names; MaskedPan and similar
 // gateway-provided non-sensitive fields must survive.
@@ -96,8 +97,13 @@ export function stripSensitiveFields(params) {
 }
 
 export function callbackAmountMatchesOrder(params, order) {
+  let summary;
+  try { summary = orderPaymentSummary(order); } catch { return false; }
   const returnedAmount = String(params?.amount ?? params?.Amount ?? '');
   const expectedAmount = String(order?.total_rsd ?? '');
+  // Deposits must carry an explicit matching bank amount before the
+  // reservation can be marked paid. Never compare to the full bike price.
+  if (summary.purchaseType === 'preorder' && !returnedAmount) return false;
   return !returnedAmount || returnedAmount === expectedAmount || returnedAmount === `${expectedAmount}.00`;
 }
 
@@ -132,6 +138,7 @@ export async function prepare3DPayment(order, lookupToken, env = process.env) {
   if (!order) throw new Error('ORDER_NOT_FOUND');
   if (!['PENDING', '3D_PENDING'].includes(order.payment_status)) throw new Error('ORDER_NOT_PAYABLE');
   if (!Number.isSafeInteger(order.total_rsd) || order.total_rsd <= 0) throw new Error('ORDER_TOTAL_NOT_FINAL');
+  orderPaymentSummary(order);
   const config = getNestPayConfig(env);
   const returnUrl = `${config.appOrigin}/api/nestpay/callback?rt=${encodeURIComponent(lookupToken)}`;
   const prepared = create3DFormFields({

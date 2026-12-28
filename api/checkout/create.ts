@@ -1,7 +1,7 @@
 import { verifyCaptcha } from '../_lib/captcha.mjs';
-import { calculateCartTotal } from '../_lib/catalog.mjs';
+import { calculateCartTotal, calculatePreorderTotal } from '../_lib/catalog.mjs';
 import { applyPromotion, isSingleUsePromotion, singleUsePromotionOrderId } from '../_lib/promotions.mjs';
-import { createOrderId } from '../_lib/order.mjs';
+import { createOrderId, orderPaymentSummary } from '../_lib/order.mjs';
 import { createLookupToken, hashLookupToken, rateLimit, requestIp } from '../_lib/security.mjs';
 import { findOrderByIdempotency, insertOrder, patchOrder } from '../_lib/supabase.mjs';
 import { validateCheckout } from '../_lib/validation.mjs';
@@ -37,6 +37,13 @@ export default async function handler(request: any, response: any) {
     const paymentConfigured = isNestPayConfigured();
     const existing = await findOrderByIdempotency(idempotencyKey);
     if (existing) {
+      // A key must never silently switch a deposit into a full-price purchase
+      // (or switch the reserved bike) when a client retries a changed cart.
+      const summary = orderPaymentSummary(existing);
+      if (summary.purchaseType !== input.purchaseType
+        || (input.purchaseType === 'preorder' && existing.product !== input.items[0].product)) {
+        return response.status(409).json({ error: 'Podaci porudžbine su promenjeni. Osvežite stranicu i pokušajte ponovo.' });
+      }
       // The lookup token is stored only as a hash, so a retried create issues a
       // fresh token for the same order. Knowledge of the idempotency key proves
       // the caller created this order.
@@ -59,9 +66,16 @@ export default async function handler(request: any, response: any) {
     }
 
     if (!await verifyCaptcha(input.captchaToken, ip)) return response.status(400).json({ error: 'Bezbednosna provera nije uspela.' });
-    const cart = applyPromotion(calculateCartTotal(input.items), input.promoCode);
+    const isPreorder = input.purchaseType === 'preorder';
+    const cart = isPreorder
+      ? calculatePreorderTotal(input.items)
+      : applyPromotion(calculateCartTotal(input.items), input.promoCode);
     requestedPromoCode = cart.promoCode;
-    const delivery = applyGamePrizeToDelivery(input.gamePrize, input.deliveryMethod, resolveDeliveryFee(input.deliveryMethod));
+    // Delivery and the remaining 75% are agreed before the future handover;
+    // neither amount is collected as part of this reservation payment.
+    const delivery = isPreorder
+      ? { exact: true, feeRsd: 0 }
+      : applyGamePrizeToDelivery(input.gamePrize, input.deliveryMethod, resolveDeliveryFee(input.deliveryMethod));
     const orderItems = attachGamePrize(cart.items, input.gamePrize);
     const lookupToken = createLookupToken();
     const order = await insertOrder({

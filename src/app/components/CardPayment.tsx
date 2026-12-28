@@ -6,6 +6,10 @@ type PreparedPayment = {
   orderId: string;
   totalRsd: number;
   installmentCount: number;
+  purchaseType?: 'purchase' | 'preorder';
+  fullPriceRsd?: number;
+  depositRsd?: number;
+  balanceRsd?: number;
   gateUrl: string;
   fields: Record<string, string>;
 };
@@ -69,7 +73,9 @@ export function CardPayment() {
         {prepared && (
           <dl className="mt-5 grid gap-2 rounded-2xl bg-[#f8f7f3] p-4 text-sm">
             <div className="flex justify-between gap-4"><dt>Broj narudžbine</dt><dd className="font-bold">{prepared.orderId}</dd></div>
-            <div className="flex justify-between gap-4"><dt>Iznos sa PDV-om</dt><dd className="font-black">{formatRsd(prepared.totalRsd)}</dd></div>
+            {prepared.purchaseType === 'preorder' && prepared.fullPriceRsd != null && <div className="flex justify-between gap-4"><dt>Puna cena bicikla</dt><dd className="font-bold">{formatRsd(prepared.fullPriceRsd)}</dd></div>}
+            <div className="flex justify-between gap-4"><dt>{prepared.purchaseType === 'preorder' ? 'Depozit 25% · plaćanje sada' : 'Iznos sa PDV-om'}</dt><dd className="font-black">{formatRsd(prepared.totalRsd)}</dd></div>
+            {prepared.purchaseType === 'preorder' && prepared.balanceRsd != null && <div className="flex justify-between gap-4"><dt>Preostalih 75% · naknadno</dt><dd className="font-bold">{formatRsd(prepared.balanceRsd)}</dd></div>}
           </dl>
         )}
         {error ? (

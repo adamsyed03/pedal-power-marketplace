@@ -110,15 +110,15 @@ try {
             url: canonical,
             priceCurrency: 'RSD',
             price: String(details.product.priceRsd),
-            availability: details.product.available === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            availability: details.product.available === false ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
             itemCondition: 'https://schema.org/NewCondition',
             seller: { '@id': `${siteUrl}/#organization` },
-            shippingDetails: {
+            ...(details.product.available === false ? {} : { shippingDetails: {
               '@type': 'OfferShippingDetails',
               shippingRate: { '@type': 'MonetaryAmount', value: '3900', currency: 'RSD' },
               shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'RS' },
               deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } },
-            },
+            } }),
             hasMerchantReturnPolicy: {
               '@type': 'MerchantReturnPolicy',
               applicableCountry: 'RS',
@@ -177,7 +177,7 @@ try {
     <meta property="og:image:alt" content="${escapeHtml(details.product.name)}" />
     <meta property="product:price:amount" content="${details.product.priceRsd}" />
     <meta property="product:price:currency" content="RSD" />
-    <meta property="product:availability" content="${details.product.available === false ? 'out of stock' : 'in stock'}" />
+    <meta property="product:availability" content="${details.product.available === false ? 'preorder' : 'in stock'}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />

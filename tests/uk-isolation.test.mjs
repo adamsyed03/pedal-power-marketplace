@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { createServer } from 'vite';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -172,7 +173,10 @@ test('latest UK-only merchandising changes do not rewrite Serbian content', () =
   assert.match(app, /phone holder[\s\S]*free (?:—|and) included/);
   assert.match(page, /Planned for the UK launch[\s\S]*phone holder/);
   assert.match(app, /UK launch pending/);
-  assert.match(app, /model\.isUnavailable \? 'select-none blur-\[5px\]/);
+  assert.equal([...app.matchAll(/model\.isUnavailable && isUk \? 'select-none blur-\[5px\]/g)].length, 2);
+  assert.match(app, /const isPreorder = model\.isUnavailable && !isUk/);
+  assert.match(app, /const preorderDeposit = isPreorder && catalogProduct/);
+  assert.match(app, /\{isUk \? \([\s\S]*href=\{`\/uk\/products\/\$\{model\.key\}\/`\}[\s\S]*\) : isPreorder \? \([\s\S]*href=\{preorderHref\}/);
   assert.match(page, /unavailable \? 'select-none blur-\[6px\]/);
   assert.match(app, /isUk[\s\S]*meet the electric bike raising the standard\.[\s\S]*: tr\(\{/);
   assert.match(app, /!isUk \? <section aria-labelledby="partneri-heading"/);
@@ -193,30 +197,38 @@ test('latest UK-only merchandising changes do not rewrite Serbian content', () =
   assert.match(read('src/uk/ukMarket.ts'), /cargo: \{ current: '£1,199', amount: 1199 \}/);
 });
 
-test('product specification dropdowns use the corrected multilingual single-battery data', () => {
+test('product specification dropdowns use the corrected multilingual single-battery data', async () => {
   const details = read('src/lib/productDetails.ts');
   const dropdown = read('src/app/components/product/ProductSpecificationsDropdown.tsx');
   const panel = read('src/app/components/product/ProductPurchasePanel.tsx');
   const ukPage = read('src/uk/UkProductPage.tsx');
-  const cargo = details.match(/cargo: \{([\s\S]*?)\n  core: \{/i)?.[1] ?? '';
-  const core = details.match(/core: \{([\s\S]*?)\n  glide: \{/i)?.[1] ?? '';
-  const glide = details.match(/glide: \{([\s\S]*?)\n  \},\n\};/i)?.[1] ?? '';
-
-  for (const model of [cargo, core]) {
-    assert.match(model, /Jedna baterija[\s\S]*One battery[\s\S]*Один аккумулятор/);
-    assert.match(model, /value: l\('48 V, 250 W', '48 V, 250 W', '48 В, 250 Вт'\)/);
-    assert.match(model, /840 Wh/);
-    assert.match(model, /Samsung/);
-    assert.match(model, /Potvrđuje Pogon tim[\s\S]*Confirmed by the Pogon team[\s\S]*Уточняется у команды Pogon/);
-    assert.match(model, /25 km\/h/);
-    assert.match(model, /130 kg/);
-    assert.doesNotMatch(model, /Dve baterije|Dual batter|Две батар|Throttle/i);
+  // Inspect the exported data so formatting and object delimiters cannot turn
+  // a valid model into an empty regex capture (especially with CRLF files).
+  const server = await createServer({ configFile: false, logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { getProductDetails } = await server.ssrLoadModule('/src/lib/productDetails.ts');
+    for (const key of ['cargo', 'core', 'glide']) {
+      const model = getProductDetails(key);
+      assert.ok(model, `${key} product details must exist`);
+      const motor = model.specifications.flatMap((group) => group.items).find((item) => item.label.en === 'Motor');
+      assert.deepEqual(motor?.value, { sr: '48 V, 250 W', en: '48 V, 250 W', ru: '48 В, 250 Вт' });
+      const specifications = JSON.stringify(model.specifications);
+      assert.match(specifications, /Samsung/);
+      assert.match(specifications, /25 km\/h/);
+      if (key === 'glide') {
+        for (const value of ['26 inča', '26 inches', '26 дюймов', '48 V 25 Ah', '1200 Wh', '90–110 km', '150 kg']) assert.ok(specifications.includes(value), `Glide specifications must include ${value}`);
+        assert.match(specifications, /Hydraulic disc brakes, 180 mm rotors front and rear/);
+      } else {
+        assert.match(specifications, /Jedna baterija[\s\S]*One battery[\s\S]*Один аккумулятор/);
+        assert.match(specifications, /840 Wh/);
+        assert.match(specifications, /Potvrđuje Pogon tim[\s\S]*Confirmed by the Pogon team[\s\S]*Уточняется у команды Pogon/);
+        assert.match(specifications, /130 kg/);
+        assert.doesNotMatch(specifications, /Dve baterije|Dual batter|Две батар|Throttle/i);
+      }
+    }
+  } finally {
+    await server.close();
   }
-
-  for (const value of ['26 inča', '26 inches', '26 дюймов', '48 V 25 Ah', '1200 Wh', '90–110 km', '150 kg']) assert.match(glide, new RegExp(value));
-  assert.match(glide, /value: l\('48 V, 250 W', '48 V, 250 W', '48 В, 250 Вт'\)/);
-  assert.match(glide, /Samsung/);
-  assert.match(glide, /Hydraulic disc brakes, 180 mm rotors front and rear/);
   assert.doesNotMatch(details, /Throttle|Ручка газа|Ručica gasa/i);
   assert.doesNotMatch(details, /Bafang/i);
 

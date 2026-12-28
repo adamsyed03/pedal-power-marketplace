@@ -1,6 +1,6 @@
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Battery, Bike, CalendarCheck, CheckCircle2, ChevronDown, CircleGauge, CreditCard,
+  ArrowRight, Battery, Bike, CalendarCheck, CheckCircle2, ChevronDown, CircleGauge, CreditCard,
   FoldHorizontal, Lightbulb, LockKeyhole, MapPin, MessageCircle, PackageCheck,
   Shield, ShieldCheck, Sparkles, Star, Truck, Wrench,
 } from 'lucide-react';
@@ -9,7 +9,6 @@ import { ProductPurchasePanel } from './ProductPurchasePanel';
 import { ProductRatingStars } from './ProductRatingStars';
 import { ProductCartDrawer, ProductFooter, ProductHeader, type ProductCartState } from './ProductSiteChrome';
 import { ImageWithFallback } from '../ImageWithFallback';
-import { LeadContactModal } from '../LeadContactModal';
 import { formatRsd, isProductAvailable, products, type ProductKey } from '../../../lib/products';
 import { bikeProductDetails, getProductDetails, localize, persistSiteLanguage, type BikeKey, type ProductDetails, type SiteLanguage } from '../../../lib/productDetails';
 import { formatProductRating, productRatings, productReviews } from '../../../lib/productReviews';
@@ -34,9 +33,9 @@ const pageCopy = {
 };
 
 const preorderCopy = {
-  sr: { cta: 'Rezerviši uz avans', finalBody: 'Model je trenutno rasprodat. Rezerviši ga uz avans i popust ili prvo zakaži test vožnju.', whatsapp: (name: string) => `Zdravo, želim da rezervišem ${name} uz avans i popust.` },
-  en: { cta: 'Pre-order at a discount', finalBody: 'This model is currently sold out. Pre-order it with a deposit at a discount, or book a test ride first.', whatsapp: (name: string) => `Hi, I would like to pre-order the ${name} with a deposit and discount.` },
-  ru: { cta: 'Предзаказ со скидкой', finalBody: 'Модель сейчас распродана. Оформите предзаказ с депозитом и скидкой или сначала запишитесь на тест-драйв.', whatsapp: (name: string) => `Здравствуйте, хочу оформить предзаказ ${name} с депозитом и скидкой.` },
+  sr: { cta: 'Prednaruči · 25% avansa', finalBody: 'Rezerviši svoj Pogon uplatom 25% cene. Preostalih 75% i termin isporuke dogovaraš sa našim timom.', payment: '25% sada. 75% kasnije.', delivery: 'Termin isporuke i naknadu potvrđujemo sa tobom. Avans rezerviše bicikl iz sledeće isporuke i ne uključuje dostavu.', due: '25% avansa' },
+  en: { cta: 'Preorder · 25% deposit', finalBody: 'Reserve your Pogon with a 25% deposit. Arrange the remaining 75% and delivery timing with our team.', payment: '25% now. 75% later.', delivery: 'We confirm delivery timing and cost with you. Your deposit reserves a bike from the next delivery and excludes shipping.', due: '25% deposit' },
+  ru: { cta: 'Предзаказ · депозит 25%', finalBody: 'Забронируй Pogon, оплатив 25% цены. Остаток 75% и срок доставки согласуем с нашей командой.', payment: '25% сейчас. 75% позже.', delivery: 'Срок и стоимость доставки подтвердим с тобой. Депозит бронирует велосипед из следующей поставки и не включает доставку.', due: 'Депозит 25%' },
 };
 
 const featureIcons = {
@@ -86,19 +85,19 @@ function Specifications({ details, language }: { details: ProductDetails; langua
   return <section id="specifications" className="scroll-mt-24 bg-white py-16 sm:py-24"><div className="mx-auto max-w-7xl px-5 sm:px-6"><SectionHeading eyebrow={t.specsEyebrow} title={t.specs} /><div className="mt-10 hidden grid-cols-2 gap-4 md:grid">{details.specifications.map((group) => <section key={localize(group.title, language)} className="rounded-[1.6rem] border border-black/10 p-6 sm:p-8"><h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#397700]">{localize(group.title, language)}</h3><dl className="mt-5 divide-y divide-black/10">{group.items.map((item) => <div key={localize(item.label, language)} className="grid grid-cols-[0.8fr_1.2fr] gap-4 py-3 text-sm"><dt className="text-black/50">{localize(item.label, language)}</dt><dd className="font-bold text-black">{localize(item.value, language)}</dd></div>)}</dl></section>)}</div><div className="mt-8 space-y-3 md:hidden">{details.specifications.map((group, index) => <details key={localize(group.title, language)} open={index === 0} className="group rounded-2xl border border-black/10 bg-white"><summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-5 py-4 text-sm font-black uppercase tracking-[0.12em]"><span>{localize(group.title, language)}</span><ChevronDown className="size-5 transition-transform group-open:rotate-180" /></summary><dl className="border-t border-black/10 px-5 py-2">{group.items.map((item) => <div key={localize(item.label, language)} className="border-b border-black/10 py-3 last:border-0"><dt className="text-xs text-black/45">{localize(item.label, language)}</dt><dd className="mt-1 text-sm font-bold text-black">{localize(item.value, language)}</dd></div>)}</dl></details>)}</div></div></section>;
 }
 
-function Reassurance({ language }: { language: SiteLanguage }) {
+function Reassurance({ language, isPreorder }: { language: SiteLanguage; isPreorder: boolean }) {
   const t = pageCopy[language];
   const items = [
-    { icon: CreditCard, title: t.payments, body: t.paymentsBody },
+    { icon: CreditCard, title: isPreorder ? preorderCopy[language].payment : t.payments, body: isPreorder ? preorderCopy[language].finalBody : t.paymentsBody },
     { icon: CalendarCheck, title: t.testAvailable, body: t.testAvailableBody },
     { icon: MessageCircle, title: t.support, body: t.supportBody },
   ];
   return <section className="bg-white pb-14 sm:pb-20"><div className="mx-auto max-w-7xl px-5 sm:px-6"><div className="rounded-[1.75rem] border border-black/10 bg-[#f3f3ef] p-5 sm:p-7"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end"><div><p className="text-[0.68rem] font-black uppercase tracking-[0.2em] text-[#397700]">{t.reassurance}</p><p className="mt-2 max-w-2xl text-sm text-black/55">{t.confirmed}</p></div><ShieldCheck className="size-8 text-[#397700]" /></div><div className="mt-6 grid gap-3 md:grid-cols-3">{items.map(({ icon: Icon, title, body }) => <article key={title} className="rounded-2xl border border-black/10 bg-white p-5"><Icon className="size-5 text-[#397700]" /><h3 className="mt-3 font-black">{title}</h3><p className="mt-1 text-xs leading-relaxed text-black/50">{body}</p></article>)}</div></div></div></section>;
 }
 
-function DeliveryWarrantyService({ language }: { language: SiteLanguage }) {
+function DeliveryWarrantyService({ language, isPreorder }: { language: SiteLanguage; isPreorder: boolean }) {
   const t = pageCopy[language];
-  const cards = [{ icon: Truck, title: t.delivery, body: t.deliveryBody }, { icon: Shield, title: t.warranty, body: t.warrantyBody }, { icon: Wrench, title: t.service, body: t.serviceBody }];
+  const cards = [{ icon: Truck, title: t.delivery, body: isPreorder ? preorderCopy[language].delivery : t.deliveryBody }, { icon: Shield, title: t.warranty, body: t.warrantyBody }, { icon: Wrench, title: t.service, body: t.serviceBody }];
   return <section className="bg-[#030213] py-16 text-white sm:py-24"><div className="mx-auto grid max-w-7xl gap-4 px-5 sm:px-6 lg:grid-cols-3">{cards.map(({ icon: Icon, title, body }) => <article key={title} className="rounded-[1.75rem] border border-white/15 bg-white/[0.06] p-7"><Icon className="size-8 text-[#7fff00]" /><h2 className="mt-6 text-2xl font-black uppercase tracking-tight">{title}</h2><p className="mt-3 text-sm leading-relaxed text-white/60">{body}</p></article>)}</div></section>;
 }
 
@@ -128,8 +127,6 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
   const [showStickyPurchase, setShowStickyPurchase] = useState(false);
   const [testForm, setTestForm] = useState({ name: '', phone: '', city: '', time: '' });
   const [testStatus, setTestStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [preorderAccessories, setPreorderAccessories] = useState<ProductKey[] | null>(null);
-  const closePreorder = useCallback(() => setPreorderAccessories(null), []);
   const purchasePanelRef = useRef<HTMLDivElement | null>(null);
   const t = pageCopy[language];
   const preorder = preorderCopy[language];
@@ -138,14 +135,14 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
   const cartEntries = useMemo(() => products.map((product) => ({ product, quantity: cart[product.key] || 0 })).filter((entry) => entry.quantity > 0 && isProductAvailable(entry.product)), [cart]);
 
   useEffect(() => { setCart(readCart()); setCartRestored(true); }, []);
-  // Static pages link here with ?preorder=1 to open the form directly.
-  useEffect(() => { if (isSoldOut && new URLSearchParams(window.location.search).get('preorder') === '1') setPreorderAccessories([]); }, [isSoldOut]);
+  // Keep existing preorder links working with the online deposit checkout.
+  useEffect(() => { if (isSoldOut && new URLSearchParams(window.location.search).get('preorder') === '1') window.location.replace(`/checkout?model=${details.key}&preorder=1`); }, [details.key, isSoldOut]);
   useEffect(() => { if (cartRestored) { try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch { /* keep in memory */ } } }, [cart, cartRestored]);
   useEffect(() => { if (!cartOpen) return; const old = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = old; }; }, [cartOpen]);
   useEffect(() => {
     const node = purchasePanelRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setShowStickyPurchase(!entry.isIntersecting && entry.boundingClientRect.bottom < 0), { threshold: 0.05 });
+    const observer = new IntersectionObserver(([entry]) => setShowStickyPurchase(!entry.isIntersecting), { threshold: 0.05 });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -163,14 +160,14 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
       image: `https://ridepogon.com${details.gallery[0].src.replace(/ /g, '%20')}`, type: 'product', language: language === 'sr' ? 'sr-Latn' : language,
       locale: language === 'sr' ? 'sr_RS' : language === 'en' ? 'en_US' : 'ru_RU',
       alternates: { sr: details.route, en: `${details.route}?lang=en`, ru: `${details.route}?lang=ru`, 'x-default': details.route },
-      product: { price: String(details.product.priceRsd), currency: 'RSD', availability: isSoldOut ? 'out of stock' : 'in stock' },
+      product: { price: String(details.product.priceRsd), currency: 'RSD', availability: isSoldOut ? 'preorder' : 'in stock' },
       structuredData: {
         '@context': 'https://schema.org', '@graph': [
           { '@type': 'OnlineStore', '@id': 'https://ridepogon.com/#organization', name: 'Pogon', legalName: 'Pogon Mobility d.o.o.', url: 'https://ridepogon.com/', telephone: '+381631505003', email: 'pogonmobility@gmail.com', areaServed: { '@type': 'Country', name: 'Srbija' } },
           { '@type': 'Brand', '@id': 'https://ridepogon.com/#brand', name: 'Pogon', url: 'https://ridepogon.com/' },
           { '@type': 'WebSite', '@id': 'https://ridepogon.com/#website', url: 'https://ridepogon.com/', name: 'Pogon', inLanguage: language === 'sr' ? 'sr-Latn' : language, publisher: { '@id': 'https://ridepogon.com/#organization' } },
           { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: localize(details.seoTitle, language), description: localize(details.seoDescription, language), inLanguage: language === 'sr' ? 'sr-Latn' : language, isPartOf: { '@id': 'https://ridepogon.com/#website' }, about: { '@id': productId }, mainEntity: { '@id': productId }, dateModified: '2026-10-15' },
-          { '@type': 'Product', '@id': productId, name: details.product.name, sku: `POGON-${details.key.toUpperCase()}`, model: details.product.name, image: details.gallery.map((item) => `https://ridepogon.com${item.src.replace(/ /g, '%20')}`), description: localize(details.seoDescription, language), category: localize(details.eyebrow, language), brand: { '@id': 'https://ridepogon.com/#brand' }, manufacturer: { '@id': 'https://ridepogon.com/#organization' }, mainEntityOfPage: { '@id': `${canonical}#webpage` }, additionalProperty, aggregateRating: { '@type': 'AggregateRating', ratingValue: formatProductRating(productRatings[details.key]), reviewCount: productReviews.length }, offers: { '@type': 'Offer', url: canonical, priceCurrency: 'RSD', price: String(details.product.priceRsd), availability: isSoldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@id': 'https://ridepogon.com/#organization' }, shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '3900', currency: 'RSD' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'RS' }, deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } } }, hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'RS', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnShippingFees' } } },
+          { '@type': 'Product', '@id': productId, name: details.product.name, sku: `POGON-${details.key.toUpperCase()}`, model: details.product.name, image: details.gallery.map((item) => `https://ridepogon.com${item.src.replace(/ /g, '%20')}`), description: localize(details.seoDescription, language), category: localize(details.eyebrow, language), brand: { '@id': 'https://ridepogon.com/#brand' }, manufacturer: { '@id': 'https://ridepogon.com/#organization' }, mainEntityOfPage: { '@id': `${canonical}#webpage` }, additionalProperty, aggregateRating: { '@type': 'AggregateRating', ratingValue: formatProductRating(productRatings[details.key]), reviewCount: productReviews.length }, offers: { '@type': 'Offer', url: canonical, priceCurrency: 'RSD', price: String(details.product.priceRsd), availability: isSoldOut ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@id': 'https://ridepogon.com/#organization' }, ...(isSoldOut ? {} : { shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '3900', currency: 'RSD' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'RS' }, deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } } } }), hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'RS', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnShippingFees' } } },
           { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Pogon', item: 'https://ridepogon.com/' }, { '@type': 'ListItem', position: 2, name: t.models, item: 'https://ridepogon.com/#modeli' }, { '@type': 'ListItem', position: 3, name: details.product.name, item: `https://ridepogon.com${details.route}` }] },
           { '@type': 'FAQPage', mainEntity: details.faq.map((item) => ({ '@type': 'Question', name: localize(item.question, language), acceptedAnswer: { '@type': 'Answer', text: localize(item.answer, language) } })) },
         ],
@@ -194,9 +191,10 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
     trackEvent('checkout_started', { source, product: details.key, accessories: accessoryKeys.join(',') });
     window.location.assign(`/checkout?cart=${encodeURIComponent(parameter)}`);
   };
-  const openPreorder = (source: string, accessoryKeys: ProductKey[] = []) => {
+  const openPreorder = (source: string) => {
     trackEvent('preorder_click', { source, product: details.key });
-    setPreorderAccessories(accessoryKeys);
+    trackEvent('checkout_started', { source, product: details.key, purchaseType: 'preorder' });
+    window.location.assign(`/checkout?model=${details.key}&preorder=1`);
   };
   const checkout = () => {
     const parameter = cartEntries.map(({ product, quantity }) => `${product.key}:${quantity}`).join(',');
@@ -225,38 +223,28 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
           <nav aria-label={t.breadcrumb} className="mb-6 flex flex-wrap items-center gap-2 border-b border-black/10 pb-4 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-black/40"><a href="/" className="hover:text-black">{t.home}</a><span>/</span><a href="/#modeli" className="hover:text-black">{t.models}</a><span>/</span><span className="text-black">{details.product.name}</span></nav>
           <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-0">
             <ProductGallery media={details.gallery} language={language} productName={details.product.name} video={productVideo} />
-            <ProductPurchasePanel details={details} language={language} onBuyNow={(accessoryKeys) => buyNow('pdp-purchase-panel', accessoryKeys)} onPreorder={(accessoryKeys) => openPreorder('pdp-purchase-panel', accessoryKeys)} onTestRide={scrollToTestRide} purchasePanelRef={purchasePanelRef} />
+            <ProductPurchasePanel details={details} language={language} onBuyNow={(accessoryKeys) => buyNow('pdp-purchase-panel', accessoryKeys)} onPreorder={() => openPreorder('pdp-purchase-panel')} onTestRide={scrollToTestRide} purchasePanelRef={purchasePanelRef} />
           </div>
         </section>
-        <Reassurance language={language} />
+        <Reassurance language={language} isPreorder={isSoldOut} />
         <ProductHighlights details={details} language={language} />
         <ProductStories details={details} language={language} />
         <FeatureGrid details={details} language={language} />
         <Specifications details={details} language={language} />
 
         <section className="bg-[#f3f3ef] py-16 sm:py-20"><div className="mx-auto grid max-w-7xl gap-6 px-5 sm:px-6 lg:grid-cols-[0.7fr_1.3fr] lg:items-center"><div><SectionHeading eyebrow={t.boxEyebrow} title={t.box} /></div><div className="rounded-[1.75rem] border border-black/10 bg-white p-7 sm:p-9"><PackageCheck className="size-9 text-[#397700]" /><p className="mt-5 leading-relaxed text-black/60">{localize(details.whatsInBoxNote, language)}</p><a href={`https://wa.me/381631505003?text=${encodeURIComponent(language === 'sr' ? `Zdravo, molim vas potvrdite sadržaj paketa za ${details.product.name}.` : language === 'en' ? `Hi, please confirm the box contents for ${details.product.name}.` : `Здравствуйте, пожалуйста, подтвердите комплектацию ${details.product.name}.`)}`} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-black px-5 text-xs font-black uppercase tracking-[0.12em] transition-colors hover:bg-black hover:text-white"><MessageCircle className="size-4" />{t.boxCta}</a></div></div></section>
-        <DeliveryWarrantyService language={language} />
+        <DeliveryWarrantyService language={language} isPreorder={isSoldOut} />
 
         <section id="test-ride" className="scroll-mt-20 bg-[#7fff00] py-16 sm:py-24"><div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start"><div><p className="text-[0.68rem] font-black uppercase tracking-[0.22em] text-black/55">{t.testEyebrow}</p><h2 className="mt-4 text-5xl font-black uppercase leading-[0.88] tracking-[-0.055em] sm:text-7xl">{t.testTitle}</h2><p className="mt-6 max-w-xl text-lg leading-relaxed text-black/65">{t.testBody}</p><div className="mt-7 flex flex-wrap gap-2">{(language === 'en' ? ['Belgrade', 'Novi Sad', 'Kragujevac', 'Niš'] : language === 'ru' ? ['Белград', 'Нови-Сад', 'Крагуевац', 'Ниш'] : ['Beograd', 'Novi Sad', 'Kragujevac', 'Niš']).map((city) => <span key={city} className="rounded-full border border-black/20 bg-white/45 px-4 py-2 text-xs font-black uppercase tracking-[0.12em]">{city}</span>)}</div></div><div className="rounded-[1.75rem] bg-white p-6 shadow-xl sm:p-8">{testStatus === 'success' ? <div className="py-10 text-center"><CheckCircle2 className="mx-auto size-12 text-[#397700]" /><p className="mx-auto mt-5 max-w-md font-bold">{t.success}</p></div> : <form onSubmit={handleTestRide} className="grid gap-4 sm:grid-cols-2">{([{ key: 'name', label: t.name, type: 'text' }, { key: 'phone', label: t.phone, type: 'tel' }, { key: 'city', label: t.city, type: 'text' }, { key: 'time', label: t.time, type: 'text' }] as const).map((field) => <label key={field.key} className="text-xs font-black uppercase tracking-[0.12em] text-black/55">{field.label}<input value={testForm[field.key]} onChange={(event) => { setTestForm((current) => ({ ...current, [field.key]: event.target.value })); if (testStatus === 'error') setTestStatus('idle'); }} type={field.type} autoComplete={field.key === 'name' ? 'name' : field.key === 'phone' ? 'tel' : field.key === 'city' ? 'address-level2' : 'off'} className="mt-2 h-13 w-full rounded-2xl border border-black/15 bg-[#f7f7f4] px-4 text-base font-normal normal-case tracking-normal outline-none focus:border-black" /></label>)}{testStatus === 'error' ? <p className="sm:col-span-2 text-sm font-bold text-red-700" role="alert">{t.error}</p> : null}<button type="submit" disabled={testStatus === 'submitting'} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-black px-6 text-sm font-black uppercase tracking-[0.12em] text-white disabled:opacity-45 sm:col-span-2"><CalendarCheck className="size-5" />{testStatus === 'submitting' ? t.sending : t.send}</button></form>}</div></div></section>
 
         <ReviewsSection details={details} language={language} />
         <section className="bg-[#030213] py-16 text-white sm:py-24"><div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.75fr_1.25fr]"><SectionHeading eyebrow={t.faqEyebrow} title={t.faq} inverse /><div className="space-y-3">{details.faq.map((item, index) => <details key={localize(item.question, language)} open={index === 0} className="group rounded-2xl border border-white/15 bg-white/[0.06]"><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold"><span>{localize(item.question, language)}</span><ChevronDown className="size-5 shrink-0 text-[#7fff00] transition-transform group-open:rotate-180" /></summary><p className="border-t border-white/10 px-5 pb-5 pt-4 text-sm leading-relaxed text-white/60">{localize(item.answer, language)}</p></details>)}</div></div></section>
         <ProductComparison activeKey={details.key} language={language} />
-        <section className="bg-white py-16 sm:py-24"><div className="mx-auto max-w-5xl px-5 text-center sm:px-6"><p className="text-[0.68rem] font-black uppercase tracking-[0.22em] text-[#397700]">{details.product.name}</p><h2 className="mt-4 text-5xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-7xl">{t.finalTitle}</h2><p className="mx-auto mt-5 max-w-xl text-black/55">{isSoldOut ? preorder.finalBody : t.finalBody}</p><div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><button type="button" onClick={() => isSoldOut ? openPreorder('pdp-final-cta') : buyNow('pdp-final-cta')} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-black px-8 text-sm font-black uppercase tracking-[0.12em] text-white"><CreditCard className="size-5" />{isSoldOut ? preorder.cta : t.add}</button><button type="button" onClick={scrollToTestRide} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-black px-8 text-sm font-black uppercase tracking-[0.12em]"><CalendarCheck className="size-5" />{t.test}</button></div></div></section>
+        <section className="bg-white py-16 sm:py-24"><div className="mx-auto max-w-5xl px-5 text-center sm:px-6"><p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-black/50">{details.product.name}</p><h2 className="mt-4 text-5xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-7xl">{t.finalTitle}</h2><p className="mx-auto mt-6 max-w-xl font-light leading-relaxed text-black/55">{isSoldOut ? preorder.finalBody : t.finalBody}</p><div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row"><button type="button" onClick={() => isSoldOut ? openPreorder('pdp-final-cta') : buyNow('pdp-final-cta')} className="group inline-flex min-h-14 cursor-pointer items-center justify-center gap-3 bg-black px-10 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-[#2b2b2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2">{isSoldOut ? preorder.cta : t.add}<ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" /></button><button type="button" onClick={scrollToTestRide} className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 border border-black px-10 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"><CalendarCheck className="size-4" />{t.test}</button></div></div></section>
       </main>
 
       <ProductFooter language={language} />
-      <LeadContactModal
-        isOpen={preorderAccessories !== null}
-        lang={language}
-        source={`preorder-${details.key}`}
-        intent="preorder"
-        preorderModel={details.product.name}
-        preorderDetails={preorderAccessories?.length ? `accessories: ${preorderAccessories.map((key) => products.find((product) => product.key === key)?.name ?? key).join(', ')}` : undefined}
-        whatsappHref={`https://wa.me/381631505003?text=${encodeURIComponent(preorder.whatsapp(details.product.name))}`}
-        onClose={closePreorder}
-      />
-      {showStickyPurchase ? <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-black/10 bg-white/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md"><div className="mx-auto flex max-w-7xl items-center gap-3"><img src={details.product.image} alt="" width={56} height={56} className="hidden size-12 rounded-xl bg-black object-cover sm:block" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-black sm:text-base">{details.product.name}</p><p className="text-xs font-bold text-black/55 sm:text-sm">{formatRsd(details.product.priceRsd)}</p></div><button type="button" onClick={() => isSoldOut ? openPreorder('pdp-sticky-bar') : buyNow('pdp-sticky-bar')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-black px-5 text-xs font-black uppercase tracking-[0.1em] text-white sm:px-8"><CreditCard className="size-4" />{isSoldOut ? preorder.cta : t.add}</button></div></div> : null}
+      {showStickyPurchase ? <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-black/10 bg-white/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md"><div className="mx-auto flex max-w-7xl items-center gap-3"><img src={details.product.image} alt="" width={56} height={56} className="hidden size-12 rounded-xl bg-black object-cover sm:block" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold tracking-[-0.01em] sm:text-base">{details.product.name}</p><p className="mt-0.5 text-[0.62rem] uppercase tracking-[0.14em] text-black/50 sm:text-[0.68rem]">{isSoldOut ? `${preorder.due} · ${formatRsd(details.product.priceRsd / 4).replace(',00 RSD', ' RSD')}` : formatRsd(details.product.priceRsd).replace(',00 RSD', ' RSD')}</p></div><button type="button" onClick={() => isSoldOut ? openPreorder('pdp-sticky-bar') : buyNow('pdp-sticky-bar')} className="group inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 bg-black px-5 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-[#2b2b2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 sm:px-8">{isSoldOut ? preorder.cta.split(' · ')[0] : t.add}<ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" /></button></div></div> : null}
     </div>
   );
 }

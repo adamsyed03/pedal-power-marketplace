@@ -10,6 +10,7 @@ export function validateCheckout(input) {
   const installmentCount = Number(input?.installmentCount);
   const result = {
     items,
+    purchaseType: input?.purchaseType === undefined ? 'purchase' : input.purchaseType,
     firstName: text(customer.firstName, 80), lastName: text(customer.lastName, 80),
     email: text(customer.email, 254), phone: text(customer.phone, 40),
     street: text(customer.street, 160), city: text(customer.city, 100),
@@ -26,6 +27,11 @@ export function validateCheckout(input) {
       new Set(items.map((item) => item.product)).size !== items.length || !result.firstName || !result.lastName ||
       !result.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result.email) || !result.phone ||
       !result.street || !result.city || !result.postalCode || !['courier', 'pickup'].includes(result.deliveryMethod) ||
-      installmentCount !== 1 || (input?.promoCode && !result.promoCode) || !result.termsAccepted) throw new Error('INVALID_CHECKOUT');
+      installmentCount !== 1 || (input?.promoCode && !result.promoCode) || !result.termsAccepted
+      || !['purchase', 'preorder'].includes(result.purchaseType)) throw new Error('INVALID_CHECKOUT');
+  if (result.purchaseType === 'preorder'
+    && (items.length !== 1 || items[0].quantity !== 1 || result.promoCode || result.gamePrize)) {
+    throw new Error('INVALID_PREORDER_ITEMS');
+  }
   return result;
 }

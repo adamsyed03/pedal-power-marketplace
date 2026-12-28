@@ -1,7 +1,7 @@
 export const PRODUCTS = Object.freeze({
   glide: Object.freeze({ key: 'glide', name: 'Pogon Glide', unitPriceRsd: 165_000, category: 'bike', available: false }),
-  core: Object.freeze({ key: 'core', name: 'Pogon Core+', unitPriceRsd: 135_000, category: 'bike', available: false }),
-  cargo: Object.freeze({ key: 'cargo', name: 'Pogon Cargo+', unitPriceRsd: 130_000, category: 'bike', available: false }),
+  core: Object.freeze({ key: 'core', name: 'Pogon Core+', unitPriceRsd: 145_000, category: 'bike', available: false }),
+  cargo: Object.freeze({ key: 'cargo', name: 'Pogon Cargo+', unitPriceRsd: 134_000, category: 'bike', available: false }),
   chain: Object.freeze({ key: 'chain', name: 'Lanac za zaključavanje', unitPriceRsd: 1_999, category: 'accessory' }),
   'helmet-with-visor': Object.freeze({ key: 'helmet-with-visor', name: 'Kaciga sa vizirom', unitPriceRsd: 3_999, category: 'accessory' }),
   helmet: Object.freeze({ key: 'helmet', name: 'Kaciga', unitPriceRsd: 2_999, category: 'accessory' }),
@@ -31,4 +31,27 @@ export function calculateCartTotal(items) {
     return { product: line.product.key, name: line.product.name, category: line.product.category, quantity: line.quantity, unitPriceRsd: line.unitPriceRsd, lineTotalRsd: line.totalRsd };
   });
   return { items: calculatedItems, totalQuantity: calculatedItems.reduce((sum, item) => sum + item.quantity, 0), subtotalRsd: calculatedItems.reduce((sum, item) => sum + item.lineTotalRsd, 0) };
+}
+
+// A preorder buys only the 25% reservation deposit for one bike. Keep the
+// charge line explicit, and snapshot the full bike price separately so a later
+// catalog price change cannot alter the remaining balance of this order.
+export function calculatePreorderTotal(items) {
+  if (!Array.isArray(items) || items.length !== 1 || items[0]?.quantity !== 1) throw new Error('INVALID_PREORDER_ITEMS');
+  const product = PRODUCTS[items[0]?.product];
+  if (!product || product.category !== 'bike' || product.available !== false) throw new Error('INVALID_PREORDER_PRODUCT');
+  const fullPriceRsd = product.unitPriceRsd;
+  const depositRsd = Math.round(fullPriceRsd * 25 / 100);
+  const preorder = {
+    version: 1, productName: product.name, depositPercent: 25,
+    fullPriceRsd, depositRsd, balanceRsd: fullPriceRsd - depositRsd,
+    deliveryDeferred: true,
+  };
+  return {
+    items: [{
+      product: product.key, name: `${product.name} — avans 25%`, category: 'bike',
+      quantity: 1, unitPriceRsd: depositRsd, lineTotalRsd: depositRsd, preorder,
+    }],
+    totalQuantity: 1, subtotalRsd: depositRsd, promoCode: null,
+  };
 }

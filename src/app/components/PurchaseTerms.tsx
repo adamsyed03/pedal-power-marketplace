@@ -46,6 +46,10 @@ export function PurchaseTerms() {
           plaćanja.
         </p>
 
+        <h2 className="mt-8 text-2xl font-black">Prednarudžbina uz 25% avansa</h2>
+        <p className="mt-3 leading-7 text-black/70">Za modele označene za prednarudžbinu karticom se plaća avans od 25% prikazane cene bicikla. Pre potvrde plaćanja prikazujemo punu cenu, iznos avansa i preostalih 75%. Potvrda uspešne kartične transakcije odnosi se na avans, a ne na uplatu cele cene bicikla.</p>
+        <p className="mt-3 leading-7 text-black/70">Termin isporuke i plaćanje preostalog iznosa dogovaraju se sa Pogon timom. Trošak dostave i dodatna oprema nisu uključeni u avans i potvrđuju se zasebno. Prednarudžbina ne podrazumeva isporuku u roku za robu na stanju.</p>
+
         <h2 className="mt-8 text-2xl font-black">Dostava</h2>
         <p className="mt-3 leading-7 text-black/70">
           Dostava je dostupna na teritoriji cele Srbije. Očekivani rok dostave je 1–3 radna

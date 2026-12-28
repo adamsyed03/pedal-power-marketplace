@@ -1,6 +1,7 @@
 import { PRODUCTS } from './catalog.mjs';
 import { buildPaymentConfirmation, sendTransactionalEmail } from './email.mjs';
 import { publicMerchantData } from './merchant.mjs';
+import { orderPaymentSummary } from './order.mjs';
 import {
   claimConfirmationEmail, completeConfirmationEmail, releaseConfirmationEmail,
 } from './supabase.mjs';
@@ -41,6 +42,7 @@ export async function dispatchConfirmation(order, env = process.env, dependencie
       quantity: current.quantity,
       subtotalRsd: current.subtotal_rsd,
       totalRsd: current.total_rsd,
+      ...orderPaymentSummary(current),
       deliveryMethod: current.delivery_method,
       deliveryFeeRsd: current.delivery_fee_rsd,
       installmentCount: current.installment_count,

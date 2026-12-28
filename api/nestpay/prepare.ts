@@ -1,6 +1,7 @@
 import { hashLookupToken, rateLimit, requestIp } from '../_lib/security.mjs';
 import { findOrderByLookup } from '../_lib/supabase.mjs';
 import { prepare3DPayment } from '../_lib/payment-flow.mjs';
+import { orderPaymentSummary } from '../_lib/order.mjs';
 
 // Returns the server-authoritative hidden fields (including Hash v2) for the
 // browser's direct POST to the environment-pinned NestPay hosted-payment page. The bank page
@@ -25,6 +26,7 @@ export default async function handler(request: any, response: any) {
       mode: process.env.NESTPAY_ENV,
       orderId: order.order_id,
       totalRsd: order.total_rsd,
+      ...orderPaymentSummary(order),
       installmentCount: order.installment_count,
       gateUrl: prepared.gateUrl,
       fields: prepared.fields,

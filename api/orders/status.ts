@@ -1,6 +1,7 @@
 import { hashLookupToken, rateLimit, requestIp } from '../_lib/security.mjs';
 import { publicMerchantData } from '../_lib/merchant.mjs';
 import { findOrderByLookup } from '../_lib/supabase.mjs';
+import { orderPaymentSummary } from '../_lib/order.mjs';
 
 export default async function handler(request: any, response: any) {
   response.setHeader('Cache-Control', 'no-store');
@@ -16,6 +17,7 @@ export default async function handler(request: any, response: any) {
       orderId: order.order_id, status: order.payment_status, product: order.product, items: order.order_items,
       quantity: order.quantity, unitPriceRsd: order.unit_price_rsd,
       subtotalRsd: order.subtotal_rsd, totalRsd: order.total_rsd,
+      ...orderPaymentSummary(order),
       installmentCount: order.installment_count,
       deliveryMethod: order.delivery_method, deliveryFeeRsd: order.delivery_fee_rsd,
       customer: {

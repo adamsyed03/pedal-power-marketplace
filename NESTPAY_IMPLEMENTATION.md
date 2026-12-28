@@ -17,8 +17,8 @@
 - Existing Supabase/Postgres database (currently used for leads).
 - `/checkout` exists and posts to `/api/checkout/create`.
 - The create endpoint currently fails closed and does not collect card data.
-- Server-authoritative catalog: Glide 165,000 RSD, Core 135,000 RSD, Cargo
-  130,000 RSD.
+- Server-authoritative catalog: Glide 165,000 RSD, Core+ 145,000 RSD, Cargo+
+  134,000 RSD.
 - No pre-existing NestPay code or EPM policy pages were present.
 
 ## Implemented

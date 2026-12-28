@@ -1168,7 +1168,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       ],
       description: copy.coreDescription,
       originalPrice: undefined,
-      price: '135.000,00 RSD',
+      price: '145.000,00 RSD',
       isUnavailable: true,
       mobileSpecs: { range: 'Do 85 km', power: '250W motor', battery: '840 Wh' },
       points: tr({
@@ -1213,7 +1213,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       ],
       description: copy.cargoDescription,
       originalPrice: undefined,
-      price: '130.000,00 RSD',
+      price: '134.000,00 RSD',
       isUnavailable: true,
       mobileSpecs: { range: 'Do 85 km', power: '250W motor', battery: '840 Wh' },
       points: tr({
@@ -1460,6 +1460,12 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             padding-bottom: 0.4rem;
             font-size: 0.55rem;
           }
+          #modeli .desktop-product-preorder {
+            min-height: 2.75rem;
+            padding-top: 0.65rem;
+            padding-bottom: 0.65rem;
+            font-size: 0.65rem;
+          }
         }
       ` }} />
 
@@ -1614,7 +1620,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
 
       {/* Promotion and navigation */}
       <header data-site-header className="fixed left-0 right-0 top-0 z-50">
-        <PromotionBanner language={lang} modelsHref={isUk ? '/uk#modeli' : '#modeli'} market={market} />
+        <PromotionBanner language={lang} modelsHref={isUk ? '/uk#modeli' : '#modeli'} market={market} preorder={!isUk && products.filter((product) => product.category === 'bike').every((product) => product.available === false)} />
         <nav className="bg-transparent" aria-label="Main navigation">
         <div className="max-w-7xl mx-auto px-3 py-2 sm:px-4 sm:py-2.5 [@media_(orientation:landscape)_and_(max-height:520px)]:py-1.5">
           <div className="relative w-full flex h-8 items-center justify-between gap-2 rounded-full border border-black/10 bg-white/90 px-2 shadow-[0_15px_40px_rgba(0,0,0,0.12)] backdrop-blur-md sm:h-auto sm:py-1.5 [@media_(orientation:landscape)_and_(max-height:520px)]:h-9 [@media_(orientation:landscape)_and_(max-height:520px)]:py-0.5">
@@ -1996,6 +2002,11 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
               className={`grid grid-flow-col auto-cols-[minmax(17.5rem,calc(100vw-3rem))] gap-4 overflow-x-auto pb-4 -mx-6 px-6 sm:auto-cols-[21rem] lg:mx-0 lg:px-0 ${isUk ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} lg:grid-flow-row lg:auto-cols-auto lg:overflow-visible lg:gap-3 snap-x snap-mandatory`}
             >
               {bikeModels.map((model) => {
+                const catalogProduct = products.find((product) => product.key === model.key);
+                const isPreorder = model.isUnavailable && !isUk;
+                const displayPrice = !isUk && catalogProduct ? formatProductRsd(catalogProduct.priceRsd) : model.price;
+                const preorderDeposit = isPreorder && catalogProduct ? formatProductRsd(Math.round(catalogProduct.priceRsd * 0.25)) : null;
+                const preorderHref = `/checkout?model=${model.key}&preorder=1`;
                 const gallery = 'gallery' in model
                   ? (isUk ? ukLandingGalleryFor(model) : model.gallery)
                   : undefined;
@@ -2106,7 +2117,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       </button>
                     ) : null}
                     {model.badgeKey ? (
-                      <div className={`absolute top-4 right-4 z-20 lg:right-2 lg:top-2 lg:origin-top-right lg:scale-90 ${model.badgeClass}`}>
+                      <div className={`absolute right-4 z-20 lg:right-2 lg:origin-top-right lg:scale-90 ${isPreorder ? 'top-16 lg:top-14' : 'top-4 lg:top-2'} ${model.badgeClass}`}>
                         {copy[model.badgeKey]}
                       </div>
                     ) : null}
@@ -2114,15 +2125,18 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       <div className="absolute left-3 top-4 z-30 -rotate-6 border-2 border-white bg-red-600 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[4px_4px_0_rgba(0,0,0,0.75)] lg:left-2 lg:top-3">
                         UK launch pending
                       </div>
-                    ) : model.isUnavailable ? (
-                      <button
-                        type="button"
-                        onClick={() => openLeadModal(`preorder-${model.key}`)}
-                        className="absolute left-3 top-4 z-30 -rotate-6 border-2 border-white bg-red-600 px-4 py-2 text-left text-sm font-black uppercase tracking-[0.12em] text-white shadow-[4px_4px_0_rgba(0,0,0,0.75)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white lg:left-2 lg:top-3"
+                    ) : isPreorder ? (
+                      <a
+                        href={preorderHref}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          trackEvent('preorder_click', { source: 'model-card-badge', model: model.key });
+                        }}
+                        className="group absolute left-3 top-4 z-30 inline-flex cursor-pointer items-center gap-2 border border-white/20 bg-black/65 px-3 py-1.5 text-[0.56rem] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md transition-colors duration-300 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 lg:left-3 lg:top-3"
                       >
-                        <span className="block">{tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}</span>
-                        <span className="mt-0.5 block text-[0.58rem] leading-tight tracking-[0.06em] underline underline-offset-2">{tr({ sr: 'Rezerviši uz avans', en: 'Pre-order', ru: 'Предзаказ' })}</span>
-                      </button>
+                        {tr({ sr: 'Pretprodaja · 25% avansa', en: 'Pre-order · 25% deposit', ru: 'Предзаказ · аванс 25%' })}
+                        <ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" />
+                      </a>
                     ) : null}
                     <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-3.5 pb-3 pt-12 text-white lg:hidden">
                         <div className={`max-w-[78%] text-left ${model.isUnavailable && isUk ? 'select-none blur-[5px] opacity-45' : ''}`}>
@@ -2132,9 +2146,10 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                           <a href={`/products/${model.key}/`} onClick={(event) => event.stopPropagation()} className="text-xl font-black leading-none drop-shadow-md">{model.name}</a>
                         )}
                         {model.originalPrice ? <div className="mt-1 text-xs font-bold text-white/55 line-through decoration-2">{model.originalPrice}</div> : null}
-                        <div className={`mt-2 flex items-center gap-1.5 text-white/65 ${model.isUnavailable && !isUk ? 'select-none blur-[5px] opacity-45' : ''}`}>
-                          <span className="text-2xl font-black leading-none tracking-tight text-white drop-shadow-md">{model.price}</span>
+                        <div className="mt-2 flex items-center gap-1.5 text-white/65">
+                          <span className="text-2xl font-black leading-none tracking-tight text-white drop-shadow-md">{displayPrice}</span>
                         </div>
+                        {preorderDeposit ? <p className="mt-2 text-[0.62rem] font-medium uppercase tracking-[0.16em] text-white/75">{tr({ sr: 'Avans 25%', en: '25% deposit', ru: 'Аванс 25%' })}: {preorderDeposit}</p> : null}
                       </div>
                     </div>
                   </div>
@@ -2175,17 +2190,18 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       <a href={`/products/${model.key}/`} onClick={(event) => event.stopPropagation()}>{model.name}</a>
                     )}
                   </h3>
-                    {model.isUnavailable ? (
+                    {model.isUnavailable && isUk ? (
                       <div className="hidden min-h-[4rem] items-center justify-center pb-2 lg:flex">
                         <div className="w-[12rem] rounded-full bg-black px-3 py-2 text-center text-[0.62rem] font-black leading-tight tracking-[0.04em] text-white shadow-lg">
-                        <span className="block">{isUk ? 'UK launch pending' : tr({ sr: 'Rasprodato', en: 'Sold out', ru: 'Распродано' })}</span>
+                        <span className="block">UK launch pending</span>
                         </div>
                       </div>
                     ) : null}
                   <div className={`desktop-product-purchase pt-2 lg:pt-2.5 lg:border-t ${model.isFeatured ? 'lg:border-white/20' : 'lg:border-border'}`}>
-                    <div className={`desktop-product-price-block mb-2 hidden flex-col items-start gap-0.5 lg:flex ${model.isFeatured ? 'text-primary-foreground/80' : 'text-foreground/60'} ${model.isUnavailable ? 'select-none blur-[5px] opacity-45' : ''}`}>
+                    <div className={`desktop-product-price-block mb-2 hidden flex-col items-start gap-0.5 lg:flex ${model.isFeatured ? 'text-primary-foreground/80' : 'text-foreground/60'} ${model.isUnavailable && isUk ? 'select-none blur-[5px] opacity-45' : ''}`}>
                       {model.originalPrice ? <span className="desktop-product-original-price text-sm font-bold opacity-60 line-through decoration-2">{model.originalPrice}</span> : null}
-                      <span className="desktop-product-price text-[1.9rem] font-black leading-none tracking-tight">{model.price}</span>
+                      <span className="desktop-product-price text-[1.9rem] font-black leading-none tracking-tight">{displayPrice}</span>
+                      {preorderDeposit ? <span className={`mt-1.5 text-xs font-semibold ${model.isFeatured ? 'text-primary-foreground/80' : 'text-foreground/70'}`}>{tr({ sr: 'Avans 25%', en: '25% deposit', ru: 'Аванс 25%' })}: {preorderDeposit}</span> : null}
                     </div>
                     <div className="mb-2 grid grid-cols-3 gap-1">
                       {[
@@ -2211,24 +2227,37 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       >
                         Discover more <ArrowRight className="size-3.5" />
                       </a>
+                    ) : isPreorder ? (
+                      <a
+                        href={preorderHref}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          trackEvent('preorder_click', { source: 'model-card', model: model.key });
+                          trackEvent('checkout_started', { source: 'model-card', model: model.key, preorder: true });
+                        }}
+                        className={`group desktop-product-action desktop-product-preorder inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2.5 px-3 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:text-[0.66rem] lg:text-[0.6rem] ${model.isFeatured ? 'bg-white text-black hover:bg-white/85 focus-visible:ring-white focus-visible:ring-offset-black' : 'bg-black text-white hover:bg-[#2b2b2b] focus-visible:ring-black'}`}
+                      >
+                        {tr({ sr: 'Prednaruči · plati 25%', en: 'Pre-order · pay 25%', ru: 'Предзаказ · оплатить 25%' })}
+                        <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      </a>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => openLeadModal(`model-${model.name}`)}
+                        onClick={(event) => { event.stopPropagation(); openLeadModal(`model-${model.name}`); }}
                         className={`desktop-product-action w-full inline-flex items-center justify-center gap-2 py-2.5 lg:py-2 rounded-full transition-all font-semibold uppercase text-[0.62rem] sm:text-xs lg:text-[0.62rem] tracking-wider active:scale-[0.98] ${model.isFeatured ? 'bg-primary-foreground text-primary hover:bg-primary-foreground/90' : 'bg-primary text-primary-foreground hover:bg-primary/90'}`}
                       >
                         <CalendarCheck className="size-3.5" />
                         {copy.heroPrimary}
                       </button>
                     )}
-                    {model.isUnavailable && !isUk ? (
+                    {isPreorder ? (
                       <button
                         type="button"
-                        onClick={() => openLeadModal(`preorder-${model.key}`)}
-                        className="desktop-product-action mt-1.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-red-600 bg-red-600 py-2 text-[0.56rem] font-black uppercase tracking-wider text-white transition-colors hover:bg-red-700 active:scale-[0.98] lg:mt-1 lg:py-1.5 lg:text-[0.54rem]"
+                        onClick={(event) => { event.stopPropagation(); openLeadModal(`model-${model.name}`); }}
+                        className={`desktop-product-action mt-2 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 border px-3 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 sm:text-[0.62rem] lg:text-[0.58rem] ${model.isFeatured ? 'border-white/45 text-white hover:bg-white hover:text-black' : 'border-black/80 text-black hover:bg-black hover:text-white'}`}
                       >
-                        {tr({ sr: 'Rezerviši uz avans i popust', en: 'Pre-order at a discount', ru: 'Предзаказ со скидкой' })}
-                        <ArrowRight className="size-3" />
+                        <CalendarCheck className="size-3.5" />
+                        {copy.heroPrimary}
                       </button>
                     ) : isUk ? (
                       <a

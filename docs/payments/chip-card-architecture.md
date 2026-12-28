@@ -41,3 +41,28 @@ Key files:
 
 StoreKey and API credentials are server-only. PAN, CVV and expiry are entered
 only on the bank page and are never received, persisted or logged by Pogon.
+
+## Bike preorder deposits
+
+`/checkout?model=core&preorder=1` starts an explicit `purchaseType: "preorder"`
+request. The server permits one unavailable bike with quantity one, without
+accessories, promotion codes or game prizes. Normal full-price checkout still
+rejects unavailable bikes. The deposit is calculated from the server catalog:
+25% now, with the remaining 75% and delivery arranged before handover. Delivery
+is excluded from the deposit charge.
+
+The existing monetary columns and the sole line item describe the deposit
+payment. Its line name includes `avans 25%`; `order_items[0].preorder` retains
+the original full bike price, deposit percentage, deposit and remaining balance
+as a versioned snapshot. This preserves the existing database total constraint
+without requiring a migration. Payment preparation validates that snapshot
+against every stored charge amount. The gateway receives the deposit, and a
+preorder callback must include an amount matching that deposit before payment
+can be finalized. Public status, payment preparation and confirmation emails
+show the full bike price and remaining balance separately from the charge.
+
+The standard server configuration requirements still apply: Supabase order
+storage, Turnstile, and environment-matched NestPay credentials. Plain Vite
+does not run checkout/payment functions; use the fullstack development command
+for those endpoints. Payment success confirms the deposit payment, not payment
+of the remaining bike balance.

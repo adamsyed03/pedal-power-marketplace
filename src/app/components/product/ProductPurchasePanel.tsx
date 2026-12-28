@@ -1,5 +1,5 @@
-import { useEffect, useState, type RefObject } from 'react';
-import { Bike, CalendarCheck, CheckCircle2, ChevronDown, CloudRain, CreditCard, Eye, MessageCircle, ShieldCheck, Truck, Wrench } from 'lucide-react';
+﻿import { useState, type RefObject } from 'react';
+import { ArrowRight, CalendarCheck, ChevronDown, CreditCard, LockKeyhole, MessageCircle, ShieldCheck, Wrench } from 'lucide-react';
 import { formatRsd, products, type Product, type ProductKey } from '../../../lib/products';
 import { localize, type ProductDetails, type SiteLanguage } from '../../../lib/productDetails';
 import { productNameFor } from '../../../lib/productNames';
@@ -11,153 +11,103 @@ type ProductPurchasePanelProps = {
   details: ProductDetails;
   language: SiteLanguage;
   onBuyNow: (accessoryKeys: ProductKey[]) => void;
-  onPreorder: (accessoryKeys: ProductKey[]) => void;
+  onPreorder: () => void;
   onTestRide: () => void;
   purchasePanelRef: RefObject<HTMLDivElement | null>;
 };
 
 const copy = {
-  sr: { reviews: 'iskustava kupaca', installments: 'Plaćanje do 12 rata', installmentsNote: 'Za kartice Banca Intesa. Banka prikazuje broj rata i tačan iznos pre potvrde.', test: 'Zakaži test vožnju', whatsapp: 'Pitaj na WhatsApp-u', warranty: '2 godine garancije', delivery: 'Dostava 1–3 radna dana', service: 'Servis i podrška', vat: 'Cena uključuje PDV' },
-  en: { reviews: 'customer reviews', installments: 'Pay in up to 12 instalments', installmentsNote: 'For Banca Intesa cards. The bank shows the instalment count and exact amount before confirmation.', test: 'Book a test ride', whatsapp: 'Ask on WhatsApp', warranty: '2-year warranty', delivery: 'Delivery in 1–3 working days', service: 'Service and support', vat: 'VAT included' },
-  ru: { reviews: 'отзывов покупателей', installments: 'До 12 платежей', installmentsNote: 'Для карт Banca Intesa. Банк показывает число платежей и точную сумму до подтверждения.', test: 'Записаться на тест-драйв', whatsapp: 'Спросить в WhatsApp', warranty: 'Гарантия 2 года', delivery: 'Доставка 1–3 рабочих дня', service: 'Сервис и поддержка', vat: 'НДС включён' },
-};
-
-const extrasCopy = {
-  sr: { together: 'Često kupljeno zajedno', equipment: 'Sva oprema', selectedTotal: 'Bicikl + izabrana oprema', buyNow: 'Kupi sada', soldOut: 'Rasprodato', preorder: 'Rezerviši uz avans i popust', preorderShort: 'Rezerviši uz avans', preorderNote: 'Ostavi podatke i rezerviši bicikl iz sledeće isporuke uz avans i popust. Sada ništa ne plaćaš — javljamo ti se sa detaljima.', complimentary: 'Besplatno', included: 'Automatski uključeno', warrantyBenefit: '2 godine garancije', rearRack: 'Zadnji nosač (gepek)', fenders: 'Blatobrani', showMore: 'Prikaži više', showLess: 'Prikaži manje', watching: (count: number) => `${count} ljudi trenutno gleda ovaj model` },
-  en: { together: 'Frequently bought together', equipment: 'All accessories', selectedTotal: 'Bike + selected accessories', buyNow: 'Buy now', soldOut: 'Sold out', preorder: 'Pre-order at a discount', preorderShort: 'Pre-order', preorderNote: 'Leave your details to reserve a bike from a future delivery with a deposit, at a discount. You pay nothing now — we will contact you with the details.', complimentary: 'Complimentary', included: 'Automatically included', warrantyBenefit: '2-year warranty', rearRack: 'Rear rack', fenders: 'Fenders', showMore: 'Show more', showLess: 'Show less', watching: (count: number) => `${count} people are viewing this model now` },
-  ru: { together: 'Часто покупают вместе', equipment: 'Все аксессуары', selectedTotal: 'Велосипед + выбранные аксессуары', buyNow: 'Купить сейчас', soldOut: 'Распродано', preorder: 'Предзаказ со скидкой', preorderShort: 'Предзаказ', preorderNote: 'Оставьте контакты, чтобы забронировать велосипед из следующей поставки с депозитом и скидкой. Сейчас платить не нужно — мы свяжемся с вами и сообщим детали.', complimentary: 'Бесплатно', included: 'Включено автоматически', warrantyBenefit: 'Гарантия 2 года', rearRack: 'Задний багажник', fenders: 'Крылья', showMore: 'Показать ещё', showLess: 'Показать меньше', watching: (count: number) => `${count} человек сейчас смотрят эту модель` },
+  sr: {
+    available: 'Prednarudžbine su otvorene', reviews: 'iskustava kupaca', fullPrice: 'Ukupna cena bicikla', vat: 'PDV uključen',
+    now: 'Danas plaćaš 25%', later: 'Preostalih 75%', preorder: 'Prednaruči', buy: 'Kupi sada',
+    intro: 'Tvoj sledeći Pogon počinje sa 25%.', note: 'Rezerviši bicikl iz sledeće isporuke. Preostali iznos i termin isporuke dogovaraš sa Pogon timom. Dostava nije uključena u avans.',
+    secure: 'Sigurno kartično plaćanje preko Banca Intesa', test: 'Zakaži test vožnju', whatsapp: 'Imaš pitanje?',
+    warranty: '2 godine garancije', service: 'Servis i podrška', equipment: 'Dodaj opremu', accessories: 'Sva oprema',
+    accessoriesNote: 'Opremu možeš poručiti zasebno ili dogovoriti sa našim timom.', installments: 'Plaćanje do 12 rata za Banca Intesa kartice.',
+    steps: ['Uplati 25% i rezerviši model', 'Potvrđujemo detalje isporuke', 'Dogovaramo preostalih 75%'],
+  },
+  en: {
+    available: 'Open for preorders', reviews: 'customer reviews', fullPrice: 'Full bike price', vat: 'VAT included',
+    now: 'Pay 25% today', later: 'Remaining 75%', preorder: 'Preorder', buy: 'Buy now',
+    intro: 'Your next Pogon starts with 25%.', note: 'Reserve a bike from the next delivery. Arrange the remaining payment and delivery timing with the Pogon team. Delivery is excluded from the deposit.',
+    secure: 'Secure card payment through Banca Intesa', test: 'Book a test ride', whatsapp: 'Have a question?',
+    warranty: '2-year warranty', service: 'Service and support', equipment: 'Add accessories', accessories: 'All accessories',
+    accessoriesNote: 'Order accessories separately or arrange them with our team.', installments: 'Up to 12 instalments for Banca Intesa cards.',
+    steps: ['Pay 25% to reserve your model', 'We confirm the delivery details', 'Arrange the remaining 75%'],
+  },
+  ru: {
+    available: 'Предзаказ открыт', reviews: 'отзывов покупателей', fullPrice: 'Полная цена велосипеда', vat: 'НДС включён',
+    now: 'Сейчас — 25%', later: 'Оставшиеся 75%', preorder: 'Предзаказ', buy: 'Купить сейчас',
+    intro: 'Твой следующий Pogon начинается с 25%.', note: 'Забронируй велосипед из следующей поставки. Остаток оплаты и срок доставки согласуем с командой Pogon. Доставка не входит в депозит.',
+    secure: 'Безопасная оплата картой через Banca Intesa', test: 'Записаться на тест-драйв', whatsapp: 'Есть вопрос?',
+    warranty: 'Гарантия 2 года', service: 'Сервис и поддержка', equipment: 'Добавить аксессуары', accessories: 'Все аксессуары',
+    accessoriesNote: 'Аксессуары можно заказать отдельно или обсудить с нашей командой.', installments: 'До 12 платежей для карт Banca Intesa.',
+    steps: ['Внеси 25% и забронируй модель', 'Мы уточним детали доставки', 'Согласуем оставшиеся 75%'],
+  },
 };
 
 const paidAccessoryKeys: readonly ProductKey[] = ['gps-addon', 'chain', 'helmet', 'helmet-with-visor', 'rearview-mirror', 'gloves', 'phone-holder'];
+// Monochrome, square-edged controls in the style of premium automotive configurators.
+const primaryAction = 'group inline-flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 bg-black px-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-[#2b2b2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2';
+const secondaryAction = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 border border-black/80 bg-white px-2 text-[0.6rem] font-semibold uppercase tracking-[0.1em] whitespace-nowrap text-black sm:px-3 sm:text-[0.62rem] sm:tracking-[0.16em] transition-colors duration-300 hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2';
+const label = 'text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-black/50';
+const formatWholeRsd = (amount: number) => `${new Intl.NumberFormat('sr-RS', { maximumFractionDigits: 0 }).format(amount)} RSD`;
 
 export function ProductPurchasePanel({ details, language, onBuyNow, onPreorder, onTestRide, purchasePanelRef }: ProductPurchasePanelProps) {
   const t = copy[language];
-  const extras = extrasCopy[language];
   const isSoldOut = details.product.available === false;
   const rating = productRatings[details.key];
-  const paidAccessories = paidAccessoryKeys
-    .map((key) => products.find((product) => product.key === key))
-    .filter((product): product is Product => Boolean(product));
-  const includedBenefits = [
-    { key: 'warranty', name: extras.warrantyBenefit, icon: ShieldCheck },
-    { key: 'rear-rack', name: extras.rearRack, icon: Bike },
-    { key: 'fenders', name: extras.fenders, icon: CloudRain },
-  ] as const;
   const [selectedAccessoryKeys, setSelectedAccessoryKeys] = useState<ProductKey[]>([]);
-  const [showMoreAccessories, setShowMoreAccessories] = useState(false);
-  const [watchingNow, setWatchingNow] = useState(5);
-  const selectedTotal = details.product.priceRsd + paidAccessories
-    .filter((product) => selectedAccessoryKeys.includes(product.key))
-    .reduce((sum, product) => sum + product.priceRsd, 0);
-
-  useEffect(() => {
-    const randomWatchingCount = () => setWatchingNow(Math.floor(Math.random() * 21) + 5);
-    randomWatchingCount();
-    const interval = window.setInterval(randomWatchingCount, 60_000);
-    return () => window.clearInterval(interval);
-  }, [details.key]);
-
-  const toggleAccessory = (key: ProductKey) => {
-    setSelectedAccessoryKeys((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
-  };
-  const whatsappText = language === 'sr'
-    ? `Zdravo, zanima me ${details.product.name}.`
-    : language === 'en'
-    ? `Hi, I would like to know more about ${details.product.name}.`
-    : `Здравствуйте, меня интересует ${details.product.name}.`;
+  const paidAccessories = paidAccessoryKeys.map((key) => products.find((product) => product.key === key)).filter((product): product is Product => Boolean(product));
+  const selectedTotal = details.product.priceRsd + paidAccessories.filter((product) => selectedAccessoryKeys.includes(product.key)).reduce((sum, product) => sum + product.priceRsd, 0);
+  const deposit = details.product.priceRsd / 4;
+  const whatsappText = language === 'sr' ? `Zdravo, zanima me prednarudžbina za ${details.product.name} uz 25% avansa.` : language === 'en' ? `Hi, I am interested in preordering ${details.product.name} with a 25% deposit.` : `Здравствуйте, меня интересует предзаказ ${details.product.name} с депозитом 25%.`;
 
   return (
-    <div ref={purchasePanelRef} className="min-w-0 lg:border-l lg:border-black/10 lg:pl-10 xl:pl-14">
-      <p className="text-[0.68rem] font-black uppercase tracking-[0.18em] text-[#397700]">{localize(details.eyebrow, language)}</p>
-      <h1 className="mt-3 text-[clamp(2.5rem,4vw,3.75rem)] font-black leading-[0.94] tracking-[-0.045em] text-black">{details.product.name}</h1>
-      {isSoldOut ? <button type="button" onClick={() => onPreorder(selectedAccessoryKeys)} className="mt-4 inline-flex -rotate-2 items-baseline gap-2 border-2 border-black bg-red-600 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[4px_4px_0_#111] transition-transform hover:scale-105">{extras.soldOut}<span className="text-[0.62rem] tracking-[0.06em] underline underline-offset-2">{extras.preorderShort}</span></button> : null}
-      <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed text-black/62 sm:text-base">{localize(details.valueProposition, language)}</p>
-
-      <div className="mt-5 flex w-fit items-center gap-2 border border-dashed border-[#397700]/45 bg-[#7fff00]/10 px-3.5 py-2.5 text-sm font-bold text-black/75" aria-live="polite">
-        <span className="relative flex size-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#397700] opacity-50" /><span className="relative inline-flex size-2 rounded-full bg-[#397700]" /></span>
-        <Eye className="size-4 text-[#397700]" />
-        <span>{extras.watching(watchingNow)}</span>
+    <div className="min-w-0 lg:pl-10 xl:pl-14">
+      {isSoldOut ? <span className="inline-flex items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-black"><span className="h-px w-8 bg-black" />{t.available}</span> : null}
+      <p className="mt-5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-black/45">{localize(details.eyebrow, language)}</p>
+      <h1 className="mt-2 text-[clamp(2.7rem,4.5vw,4.25rem)] font-black leading-none tracking-[-0.055em] text-[#171b14]">{details.product.name}</h1>
+      <a href="#reviews" className="mt-4 inline-flex cursor-pointer flex-wrap items-center gap-2 rounded-md text-xs text-black/55 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#397700]">
+        <ProductRatingStars rating={rating} /><strong className="text-black">{formatProductRating(rating)}</strong><span>({productReviews.length} {t.reviews})</span><ArrowRight className="size-3" />
+      </a>
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-black/60">{localize(details.valueProposition, language)}</p>
+      <div className="mt-5 grid grid-cols-3 divide-x divide-black/10 border-y border-black/10 py-4">
+        {details.highlights.slice(0, 3).map((item) => <div key={item.value} className="px-3 first:pl-0"><p className="text-base font-black tracking-tight sm:text-lg">{item.value}</p><p className="mt-1 text-[0.62rem] text-black/50">{localize(item.label, language)}</p></div>)}
       </div>
 
-      <div className="mt-4 inline-flex items-center gap-2 text-sm text-black/60">
-        <ProductRatingStars rating={rating} />
-        <strong className="text-black">{formatProductRating(rating)}</strong>
-        <span>· {productReviews.length} {t.reviews}</span>
-      </div>
-
-      <div className="mt-6 border-y border-black/10 py-5">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          {details.product.listPriceRsd ? <p className="text-lg font-bold text-black/35 line-through decoration-2">{formatRsd(details.product.listPriceRsd)}</p> : null}
-          <p className="text-3xl font-black tracking-[-0.035em] text-black sm:text-[2.45rem]">{formatRsd(details.product.priceRsd)}</p>
-          <p className="text-[0.66rem] font-bold uppercase tracking-[0.12em] text-black/40">{t.vat}</p>
-        </div>
-        <p className="mt-3 flex items-center gap-2 text-sm font-black text-black/75"><CreditCard className="size-4 text-[#397700]" />{t.installments}</p>
-        <p className="mt-1 max-w-lg text-[0.7rem] leading-relaxed text-black/45">{t.installmentsNote}</p>
-      </div>
-
-      <section className="mt-6" aria-labelledby="frequently-bought-heading">
-        <div className="flex items-end justify-between gap-3">
-          <h2 id="frequently-bought-heading" className="text-lg font-black tracking-[-0.02em]">{extras.together}</h2>
-          <a
-            href={language === 'sr' ? '/oprema/' : `/oprema/?lang=${language}`}
-            className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-md border-2 border-black bg-white px-3 text-[0.62rem] font-black uppercase tracking-[0.1em] text-black transition-colors hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7fff00] focus-visible:ring-offset-2"
-          >
-            {extras.equipment}
-          </a>
-        </div>
-        <div className="mt-3 space-y-2">
-          {includedBenefits.map(({ key, name, icon: Icon }) => (
-            <div key={key} className="grid grid-cols-[auto_3.25rem_minmax(0,1fr)_auto] items-center gap-3 border border-[#397700]/30 bg-[#7fff00]/[0.08] px-3 py-2.5">
-              <input type="checkbox" checked readOnly disabled aria-label={`${name} — ${extras.included}`} className="size-4 accent-black disabled:opacity-100" />
-              <span className="grid size-[3.25rem] place-items-center bg-[#7fff00]/20 text-[#397700]"><Icon className="size-6" /></span>
-              <span className="min-w-0"><strong className="block text-sm leading-tight text-black/75">{name}</strong><small className="mt-0.5 block text-[0.65rem] font-medium text-black/45">{extras.included}</small></span>
-              <span className="whitespace-nowrap text-sm font-black text-[#397700]">{extras.complimentary}</span>
+      <div ref={purchasePanelRef} className="mt-6 scroll-mt-32" id="preorder">
+        {isSoldOut ? (
+          <div className="border-t border-black">
+            <div className="flex items-baseline justify-between gap-4 border-b border-black/10 py-4"><span className={label}>{t.fullPrice}</span><span className="text-right"><span className="text-sm font-medium tabular-nums text-black">{formatWholeRsd(details.product.priceRsd)}</span><span className="block text-[0.6rem] text-black/45">{t.vat}</span></span></div>
+            <p className="mt-6 text-[0.95rem] font-light tracking-[-0.01em] text-black/75">{t.intro}</p>
+            <div className="mt-4 grid grid-cols-[1.25fr_1fr] gap-6">
+              <div><p className={label}>{t.now}</p><p className="mt-2 text-[clamp(2rem,3.2vw,2.75rem)] font-light leading-none tracking-[-0.04em] tabular-nums text-black">{formatWholeRsd(deposit)}</p></div>
+              <div className="border-l border-black/10 pl-6"><p className={label}>{t.later}</p><p className="mt-2 text-lg font-light leading-none tabular-nums text-black/55 sm:text-xl">{formatWholeRsd(details.product.priceRsd - deposit)}</p></div>
             </div>
-          ))}
-          {paidAccessories.slice(0, showMoreAccessories ? paidAccessories.length : 1).map((product) => {
-            const selected = selectedAccessoryKeys.includes(product.key);
-            return (
-              <label key={product.key} className={`grid cursor-pointer grid-cols-[auto_3.25rem_minmax(0,1fr)_auto] items-center gap-3 border px-3 py-2.5 transition-colors ${selected ? 'border-black bg-[#7fff00]/[0.07]' : 'border-black/12 bg-white hover:border-black/35'}`}>
-                <input type="checkbox" checked={selected} onChange={() => toggleAccessory(product.key)} className="size-4 accent-black" />
-                <img src={product.image} alt="" width={52} height={52} loading="lazy" className="size-[3.25rem] bg-[#f2f2ef] object-cover" />
-                <span className="min-w-0 text-sm font-bold leading-tight text-black/75">{productNameFor(product, language)}</span>
-                <span className="whitespace-nowrap text-sm font-black">{formatRsd(product.priceRsd)}</span>
-              </label>
-            );
-          })}
-        </div>
-        {paidAccessories.length > 1 ? (
-          <button type="button" aria-expanded={showMoreAccessories} onClick={() => setShowMoreAccessories((current) => !current)} className="ml-auto mt-3 flex min-h-9 items-center gap-2 px-1 text-sm font-bold text-[#397700] transition-colors hover:text-black">
-            {showMoreAccessories ? extras.showLess : extras.showMore}
-            <ChevronDown className={`size-4 transition-transform ${showMoreAccessories ? 'rotate-180' : ''}`} />
-          </button>
-        ) : null}
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/10 pt-3 text-sm">
-          <span className="text-black/50">{extras.selectedTotal}</span>
-          <strong className="text-base">{formatRsd(selectedTotal)}</strong>
-        </div>
-      </section>
-
-      <button type="button" onClick={() => isSoldOut ? onPreorder(selectedAccessoryKeys) : onBuyNow(selectedAccessoryKeys)} className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-md bg-[#030213] px-6 text-sm font-black uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#22212f] active:bg-black">
-        <CreditCard className="size-5" />
-        {isSoldOut ? extras.preorder : extras.buyNow}
-      </button>
-      {isSoldOut ? <p className="mt-2 text-center text-xs leading-relaxed text-black/55">{extras.preorderNote}</p> : null}
-      <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-        <button type="button" onClick={onTestRide} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-black px-4 text-xs font-black uppercase tracking-[0.1em] text-black transition-colors hover:bg-black hover:text-white">
-          <CalendarCheck className="size-4" />{t.test}
-        </button>
-        <a href={`https://wa.me/381631505003?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-black/15 px-4 text-xs font-black uppercase tracking-[0.1em] text-black transition-colors hover:border-[#25D366] hover:bg-[#25D366]">
-          <MessageCircle className="size-4" />{t.whatsapp}
-        </a>
+            <button type="button" onClick={onPreorder} className={`mt-7 ${primaryAction}`}><span>{t.preorder}</span><span className="inline-flex items-center gap-3 font-normal tracking-[0.12em] text-white/70">{formatWholeRsd(deposit)}<ArrowRight className="size-4 shrink-0 text-white transition-transform duration-300 group-hover:translate-x-1" /></span></button>
+            <p className="mt-3 flex items-center gap-1.5 text-[0.62rem] text-black/45"><LockKeyhole className="size-3 shrink-0" />{t.secure}</p>
+            <p className="mt-4 text-[0.7rem] leading-relaxed text-black/50">{t.note}</p>
+          </div>
+        ) : (
+          <div className="border-t border-black pt-4">
+            <p className={label}>{t.fullPrice} · {t.vat}</p><p className="mt-3 text-[clamp(2rem,3.2vw,2.75rem)] font-light leading-none tracking-[-0.04em] tabular-nums">{formatWholeRsd(selectedTotal)}</p><p className="mt-3 text-xs text-black/50">{t.installments}</p>
+            <button type="button" onClick={() => onBuyNow(selectedAccessoryKeys)} className={`mt-6 ${primaryAction}`}><span className="inline-flex items-center gap-3"><CreditCard className="size-4" />{t.buy}</span><ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" /></button>
+          </div>
+        )}
       </div>
 
-      <div className="mt-6 grid grid-cols-3 divide-x divide-black/10 border-y border-black/10 py-4 text-[0.68rem] font-bold leading-tight text-black/60">
-        <div className="flex flex-col items-center gap-2 px-2 text-center"><CheckCircle2 className="size-5 text-[#397700]" />{t.warranty}</div>
-        <div className="flex flex-col items-center gap-2 px-2 text-center"><Truck className="size-5 text-[#397700]" />{t.delivery}</div>
-        <div className="flex flex-col items-center gap-2 px-2 text-center"><Wrench className="size-5 text-[#397700]" />{t.service}</div>
-      </div>
-      <ProductSpecificationsDropdown details={details} language={language} className="mt-3" />
+      <div className="mt-3 grid grid-cols-2 gap-3"><button type="button" onClick={onTestRide} className={secondaryAction}><CalendarCheck className="size-3.5 shrink-0" />{t.test}</button><a href={`https://wa.me/381631505003?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noreferrer" className={secondaryAction}><MessageCircle className="size-3.5 shrink-0" />{t.whatsapp}</a></div>
+      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[0.66rem] text-black/50"><span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-3.5 text-black/70" strokeWidth={1.5} />{t.warranty}</span><span className="inline-flex items-center gap-1.5"><Wrench className="size-3.5 text-black/70" strokeWidth={1.5} />{t.service}</span></div>
+      {isSoldOut ? <ol className="mt-7 grid grid-cols-3 gap-4 border-t border-black/10 pt-5">{t.steps.map((step, index) => <li key={step} className="text-[0.68rem] leading-snug text-black/55"><span className="block text-[0.62rem] font-semibold tabular-nums tracking-[0.2em] text-black">0{index + 1}</span><span className="mt-2 block h-px w-6 bg-black/25" /><span className="mt-2 block">{step}</span></li>)}</ol> : null}
+      <ProductSpecificationsDropdown details={details} language={language} className="mt-5" />
+      <details className="group mt-3 rounded-xl border border-black/10 px-4">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-xs font-bold">{t.equipment}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></summary>
+        <div className="space-y-2 border-t border-black/10 pb-4 pt-3">
+          {isSoldOut ? <p className="text-xs leading-relaxed text-black/55">{t.accessoriesNote}</p> : paidAccessories.map((product) => <label key={product.key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-black/10 p-2.5 hover:bg-[#f3f7ed]"><input type="checkbox" checked={selectedAccessoryKeys.includes(product.key)} onChange={() => setSelectedAccessoryKeys((current) => current.includes(product.key) ? current.filter((key) => key !== product.key) : [...current, product.key])} className="size-4 accent-black" /><img src={product.image} alt="" width={40} height={40} loading="lazy" className="size-10 rounded-md object-cover" /><span className="flex-1 text-xs font-medium">{productNameFor(product, language)}</span><strong className="text-xs">{formatRsd(product.priceRsd)}</strong></label>)}
+          <a href={language === 'sr' ? '/oprema/' : `/oprema/?lang=${language}`} className="inline-flex min-h-10 items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-black underline decoration-black/30 underline-offset-[6px] hover:decoration-black">{t.accessories}<ArrowRight className="size-3" /></a>
+        </div>
+      </details>
     </div>
   );
 }
