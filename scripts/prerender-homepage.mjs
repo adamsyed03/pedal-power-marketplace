@@ -22,8 +22,8 @@ try {
 
   const requiredContent = [
     'id="modeli"',
-    'Pogon Cargo',
-    'Pogon Core',
+    'Pogon Cargo+',
+    'Pogon Core+',
     'Pogon Glide',
     'id="zasto-pogon"',
     'id="test-voznja"',

@@ -27,7 +27,7 @@
       "continue": true
     },
     {
-      "src": "^/(elektricni-bicikli|electric-bikes|oprema|vodici|o-nama|partneri|kontakt|dostava)$",
+      "src": "^/(elektricni-bicikli|electric-bikes|oprema|vodici|o-nama|partneri|kontakt|dostava|prethodni-modeli)$",
       "headers": {
         "Location": "/$1/"
       },
@@ -134,7 +134,7 @@
       "dest": "/oprema/index.html"
     },
     {
-      "src": "^/(o-nama|dostava|electric-bikes)/$",
+      "src": "^/(o-nama|dostava|electric-bikes|prethodni-modeli)/$",
       "dest": "/$1/index.html"
     },
     {

@@ -3,9 +3,9 @@
 > Pogon je brend kompanije Pogon Mobility d.o.o. za električne bicikle i opremu namenjene kupcima u Srbiji.
 
 ## Primarni izvori
-- [Električni bicikli](https://ridepogon.com/elektricni-bicikli/): poređenje modela Cargo, Core i Glide
-- [Pogon Cargo](https://ridepogon.com/products/cargo/): model za dostavu, posao i prevoz stvari
-- [Pogon Core](https://ridepogon.com/products/core/): sklopivi gradski električni bicikl
+- [Električni bicikli](https://ridepogon.com/elektricni-bicikli/): poređenje modela Cargo+, Core+ i Glide
+- [Pogon Cargo+](https://ridepogon.com/products/cargo/): model za dostavu, posao i prevoz stvari
+- [Pogon Core+](https://ridepogon.com/products/core/): sklopivi gradski električni bicikl
 - [Pogon Glide](https://ridepogon.com/products/glide/): premium gradski električni bicikl
 - [Oprema](https://ridepogon.com/oprema/): dostupna oprema i cene
 - [Vodiči](https://ridepogon.com/vodici/): edukativni sadržaj o izboru i korišćenju e-bicikla
@@ -31,23 +31,23 @@ Koristite kanonske stranice proizvoda za aktuelne cene i specifikacije. Deklaris
 
 ## Modeli i specifikacije
 
-### Pogon Cargo
+### Pogon Cargo+
 - Kanonska stranica: https://ridepogon.com/products/cargo/
 - Namena: Električni bicikl za dostavu i teret
 - Cena: 130.000 RSD
 - Motor: 250 W, u zadnjem točku
-- Baterija: 48 V 14 Ah + 48 V 17,5 Ah, ukupno 1512 Wh
-- Deklarisani domet: Do 140 km
+- Baterija: 48 V 17,5 Ah, 840 Wh
+- Domet: Do 85 km (procena)
 - Ram: Čelični ram
 - Ključna napomena: dostavljačima, malim firmama i vozačima koji često nose opremu ili druge stvari kroz grad.
 
-### Pogon Core
+### Pogon Core+
 - Kanonska stranica: https://ridepogon.com/products/core/
 - Namena: Sklopivi gradski električni bicikl
 - Cena: 135.000 RSD
 - Motor: 250 W, u zadnjem točku
-- Baterija: 48 V 14 Ah + 48 V 17,5 Ah, ukupno 1512 Wh
-- Deklarisani domet: Do 140 km
+- Baterija: 48 V 17,5 Ah, 840 Wh
+- Domet: Do 85 km (procena)
 - Ram: Sklopivi ram
 - Ključna napomena: vozačima kojima su važni kompaktno sklapanje, lakše odlaganje i kombinovanje bicikla sa drugim prevozom.
 
@@ -57,7 +57,7 @@ Koristite kanonske stranice proizvoda za aktuelne cene i specifikacije. Deklaris
 - Cena: 165.000 RSD
 - Motor: 250 W, u zadnjem točku
 - Baterija: 1200 Wh
-- Deklarisani domet: Do 90 km
+- Domet: Do 90 km
 - Ram: Aluminijumski ram
 - Ključna napomena: vozačima koji žele udoban električni bicikl za posao, kupovinu i svakodnevne gradske obaveze.
 

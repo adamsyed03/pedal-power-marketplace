@@ -30,7 +30,7 @@ import { isUkPath } from './uk/consent.mjs';
   const routeMetadata: Record<string, { title: string; description: string }> = {
     "/uk": {
       title: "Pogon UK | Electric bikes for everyday motion",
-      description: "Discover the premium Pogon Glide, Core, Cargo and Fold electric bike range and register your interest for the UK launch.",
+      description: "Discover the premium Pogon Glide, Core+, Cargo+ and Fold electric bike range and register your interest for the UK launch.",
     },
     "/uslovi-kupovine": {
       title: "Uslovi kupovine i dostave | Pogon",

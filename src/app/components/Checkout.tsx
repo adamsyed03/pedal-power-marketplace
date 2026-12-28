@@ -116,13 +116,13 @@ export function Checkout() {
     if (promoCode === 'MILEBANJA' && cargoQuantity === 0) {
       setPromoCode(null);
       setPromoInput('');
-      setPromoError('Kod MILEBANJA važi samo za Pogon Cargo.');
+      setPromoError('Kod MILEBANJA važi samo za Pogon Cargo+.');
       return;
     }
     if ((promoCode === 'INSTAGRAM' || promoCode === 'PRESEK') && !hasCargoOrGlide) {
       setPromoCode(null);
       setPromoInput('');
-      setPromoError(`Kod ${promoCode} važi samo za Pogon Cargo i Glide.`);
+      setPromoError(`Kod ${promoCode} važi samo za Pogon Cargo+ i Glide.`);
       return;
     }
     if (promoCode === 'GLIDEGIVEAWAY' && !hasGlide) {
@@ -152,12 +152,12 @@ export function Checkout() {
     }
     if (normalized === 'MILEBANJA' && cargoQuantity === 0) {
       setPromoCode(null);
-      setPromoError('Kod MILEBANJA važi samo za Pogon Cargo.');
+      setPromoError('Kod MILEBANJA važi samo za Pogon Cargo+.');
       return;
     }
     if ((normalized === 'INSTAGRAM' || normalized === 'PRESEK') && !hasCargoOrGlide) {
       setPromoCode(null);
-      setPromoError(`Kod ${normalized} važi samo za Pogon Cargo i Glide.`);
+      setPromoError(`Kod ${normalized} važi samo za Pogon Cargo+ i Glide.`);
       return;
     }
     if (normalized === 'GLIDEGIVEAWAY' && !hasGlide) {

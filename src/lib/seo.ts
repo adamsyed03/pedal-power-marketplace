@@ -104,19 +104,19 @@ export function setHomeMetadata(language: 'sr' | 'en' | 'ru', path = '/') {
   const content = {
     sr: {
       title: 'Električni bicikli za grad u Srbiji | Pogon',
-      description: 'Pogon električni bicikli za gradsku vožnju. Uporedi Glide, Core i Cargo i zakaži test vožnju u Beogradu, Novom Sadu, Kragujevcu ili Nišu.',
+      description: 'Pogon električni bicikli za gradsku vožnju. Uporedi Glide, Core+ i Cargo+ i zakaži test vožnju u Beogradu, Novom Sadu, Kragujevcu ili Nišu.',
       htmlLanguage: 'sr-Latn',
       locale: 'sr_RS',
     },
     en: {
       title: 'Pogon | Electric bikes for the city',
-      description: 'Explore Pogon Glide, Core and Cargo electric bikes and book a test ride in Belgrade, Novi Sad, Kragujevac or Niš.',
+      description: 'Explore Pogon Glide, Core+ and Cargo+ electric bikes and book a test ride in Belgrade, Novi Sad, Kragujevac or Niš.',
       htmlLanguage: 'en',
       locale: 'en_US',
     },
     ru: {
       title: 'Pogon | Электровелосипеды для города',
-      description: 'Сравните электровелосипеды Pogon Glide, Core и Cargo и запишитесь на тест-драйв в Белграде.',
+      description: 'Сравните электровелосипеды Pogon Glide, Core+ и Cargo+ и запишитесь на тест-драйв в Белграде.',
       htmlLanguage: 'ru',
       locale: 'ru_RU',
     },

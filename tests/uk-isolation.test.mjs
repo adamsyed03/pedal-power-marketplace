@@ -205,9 +205,9 @@ test('product specification dropdowns use the corrected multilingual single-batt
   for (const model of [cargo, core]) {
     assert.match(model, /Jedna baterija[\s\S]*One battery[\s\S]*Один аккумулятор/);
     assert.match(model, /value: l\('48 V, 250 W', '48 V, 250 W', '48 В, 250 Вт'\)/);
-    assert.match(model, /1512 Wh/);
+    assert.match(model, /840 Wh/);
     assert.match(model, /Samsung/);
-    assert.match(model, /Približno 7 sati[\s\S]*Approximately 7 hours[\s\S]*Примерно 7 часов/);
+    assert.match(model, /Potvrđuje Pogon tim[\s\S]*Confirmed by the Pogon team[\s\S]*Уточняется у команды Pogon/);
     assert.match(model, /25 km\/h/);
     assert.match(model, /130 kg/);
     assert.doesNotMatch(model, /Dve baterije|Dual batter|Две батар|Throttle/i);

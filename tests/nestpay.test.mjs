@@ -85,7 +85,7 @@ const cartIgnoringStock = (entries) => {
   };
 };
 
-test('MILEBANJA sets each Cargo bike to 120,000 RSD without discounting other models', () => {
+test('MILEBANJA sets each Cargo+ bike to 120,000 RSD without discounting other models', () => {
   const cart = cartIgnoringStock([
     { product: 'cargo', quantity: 2 },
     { product: 'glide', quantity: 1 },
@@ -96,7 +96,7 @@ test('MILEBANJA sets each Cargo bike to 120,000 RSD without discounting other mo
   assert.equal(discounted.discountRsd, 20_000);
   assert.equal(discounted.subtotalRsd, 405_000);
   assert.deepEqual(discounted.items.find((item) => item.product === 'cargo'), {
-    product: 'cargo', name: 'Pogon Cargo', category: 'bike', quantity: 2,
+    product: 'cargo', name: 'Pogon Cargo+', category: 'bike', quantity: 2,
     originalUnitPriceRsd: 130_000, unitPriceRsd: 120_000,
     lineTotalRsd: 240_000, discountRsd: 20_000, promoCode: 'MILEBANJA',
   });
@@ -150,7 +150,7 @@ test('GLIDEGIVEAWAY subtracts 15,000 RSD once and only when Glide is in the cart
   );
 });
 
-test('INSTAGRAM subtracts 4,000 RSD once from Cargo and Glide orders', () => {
+test('INSTAGRAM subtracts 4,000 RSD once from Cargo+ and Glide orders', () => {
   const cart = cartIgnoringStock([
     { product: 'glide', quantity: 1 },
     { product: 'cargo', quantity: 1 },
@@ -165,7 +165,7 @@ test('INSTAGRAM subtracts 4,000 RSD once from Cargo and Glide orders', () => {
   assert.equal(discounted.items[0].promoCode, 'INSTAGRAM');
 });
 
-test('PRESEK is reusable with 3,000 RSD off Cargo and 6,000 RSD off Glide once per order', () => {
+test('PRESEK is reusable with 3,000 RSD off Cargo+ and 6,000 RSD off Glide once per order', () => {
   for (const [product, discountRsd] of [['cargo', 3_000], ['glide', 6_000]]) {
     for (const quantity of [1, 2]) {
       const cart = cartIgnoringStock([{ product, quantity }]);
@@ -773,7 +773,7 @@ test('payment confirmation dispatch is atomically idempotent across concurrent r
     order_id: 'PGN-2026-IDEMPOTENT', payment_status: 'PAID', customer_name: 'Kupac', email: 'customer@example.test',
     street: 'Ulica 1', postal_code: '11000', city: 'Beograd', delivery_method: 'courier', product: 'core',
     unit_price_rsd: 135000, quantity: 1, subtotal_rsd: 135000, delivery_fee_rsd: 3500, total_rsd: 138500,
-    order_items: [{ name: 'Pogon Core', unitPriceRsd: 135000, quantity: 1, lineTotalRsd: 135000 }],
+    order_items: [{ name: 'Pogon Core+', unitPriceRsd: 135000, quantity: 1, lineTotalRsd: 135000 }],
     response: 'Approved', proc_return_code: '00', md_status: '1', transaction_date: '2026-08-20T12:00:00Z',
   };
   let available = true;
@@ -1127,8 +1127,8 @@ test('initial HTML contains the complete meaningful homepage and hydrates it', (
     /<h1[^>]*>[\s\S]*Pogon[\s\S]*Električni bicikli[\s\S]*<\/h1>/,
     /Zaboravi gužvu, parking i gorivo\./,
     /id="modeli"/,
-    /Pogon Cargo/,
-    /Pogon Core/,
+    /Pogon Cargo+/,
+    /Pogon Core+/,
     /Pogon Glide/,
     /id="zasto-pogon"/,
     /id="test-voznja"/,
@@ -1152,7 +1152,7 @@ test('site headers show the online gift promotion without the retired bike disco
   const accessories = readFileSync(new URL('../public/oprema/index.html', import.meta.url), 'utf8');
 
   assert.match(banner, /headline: 'Poklon uz Pogon bicikl'/);
-  assert.doesNotMatch(banner, /5\.000 RSD popusta|Cargo i Glide/);
+  assert.doesNotMatch(banner, /5\.000 RSD popusta|Cargo+ i Glide/);
   assert.match(banner, /bg-black[^"]*text-\[#7fff00\]/);
   assert.match(banner, /Kaciga, rukavice ili lanac na poklon/);
   assert.match(banner, /min-h-\[52px\][^"]*flex-col/);
@@ -1163,7 +1163,7 @@ test('site headers show the online gift promotion without the retired bike disco
   assert.ok(productChrome.indexOf('<PromotionBanner') < productChrome.indexOf('<nav className="border-b'));
   assert.ok(accessories.indexOf('class="accessories-promo"') < accessories.indexOf('class="accessories-nav"'));
   assert.match(accessories, /class="accessories-promo-discount">Poklon uz Pogon bicikl/);
-  assert.doesNotMatch(accessories, /5\.000 RSD popusta|na Cargo i Glide/);
+  assert.doesNotMatch(accessories, /5\.000 RSD popusta|na Cargo+ i Glide/);
   assert.match(accessories, /class="accessories-promo-mobile-copy"/);
   assert.match(app, /querySelector\('\[data-site-header\]'\)/);
 });
@@ -1181,21 +1181,21 @@ test('prerendered app pages have a stable compiled CSS fallback', () => {
   assert.ok(statSync(fallbackCss).size > 100_000);
 });
 
-test('customer-facing model order is Cargo, Core, Glide', () => {
+test('customer-facing model order is Cargo+, Core+, Glide', () => {
   const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
   assert.match(app, /modelDisplayPosition[\s\S]*cargo:\s*0,[\s\S]*core:\s*1,[\s\S]*glide:\s*2/);
 
   const products = readFileSync(new URL('../src/lib/products.ts', import.meta.url), 'utf8');
-  assert.ok(products.indexOf('Pogon Cargo') < products.indexOf('Pogon Core'));
-  assert.ok(products.indexOf('Pogon Core') < products.indexOf('Pogon Glide'));
+  assert.ok(products.indexOf('Pogon Cargo+') < products.indexOf('Pogon Core+'));
+  assert.ok(products.indexOf('Pogon Core+') < products.indexOf('Pogon Glide'));
 
   for (const path of ['../public/elektricni-bicikli/index.html', '../index.html']) {
     const html = readFileSync(new URL(path, import.meta.url), 'utf8');
     const source = html.slice(html.indexOf('itemListElement'));
-    const cargo = source.indexOf('Pogon Cargo');
-    const core = source.indexOf('Pogon Core');
+    const cargo = source.indexOf('Pogon Cargo+');
+    const core = source.indexOf('Pogon Core+');
     const glide = source.indexOf('Pogon Glide');
-    assert.ok(cargo >= 0 && cargo < core && core < glide, `${path} must order Cargo, Core, Glide`);
+    assert.ok(cargo >= 0 && cargo < core && core < glide, `${path} must order Cargo+, Core+, Glide`);
   }
 });
 
@@ -1209,7 +1209,7 @@ test('contact widget reopens reliably and landing specifications stay current', 
   for (const capacity of ['Nosivost 150 kg', '150 kg maximum load', 'Максимальная нагрузка 150 кг']) {
     assert.match(app, new RegExp(capacity));
   }
-  assert.match(app, /value: tr\(\{ sr: 'Do 150 km'/);
+  assert.match(app, /value: tr\(\{ sr: 'Do 110 km'/);
   assert.match(app, /value: tr\(\{ sr: 'Do 12 rata'/);
   assert.match(app, /value: tr\(\{ sr: '2 godine'/);
 });
@@ -1286,7 +1286,7 @@ test('definite failure confirmation includes available data, marks absent transa
   const marker = 'DO_NOT_RENDER_SENSITIVE_VALUE';
   const order = {
     orderId: 'PGN-2026-DECLINED', paymentStatus: 'DECLINED', customerName: 'Kupac Test', email: 'kupac@example.rs',
-    street: 'Ulica 1', postalCode: '11000', city: 'Beograd', productName: 'Pogon Core', unitPriceRsd: 135000,
+    street: 'Ulica 1', postalCode: '11000', city: 'Beograd', productName: 'Pogon Core+', unitPriceRsd: 135000,
     quantity: 1, subtotalRsd: 135000, totalRsd: 138500, deliveryMethod: 'courier', deliveryFeeRsd: 3500,
     response: 'Declined', procReturnCode: '05', secretCardField: marker, securityCodeField: marker,
   };
@@ -1323,7 +1323,7 @@ test('declined customer confirmations never expose an explicit processor reason'
   const marker = 'SYNTHETIC_PROCESSOR_REASON_SHOULD_NOT_RENDER';
   const html = buildPaymentConfirmation({
     orderId: 'PGN-2026-DECLINE', paymentStatus: 'DECLINED', customerName: 'Kupac Test', email: 'kupac@example.rs',
-    street: 'Ulica 1', postalCode: '11000', city: 'Beograd', productName: 'Pogon Core', unitPriceRsd: 135000,
+    street: 'Ulica 1', postalCode: '11000', city: 'Beograd', productName: 'Pogon Core+', unitPriceRsd: 135000,
     quantity: 1, subtotalRsd: 135000, totalRsd: 138500, deliveryMethod: 'courier', deliveryFeeRsd: 3500,
     response: 'Declined', procReturnCode: '05', errorMessage: marker, ErrMsg: marker,
   }, { legalName: 'POGON MOBILITY DOO', pib: '115472260', address: 'Temišvarska 25B, Beograd' }).html;
@@ -1463,7 +1463,7 @@ test('Serbian landing hero uses the benefit-led city campaign copy', () => {
   assert.match(app, />Električni bicikli<\/span>/);
 });
 
-test('landing rating remains clearly visible and Core has no sale badge', () => {
+test('landing rating remains clearly visible and Core+ has no sale badge', () => {
   const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
   assert.match(app, />5\.0<\/span>/);
   assert.doesNotMatch(app, /badgeKey: 'sale'/);
@@ -1821,7 +1821,7 @@ test('game prizes are validated, selectable, and attached to orders without chan
   const validCheckout = { product: 'core', quantity: 1, installmentCount: 1, captchaToken: 'a'.repeat(20), termsAccepted: true, deliveryMethod: 'courier', gamePrize: 'lock', customer: { firstName: 'A', lastName: 'B', email: 'a@b.rs', phone: '12345678', street: 'Ulica 1', city: 'Beograd', postalCode: '11000' } };
   assert.equal(validateCheckout(validCheckout).gamePrize, 'lock');
   assert.throws(() => validateCheckout({ ...validCheckout, gamePrize: 'fake-prize' }), /INVALID_GAME_PRIZE/);
-  const confirmation = buildPaymentConfirmation({ orderId: 'PGN-GAME', paymentStatus: 'PAID', customerName: 'Kupac', email: 'a@b.rs', street: 'Ulica 1', postalCode: '11000', city: 'Beograd', deliveryMethod: 'courier', deliveryFeeRsd: 3900, items: [{ product: 'core', name: 'Pogon Core', quantity: 1, unitPriceRsd: 135000, lineTotalRsd: 135000, gamePrizeLabel: 'Rukavice za vožnju' }], subtotalRsd: 135000, totalRsd: 138900 }, { legalName: 'POGON MOBILITY DOO' });
+  const confirmation = buildPaymentConfirmation({ orderId: 'PGN-GAME', paymentStatus: 'PAID', customerName: 'Kupac', email: 'a@b.rs', street: 'Ulica 1', postalCode: '11000', city: 'Beograd', deliveryMethod: 'courier', deliveryFeeRsd: 3900, items: [{ product: 'core', name: 'Pogon Core+', quantity: 1, unitPriceRsd: 135000, lineTotalRsd: 135000, gamePrizeLabel: 'Rukavice za vožnju' }], subtotalRsd: 135000, totalRsd: 138900 }, { legalName: 'POGON MOBILITY DOO' });
   assert.match(confirmation.html, /Osvojena nagrada 1/);
   assert.match(confirmation.html, /Rukavice za vožnju/);
 

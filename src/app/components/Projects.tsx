@@ -7,12 +7,12 @@ const projects = [
     body: 'Quiet acceleration, upright geometry, and the range to turn daily routes into rituals.',
   },
   {
-    title: 'Core',
+    title: 'Core+',
     tag: 'Foldable utility',
     body: 'A compact fat-tyre platform with confident handling and city-ready storage.',
   },
   {
-    title: 'Cargo',
+    title: 'Cargo+',
     tag: 'Workhorse',
     body: 'Built for delivery loops, equipment runs, and the practical side of electric mobility.',
   },

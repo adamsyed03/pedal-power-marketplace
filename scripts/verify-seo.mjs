@@ -137,7 +137,7 @@ const llmsFull = await readFile(join(publicDir, 'llms-full.txt'), 'utf8');
 for (const required of ['Pogon Mobility', 'Tržište ove dokumentacije: Srbija', 'Valuta onlajn kupovine: RSD', '/products/cargo/', '/products/core/', '/products/glide/', 'UK sadržaj pod /uk/ predstavlja odvojeno tržište']) {
   if (!llms.includes(required)) failures.push(`public/llms.txt: missing verified fact or market boundary: ${required}`);
 }
-for (const model of ['Pogon Cargo', 'Pogon Core', 'Pogon Glide']) {
+for (const model of ['Pogon Cargo+', 'Pogon Core+', 'Pogon Glide']) {
   if (!llmsFull.includes(`### ${model}`)) failures.push(`public/llms-full.txt: missing model facts for ${model}`);
 }
 if (!llmsFull.includes('## Edukativni izvori')) failures.push('public/llms-full.txt: missing guide source index');

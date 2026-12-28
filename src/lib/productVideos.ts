@@ -14,13 +14,13 @@ export const PRODUCT_VIDEOS: Record<BikeKey, ProductVideoSource> = {
   core: {
     src: 'https://pub-a596780795d544d0ae581ceaebbb8e46.r2.dev/20260729_163748.mp4',
     mimeType: 'video/mp4',
-    title: 'Pogon Core product film',
+    title: 'Pogon Core+ product film',
     available: true,
   },
   cargo: {
     src: 'https://pub-a596780795d544d0ae581ceaebbb8e46.r2.dev/20260713_184119.mp4',
     mimeType: 'video/mp4',
-    title: 'Pogon Cargo product film',
+    title: 'Pogon Cargo+ product film',
     available: true,
   },
   glide: {

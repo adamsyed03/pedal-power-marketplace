@@ -3,9 +3,9 @@
 > Pogon je brend kompanije Pogon Mobility d.o.o. za električne bicikle i opremu namenjene kupcima u Srbiji.
 
 ## Primarni izvori
-- [Električni bicikli](https://ridepogon.com/elektricni-bicikli/): poređenje modela Cargo, Core i Glide
-- [Pogon Cargo](https://ridepogon.com/products/cargo/): model za dostavu, posao i prevoz stvari
-- [Pogon Core](https://ridepogon.com/products/core/): sklopivi gradski električni bicikl
+- [Električni bicikli](https://ridepogon.com/elektricni-bicikli/): poređenje modela Cargo+, Core+ i Glide
+- [Pogon Cargo+](https://ridepogon.com/products/cargo/): model za dostavu, posao i prevoz stvari
+- [Pogon Core+](https://ridepogon.com/products/core/): sklopivi gradski električni bicikl
 - [Pogon Glide](https://ridepogon.com/products/glide/): premium gradski električni bicikl
 - [Oprema](https://ridepogon.com/oprema/): dostupna oprema i cene
 - [Vodiči](https://ridepogon.com/vodici/): edukativni sadržaj o izboru i korišćenju e-bicikla

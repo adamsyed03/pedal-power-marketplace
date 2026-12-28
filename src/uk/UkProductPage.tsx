@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Bike, Check, CloudRain, Compass, MapPin, Message
 import { ImageWithFallback } from '../app/components/ImageWithFallback';
 import { PromotionBanner } from '../app/components/PromotionBanner';
 import { publicAsset } from '../lib/assets';
+import { ukBikeText } from './ukNames';
 import { productDetails, type ProductMedia } from '../lib/productDetails';
 import { setPageMetadata } from '../lib/seo';
 import { trackEvent } from '../lib/analytics';
@@ -22,7 +23,7 @@ const foldGallery: ProductMedia[] = [
   { src: publicAsset('Cargo fold.jpg'), alt: english('Pogon Fold in its compact folded format'), width: 1122, height: 1402 },
 ];
 
-const galleryFor = (model: UkProductKey) => model === 'fold' ? foldGallery : productDetails[model].gallery;
+const galleryFor = (model: UkProductKey) => model === 'fold' ? foldGallery : productDetails[model].gallery.map((item) => ({ ...item, alt: { sr: ukBikeText(item.alt.sr), en: ukBikeText(item.alt.en), ru: ukBikeText(item.alt.ru) } }));
 
 const ukHighlights: Record<UkProductKey, Array<{ value: string; label: string }>> = {
   cargo: [{ value: 'App', label: 'Phone control' }, { value: 'Premium', label: 'Utility design' }, { value: 'Single', label: 'UK battery configuration' }],

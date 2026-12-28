@@ -20,6 +20,7 @@ import { languageFromSearch, persistSiteLanguage } from '../lib/productDetails';
 import { submitUkLead } from '../uk/ukLeads';
 import { UK_PHONE_DISPLAY, UK_PRODUCT_COPY, UK_PRODUCT_PRICES, UK_WHATSAPP_NUMBER, type UkProductKey } from '../uk/ukMarket';
 import { ProductVideo } from '../uk/ProductVideo';
+import { ukBikeText } from '../uk/ukNames';
 import { availableUkProductVideo } from '../uk/productVideos';
 
 type Language = 'en' | 'sr' | 'ru';
@@ -54,7 +55,7 @@ function readStoredCart(storageKey = CART_STORAGE_KEY, includeLegacy = true): Ca
 
 const homeCopyEn = {
   heroTitle: 'Forget traffic, parking, and fuel.',
-  heroSub: 'Electric bikes for everyday city riding. Save time, money, and stress with up to 150 km of declared range.',
+  heroSub: 'Electric bikes for everyday city riding. Save time, money, and stress with up to 110 km of declared range.',
   heroPrimary: 'Book a test ride',
   heroSecondary: 'View models',
   finalTitle: 'Choose a model and kickstart your city routine',
@@ -335,7 +336,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
     { value: '4 models', label: 'One premium range' },
   ] : [
     {
-      value: tr({ sr: 'Do 150 km', en: 'Up to 150 km', ru: 'До 150 км' }),
+      value: tr({ sr: 'Do 110 km', en: 'Up to 110 km', ru: 'До 110 км' }),
       label: tr({ sr: 'Dometa', en: 'Range', ru: 'Запас хода' }),
     },
     {
@@ -1155,27 +1156,27 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
     },
     {
       key: 'core',
-      name: 'Core',
+      name: isUk ? 'Core' : 'Core+',
       badgeKey: null,
       badgeClass: '',
-      image: { src: publicAsset('Cargo Main.jpg'), alt: 'Pogon Core electric bike main product photo', width: 1122, height: 1402 },
+      image: { src: publicAsset('Cargo Main.jpg'), alt: 'Pogon Core+ electric bike main product photo', width: 1122, height: 1402 },
       gallery: [
         { src: publicAsset('Cargo Main.jpg'), alt: 'Pogon Core main product photo', width: 1122, height: 1402 },
-        { src: publicAsset('Cargo fold.jpg'), alt: 'Pogon Core folded product photo', width: 1122, height: 1402 },
-        { src: publicAsset('Cargo 1.jpg'), alt: 'Pogon Core product photo 1', width: 1122, height: 1402 },
-        { src: publicAsset('Cargo 2.jpg'), alt: 'Pogon Core product photo 2', width: 1122, height: 1402 },
+        { src: publicAsset('Cargo fold.jpg'), alt: 'Pogon Core+ folded product photo', width: 1122, height: 1402 },
+        { src: publicAsset('Cargo 1.jpg'), alt: 'Pogon Core+ product photo 1', width: 1122, height: 1402 },
+        { src: publicAsset('Cargo 2.jpg'), alt: 'Pogon Core+ product photo 2', width: 1122, height: 1402 },
       ],
       description: copy.coreDescription,
       originalPrice: undefined,
       price: '135.000,00 RSD',
       isUnavailable: true,
-      mobileSpecs: { range: '140–150 km', power: '250W motor', battery: '1512 Wh' },
+      mobileSpecs: { range: 'Do 85 km', power: '250W motor', battery: '840 Wh' },
       points: tr({
         sr: [
             'Motor u zadnjem točku',
             'Sklopivi čelični ram',
             'Hidraulične kočnice',
-            'Jedna Samsung baterija, domet 140–150 km',
+            'Jedna Samsung baterija 840 Wh, domet do 85 km (procena)',
             'Fat tyre gume',
             'GPS sigurnosne funkcije',
           ],
@@ -1183,7 +1184,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             'Rear hub motor',
             'Foldable steel frame',
             'Hydraulic brakes',
-            'One Samsung battery, 140–150 km range',
+            'One 840 Wh Samsung battery, up to 85 km range (estimate)',
             'Fat tyre wheels',
             'GPS security features',
           ],
@@ -1191,7 +1192,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             'Заднее мотор-колесо',
             'Складная стальная рама',
             'Гидравлические тормоза',
-            'Один аккумулятор Samsung, запас хода 140–150 км',
+            'Аккумулятор Samsung 840 Вт·ч, запас хода до 85 км (расчёт)',
             'Широкие шины fat tyre',
             'GPS-функции безопасности',
           ],
@@ -1200,27 +1201,27 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
     },
     {
       key: 'cargo',
-      name: 'Cargo',
+      name: isUk ? 'Cargo' : 'Cargo+',
       badgeKey: 'newBadge' as const,
       badgeClass: 'bg-card text-foreground px-3 py-1 rounded-full text-xs font-bold uppercase border border-border',
-      image: { src: publicAsset('Core main.jpg'), alt: 'Pogon Cargo electric bike main product photo', width: 1086, height: 1448 },
+      image: { src: publicAsset('Core main.jpg'), alt: 'Pogon Cargo+ electric bike main product photo', width: 1086, height: 1448 },
       gallery: [
-        { src: publicAsset('Core main.jpg'), alt: 'Pogon Cargo main product photo', width: 1086, height: 1448 },
-        { src: publicAsset('Core 1.jpg'), alt: 'Pogon Cargo product photo 1', width: 1122, height: 1402 },
-        { src: publicAsset('Core 2.jpg'), alt: 'Pogon Cargo product photo 2', width: 1122, height: 1402 },
-        { src: publicAsset('Core 3.jpg'), alt: 'Pogon Cargo product photo 3', width: 1122, height: 1402 },
+        { src: publicAsset('Core main.jpg'), alt: 'Pogon Cargo+ main product photo', width: 1086, height: 1448 },
+        { src: publicAsset('Core 1.jpg'), alt: 'Pogon Cargo+ product photo 1', width: 1122, height: 1402 },
+        { src: publicAsset('Core 2.jpg'), alt: 'Pogon Cargo+ product photo 2', width: 1122, height: 1402 },
+        { src: publicAsset('Core 3.jpg'), alt: 'Pogon Cargo+ product photo 3', width: 1122, height: 1402 },
       ],
       description: copy.cargoDescription,
       originalPrice: undefined,
       price: '130.000,00 RSD',
       isUnavailable: true,
-      mobileSpecs: { range: '140–150 km', power: '250W motor', battery: '1512 Wh' },
+      mobileSpecs: { range: 'Do 85 km', power: '250W motor', battery: '840 Wh' },
       points: tr({
         sr: [
             'Motor u zadnjem točku',
             'Čelični ram',
             'Hidraulične kočnice',
-            'Jedna Samsung baterija, domet 140–150 km',
+            'Jedna Samsung baterija 840 Wh, domet do 85 km (procena)',
             'Fat tyre gume',
             'GPS sigurnosne funkcije',
           ],
@@ -1228,7 +1229,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             'Rear hub motor',
             'Steel frame',
             'Hydraulic brakes',
-            'One Samsung battery, 140–150 km range',
+            'One 840 Wh Samsung battery, up to 85 km range (estimate)',
             'Fat tyre wheels',
             'GPS security features',
           ],
@@ -1236,7 +1237,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             'Заднее мотор-колесо',
             'Стальная рама',
             'Гидравлические тормоза',
-            'Один аккумулятор Samsung, запас хода 140–150 км',
+            'Аккумулятор Samsung 840 Вт·ч, запас хода до 85 км (расчёт)',
             'Широкие шины fat tyre',
             'GPS-функции безопасности',
           ],
@@ -1250,6 +1251,8 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       const ukCopy = UK_PRODUCT_COPY[model.key];
       return {
         ...model,
+        image: { ...model.image, alt: ukBikeText(model.image.alt) },
+        gallery: model.gallery.map((item) => ({ ...item, alt: ukBikeText(item.alt) })),
         description: ukCopy.description,
         points: ukCopy.points,
         originalPrice: undefined,
@@ -3239,11 +3242,12 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
               <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider mb-3 sm:mb-4">{ui.footerProducts}</h4>
               <ul className="space-y-2.5 sm:space-y-3 text-xs sm:text-sm text-foreground/60">
                 <li><a href={isUk ? '/uk/products/glide/' : '/products/glide/'} className="hover:text-foreground transition-colors">Glide</a></li>
-                <li><a href={isUk ? '/uk/products/core/' : '/products/core/'} className="hover:text-foreground transition-colors">Core</a></li>
-                <li><a href={isUk ? '/uk/products/cargo/' : '/products/cargo/'} className="hover:text-foreground transition-colors">Cargo</a></li>
+                <li><a href={isUk ? '/uk/products/core/' : '/products/core/'} className="hover:text-foreground transition-colors">{isUk ? 'Core' : 'Core+'}</a></li>
+                <li><a href={isUk ? '/uk/products/cargo/' : '/products/cargo/'} className="hover:text-foreground transition-colors">{isUk ? 'Cargo' : 'Cargo+'}</a></li>
                 {isUk ? <li><a href="/uk/products/fold/" className="hover:text-foreground transition-colors">Fold</a></li> : null}
                 <li><a href={isUk ? '/uk#modeli' : lang === 'en' ? '/electric-bikes/' : '/elektricni-bicikli/'} className="hover:text-foreground transition-colors">{tr({ sr: 'Električni bicikli', en: 'Electric bikes', ru: 'Электровелосипеды' })}</a></li>
                 <li><a href={isUk ? '/uk#modeli' : '/#modeli'} className="hover:text-foreground transition-colors">{ui.footerCompare}</a></li>
+                {!isUk ? <li><a href="/prethodni-modeli/" className="hover:text-foreground transition-colors">{tr({ sr: 'Prethodni modeli', en: 'Previous models', ru: 'Предыдущие модели' })}</a></li> : null}
               </ul>
             </div>
 
