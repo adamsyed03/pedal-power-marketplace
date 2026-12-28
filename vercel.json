@@ -130,6 +130,10 @@
       "dest": "/uzbrdo/index.html"
     },
     {
+      "src": "^/pretplata/?$",
+      "dest": "/pretplata/index.html"
+    },
+    {
       "src": "^/oprema/$",
       "dest": "/oprema/index.html"
     },

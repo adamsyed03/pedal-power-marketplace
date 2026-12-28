@@ -24,10 +24,11 @@ function staticSeoPages(): Plugin {
       server.middlewares.use(async (request, response, next) => {
         const pathname = request.url?.split('?')[0]
         if (!pathname) return next()
-        // Uzbrdo daily game: served at /uzbrdo without a trailing-slash redirect, matching vercel.json
-        if (/^\/uzbrdo\/?$/.test(pathname)) {
+        // Uzbrdo daily game and the pretplata landing page: served without a trailing-slash redirect, matching vercel.json
+        const standalonePage = /^\/(uzbrdo|pretplata)\/?$/.exec(pathname)?.[1]
+        if (standalonePage) {
           try {
-            const html = await readFile(path.resolve(__dirname, 'public/uzbrdo/index.html'), 'utf8')
+            const html = await readFile(path.resolve(__dirname, `public/${standalonePage}/index.html`), 'utf8')
             response.statusCode = 200
             response.setHeader('Content-Type', 'text/html; charset=utf-8')
             response.end(html)
