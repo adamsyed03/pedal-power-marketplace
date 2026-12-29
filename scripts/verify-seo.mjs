@@ -1,6 +1,8 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import { dirname, extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cities } from './seo-content.mjs';
+import { UK_LEGAL_LINKS } from '../src/uk/company.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'public');
@@ -31,6 +33,15 @@ const routeForFile = (file) => {
   return local.endsWith('/index.html') ? `/${local.slice(0, -10)}` : `/${local}`;
 };
 const routes = new Set(htmlFiles.map(routeForFile));
+// These two standalone experiences intentionally stay out of organic search.
+const noindexRoutes = new Set(['/pretplata/', '/uzbrdo/']);
+// UK pages are generated in dist, not in public. Keep this list aligned with
+// prerender-uk.mjs and verify the actual output via npm run uk:check after build.
+const ukRoutes = new Set([
+  '/uk',
+  ...UK_LEGAL_LINKS.map(([slug]) => `/uk/${slug}`),
+  ...['cargo', 'core', 'glide', 'fold'].map((key) => `/uk/products/${key}/`),
+]);
 const titles = new Map();
 const canonicals = new Map();
 
@@ -50,6 +61,7 @@ for (const file of htmlFiles) {
   const source = await readFile(file, 'utf8');
   const route = routeForFile(file);
   const is404 = route === '/404.html';
+  const expectsNoindex = noindexRoutes.has(route);
   const isProductPdp = file.startsWith(`${productDir}${sep}`);
   const isSerbianSeoPage = file === join(root, 'index.html') || isProductPdp || (
     file.startsWith(`${publicDir}${sep}`) && !route.startsWith('/electric-bikes/') && route !== '/404.html'
@@ -61,14 +73,28 @@ for (const file of htmlFiles) {
 
   if (!title) fail(file, 'missing title');
   if (!description) fail(file, 'missing meta description');
-  if (!is404 && !canonical) fail(file, 'missing canonical');
-  if (!is404 && !canonical.startsWith('https://ridepogon.com/')) fail(file, `canonical is not on canonical host: ${canonical}`);
+  if (!is404 && route !== '/uzbrdo/' && !canonical) fail(file, 'missing canonical');
+  if (!is404 && canonical && !canonical.startsWith('https://ridepogon.com/')) fail(file, `canonical is not on canonical host: ${canonical}`);
   if (!robots) fail(file, 'missing robots directive');
-  if (!is404 && /noindex/i.test(robots)) fail(file, 'indexable page is marked noindex');
-  if (isSerbianSeoPage && !/<link\s+rel=["']alternate["']\s+type=["']text\/plain["']\s+href=["']\/llms\.txt["']/i.test(source)) fail(file, 'missing llms.txt discovery link');
+  if (expectsNoindex && !/\bnoindex\b/i.test(robots)) fail(file, 'expected a noindex directive');
+  if (!is404 && !expectsNoindex && /noindex/i.test(robots)) fail(file, 'indexable page is marked noindex');
+  if (isSerbianSeoPage && !expectsNoindex && !/<link\s+rel=["']alternate["']\s+type=["']text\/plain["']\s+href=["']\/llms\.txt["']/i.test(source)) fail(file, 'missing llms.txt discovery link');
 
-  const h1Count = count(source, /<h1(?:\s|>)/gi);
+  // Uzbrdo has a second heading in a hidden fallback for days without a quiz.
+  const primaryMarkup = route === '/uzbrdo/'
+    ? source.replace(/<section\b[^>]*id="unavailable"\s+hidden[^>]*>[\s\S]*?<\/section>/i, '')
+    : source;
+  const h1Count = count(primaryMarkup, /<h1(?:\s|>)/gi);
   if (!is404 && h1Count !== 1) fail(file, `expected one H1, found ${h1Count}`);
+
+  if (isProductPdp) {
+    const section = capture(source, /<section\b[^>]*\bid="test-ride"[^>]*>([\s\S]*?)<\/section>/i);
+    const links = new Set([...section.matchAll(/<a\b[^>]*\shref=["']([^"']+)["']/gi)].map((match) => match[1]));
+    for (const city of cities) {
+      const href = `/elektricni-bicikli/${city.slug}/`;
+      if (!links.has(href)) fail(file, `missing test-ride city link: ${href}`);
+    }
+  }
 
   for (const image of source.matchAll(/<img\b[^>]*>/gi)) {
     if (!/\salt=["'][^"']*["']/i.test(image[0])) fail(file, `image missing alt: ${image[0].slice(0, 90)}`);
@@ -95,8 +121,8 @@ for (const file of htmlFiles) {
   if (!is404) {
     if (titles.has(title)) fail(file, `duplicate title also used by ${titles.get(title)}`);
     else titles.set(title, relative(root, file));
-    if (canonicals.has(canonical)) fail(file, `duplicate canonical also used by ${canonicals.get(canonical)}`);
-    else canonicals.set(canonical, relative(root, file));
+    if (canonical && canonicals.has(canonical)) fail(file, `duplicate canonical also used by ${canonicals.get(canonical)}`);
+    else if (canonical) canonicals.set(canonical, relative(root, file));
   }
 
   for (const match of source.matchAll(/<a\b[^>]*\shref=["']([^"']+)["'][^>]*>/gi)) {
@@ -121,7 +147,10 @@ for (const url of sitemapUrls) {
   if (!url.startsWith('https://ridepogon.com/')) failures.push(`public/sitemap.xml: wrong canonical host ${url}`);
   if (/checkout|payment|api|admin|\?/.test(url)) failures.push(`public/sitemap.xml: private or variant URL included ${url}`);
   const pathname = new URL(url).pathname;
-  if (!knownSpaRoutes.has(pathname.replace(/\/$/, '')) && !routes.has(pathname) && !routes.has(pathname.endsWith('/') ? pathname : `${pathname}/`)) {
+  if (noindexRoutes.has(pathname) || noindexRoutes.has(`${pathname}/`)) {
+    failures.push(`public/sitemap.xml: noindex route included ${pathname}`);
+  }
+  if (!ukRoutes.has(pathname) && !knownSpaRoutes.has(pathname.replace(/\/$/, '')) && !routes.has(pathname) && !routes.has(pathname.endsWith('/') ? pathname : `${pathname}/`)) {
     failures.push(`public/sitemap.xml: unresolved route ${pathname}`);
   }
 }
