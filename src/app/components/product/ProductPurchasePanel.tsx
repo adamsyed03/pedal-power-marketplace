@@ -24,7 +24,7 @@ type ProductPurchasePanelProps = {
 const copy = {
   sr: {
     available: 'Prednarudžbine su otvorene', reviews: 'iskustava kupaca', fullPrice: 'Ukupna cena bicikla', vat: 'PDV uključen',
-    now: 'Danas plaćaš 10%', later: 'Preostalih 90%', preorder: 'Prednaruči', buy: 'Kupi sada',
+    now: 'Danas plaćaš 10%', advance: 'Avans 10%', preorderPrice: 'Cena za prednarudžbinu', pending: 'Cena i obračun avansa su prikazani informativno. Plaćanje još nije dostupno.', later: 'Preostalih 90%', preorder: 'Prednaruči', buy: 'Kupi sada',
     intro: 'Tvoj sledeći Pogon počinje sa 10%.', note: 'Uslovi za avans, preostali iznos, dostavu i najkasniji rok isporuke prikazani su pre potvrde porudžbine.',
     secure: 'Sigurno kartično plaćanje preko Banca Intesa', test: 'Zakaži test vožnju', whatsapp: 'Imaš pitanje?',
     warranty: '2 godine garancije', service: 'Servis i podrška', equipment: 'Dodaj opremu', accessories: 'Sva oprema',
@@ -33,7 +33,7 @@ const copy = {
   },
   en: {
     available: 'Open for preorders', reviews: 'customer reviews', fullPrice: 'Full bike price', vat: 'VAT included',
-    now: 'Pay 10% today', later: 'Remaining 90%', preorder: 'Preorder', buy: 'Buy now',
+    now: 'Pay 10% today', advance: '10% advance', preorderPrice: 'Preorder bike price', pending: 'The price and advance are shown for information. Payment is not yet available.', later: 'Remaining 90%', preorder: 'Preorder', buy: 'Buy now',
     intro: 'Your next Pogon starts with 10%.', note: 'The advance, balance payment, shipping and latest delivery date are shown before you confirm the order.',
     secure: 'Secure card payment through Banca Intesa', test: 'Book a test ride', whatsapp: 'Have a question?',
     warranty: '2-year warranty', service: 'Service and support', equipment: 'Add accessories', accessories: 'All accessories',
@@ -42,7 +42,7 @@ const copy = {
   },
   ru: {
     available: 'Предзаказ открыт', reviews: 'отзывов покупателей', fullPrice: 'Полная цена велосипеда', vat: 'НДС включён',
-    now: 'Сейчас — 10%', later: 'Оставшиеся 90%', preorder: 'Предзаказ', buy: 'Купить сейчас',
+    now: 'Сейчас — 10%', advance: 'Аванс 10%', preorderPrice: 'Цена по предзаказу', pending: 'Цена и расчёт аванса указаны для информации. Оплата пока недоступна.', later: 'Оставшиеся 90%', preorder: 'Предзаказ', buy: 'Купить сейчас',
     intro: 'Твой следующий Pogon начинается с 10%.', note: 'Условия аванса, оставшейся оплаты, доставки и крайний срок доставки указаны до подтверждения заказа.',
     secure: 'Безопасная оплата картой через Banca Intesa', test: 'Записаться на тест-драйв', whatsapp: 'Есть вопрос?',
     warranty: 'Гарантия 2 года', service: 'Сервис и поддержка', equipment: 'Добавить аксессуары', accessories: 'Все аксессуары',
@@ -72,11 +72,12 @@ export function ProductPurchasePanel({ details, language, onBuyNow, onPreorder, 
   const paidAccessories = paidAccessoryKeys.map((key) => products.find((product) => product.key === key)).filter((product): product is Product => Boolean(product));
   const selectedTotal = details.product.priceRsd + paidAccessories.filter((product) => selectedAccessoryKeys.includes(product.key)).reduce((sum, product) => sum + product.priceRsd, 0);
   const deposit = offer.depositRsd;
+  const showPreorderPrice = offer.campaignOpen;
   const whatsappText = language === 'sr' ? `Zdravo, zanima me prednarudžbina za ${details.product.name} uz 10% avansa.` : language === 'en' ? `Hi, I am interested in preordering ${details.product.name} with a 10% deposit.` : `Здравствуйте, меня интересует предзаказ ${details.product.name} с депозитом 10%.`;
 
   return (
     <div className="min-w-0 lg:pl-10 xl:pl-14">
-      {isSoldOut ? <span className="inline-flex items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-black"><span className="h-px w-8 bg-black" />{offer.isOpen ? t.available : t.closed}{offer.isOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <span className="border border-black px-2 py-1 text-black">−{offer.discountPercent}%</span> : null}</span> : null}
+      {isSoldOut ? <span className="inline-flex items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-black"><span className="h-px w-8 bg-black" />{offer.isOpen ? t.available : t.closed}{offer.campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <span className="border border-black px-2 py-1 text-black">−{offer.discountPercent}%</span> : null}</span> : null}
       <p className="mt-5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-black/45">{localize(details.eyebrow, language)}</p>
       <h1 className="mt-2 text-[clamp(2.7rem,4.5vw,4.25rem)] font-black leading-none tracking-[-0.055em] text-[#171b14]">{details.product.name}</h1>
       <a href="#reviews" className="mt-4 inline-flex cursor-pointer flex-wrap items-center gap-2 rounded-md text-xs text-black/55 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#397700]">
@@ -90,15 +91,18 @@ export function ProductPurchasePanel({ details, language, onBuyNow, onPreorder, 
       <div ref={purchasePanelRef} className="mt-6 scroll-mt-32" id="preorder">
         {isSoldOut ? (
           <div className="border-t border-black">
-            <div className="flex items-baseline justify-between gap-4 border-b border-black/10 py-4"><span className={label}>{t.fullPrice}</span><span className="text-right">{offer.isOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="mr-2 text-xs text-black/40">{formatWholeRsd(offer.regularPriceRsd)}</del> : null}<span className="text-sm font-medium tabular-nums text-black">{formatWholeRsd(offer.isOpen ? offer.fullPriceRsd : offer.regularPriceRsd)}</span><span className="block text-[0.6rem] text-black/45">{t.vat}</span></span></div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-black/10 py-4"><span className={label}>{showPreorderPrice ? t.preorderPrice : t.fullPrice}</span><span className="ml-auto text-right">{showPreorderPrice && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="mr-2 text-xs text-black/40">{formatWholeRsd(offer.regularPriceRsd)}</del> : null}<span className="whitespace-nowrap text-3xl font-medium tracking-tight tabular-nums text-black">{formatWholeRsd(showPreorderPrice ? offer.fullPriceRsd : offer.regularPriceRsd)}</span><span className="block text-[0.6rem] text-black/45">{t.vat}</span></span></div>
             <p className="mt-3 text-[0.62rem] uppercase tracking-[0.12em] text-black/55">{t.until} {preorderDeadlineLabel(language)} (CET)</p>
-            <PreorderKnownFacts facts={offer.policy} language={language} className="mt-4 text-[0.7rem] leading-relaxed text-black/60" />
-            {offer.isOpen ? <>
+            {showPreorderPrice && <>
             <p className="mt-6 text-[0.95rem] font-light tracking-[-0.01em] text-black/75">{t.intro}</p>
             <div className="mt-4 grid grid-cols-[1.25fr_1fr] gap-6">
-              <div><p className={label}>{t.now}</p><p className="mt-2 text-[clamp(2rem,3.2vw,2.75rem)] font-light leading-none tracking-[-0.04em] tabular-nums text-black">{formatWholeRsd(deposit)}</p></div>
+              <div><p className={label}>{offer.isOpen ? t.now : t.advance}</p><p className="mt-2 text-[clamp(1.7rem,3.2vw,2.75rem)] font-light leading-none tracking-[-0.04em] tabular-nums text-black">{formatWholeRsd(deposit)}</p></div>
               <div className="border-l border-black/10 pl-6"><p className={label}>{t.later}</p><p className="mt-2 text-lg font-light leading-none tabular-nums text-black/55 sm:text-xl">{formatWholeRsd(offer.balanceRsd)}</p></div>
             </div>
+            {!offer.isOpen && <p className="mt-3 text-[0.7rem] leading-relaxed text-black/55">{t.pending}</p>}
+            </>}
+            <PreorderKnownFacts facts={offer.policy} language={language} className="mt-4 text-[0.7rem] leading-relaxed text-black/60" />
+            {offer.isOpen ? <>
             <button type="button" onClick={onPreorder} className={`mt-7 ${primaryAction}`}><span>{t.preorder}</span><span className="inline-flex items-center gap-3 font-normal tracking-[0.12em] text-white/70">{formatWholeRsd(deposit)}<ArrowRight className="size-4 shrink-0 text-white transition-transform duration-300 group-hover:translate-x-1" /></span></button>
             <p className="mt-3 flex items-center gap-1.5 text-[0.62rem] text-black/45"><LockKeyhole className="size-3 shrink-0" />{t.secure}</p>
             <p className="mt-4 text-[0.7rem] leading-relaxed text-black/50">{t.note}</p>

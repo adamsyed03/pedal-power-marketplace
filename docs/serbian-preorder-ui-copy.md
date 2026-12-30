@@ -1,5 +1,17 @@
 # DRAFT FOR LAWYER REVIEW — customer-facing UI text
 
+## Visible preorder quote while checkout is blocked
+
+During the published campaign, the homepage, product purchase panel, comparison, final price summary and sticky purchase bar show the current preorder price and 10% advance breakdown even when payment eligibility is blocked. Eligibility still controls every payment link/button. After the campaign ends, current-price presentation returns to regular catalogue prices. Verified previous-price evidence controls crossed-out prices and percentage reductions independently of payment eligibility.
+
+Owner-confirmed comparison prices: Core+ 145,000 RSD before a 10% reduction, current preorder price 130,500 RSD, 10% advance 13,050 RSD and 90% balance 117,450 RSD; Cargo+ 134,000 RSD before a 7% reduction, current preorder price 124,620 RSD, 10% advance 12,462 RSD and 90% balance 112,158 RSD. Glide retains 165,000 RSD, advance 16,500 RSD and balance 148,500 RSD, with no invented comparison price or reduction.
+
+| New price-panel label | sr | en | ru |
+| --- | --- | --- | --- |
+| Full price | Cena za prednarudžbinu | Preorder bike price | Цена по предзаказу |
+| Advance while blocked | Avans 10% | 10% advance | Аванс 10% |
+| Blocked-price explanation | Cena i obračun avansa su prikazani informativno. Plaćanje još nije dostupno. | The price and advance are shown for information. Payment is not yet available. | Цена и расчёт аванса указаны для информации. Оплата пока недоступна. |
+
 This file supplements the canonical Serbian, English and Russian terms and withdrawal notice exported from `src/lib/preorder-legal.mjs`. Braced values below come from the server-owned policy or the immutable accepted order; they are not promised dates or invented company facts. The shared legal text appears on terms, returns, complaints, delivery and privacy pages and in the expandable checkout withdrawal notice.
 
 ## Checkout — Serbian flow, all language selections

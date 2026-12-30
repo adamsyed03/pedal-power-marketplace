@@ -2014,9 +2014,9 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 const isPreorder = !isUk && catalogProduct?.available === false;
                 const offer = isPreorder && catalogProduct ? getPreorderOffer(model.key, catalogProduct.priceRsd, offerNow) : null;
                 const preorderIsOpen = Boolean(offer?.isOpen);
-                const displayPrice = !isUk && catalogProduct ? formatProductRsd(preorderIsOpen ? offer.fullPriceRsd : catalogProduct.priceRsd) : model.price;
-                const preorderDeposit = preorderIsOpen ? formatProductRsd(offer.depositRsd) : null;
-                const preorderBalance = preorderIsOpen ? formatProductRsd(offer.balanceRsd) : null;
+                const displayPrice = !isUk && catalogProduct ? formatProductRsd(offer?.campaignOpen ? offer.fullPriceRsd : catalogProduct.priceRsd) : model.price;
+                const preorderDeposit = preorderIsOpen ? formatProductRsd(offer.depositRsd) : offer?.campaignOpen ? formatProductRsd(offer.depositRsd) : null;
+                const preorderBalance = preorderIsOpen ? formatProductRsd(offer.balanceRsd) : offer?.campaignOpen ? formatProductRsd(offer.balanceRsd) : null;
                 const preorderClosed = tr({ sr: 'Prednarudžbine zatvorene', en: 'Preorders closed', ru: 'Предзаказ закрыт' });
                 const deadline = `${tr({ sr: 'Do', en: 'Through', ru: 'До' })} ${preorderDeadlineLabel(lang)}`;
                 const preorderHref = `/checkout?model=${model.key}&preorder=1${offer?.deliveryMethod === 'pickup' ? '&delivery=pickup' : ''}`;
@@ -2151,7 +2151,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                         className="group absolute left-3 top-4 z-30 inline-flex cursor-pointer items-center gap-2 border border-white/20 bg-black/65 px-3 py-1.5 text-[0.56rem] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md transition-colors duration-300 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 lg:left-3 lg:top-3"
                       >
                         {preorderIsOpen ? tr({ sr: 'Pretprodaja · 10% avansa', en: 'Pre-order · 10% deposit', ru: 'Предзаказ · аванс 10%' }) : preorderClosed}
-                        {preorderIsOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <span className="border-l border-white/30 pl-2">−{offer.discountPercent}%</span> : null}
+                        {offer?.campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <span className="border-l border-white/30 pl-2">−{offer.discountPercent}%</span> : null}
                         <ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" />
                       </a>
                     ) : null}
@@ -2163,7 +2163,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                           <a href={`/products/${model.key}/`} onClick={(event) => event.stopPropagation()} className="text-xl font-black leading-none drop-shadow-md">{model.name}</a>
                         )}
                         {isUk && model.originalPrice ? <div className="mt-1 text-xs font-bold text-white/55 line-through decoration-2">{model.originalPrice}</div> : null}
-                        {preorderIsOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="mt-1 block text-xs text-white/55">{formatProductRsd(offer.regularPriceRsd)}</del> : null}
+                        {offer?.campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="mt-1 block text-xs text-white/55">{formatProductRsd(offer.regularPriceRsd)}</del> : null}
                         <div className="mt-2 flex items-center gap-1.5 text-white/65">
                           <span className="text-2xl font-black leading-none tracking-tight text-white drop-shadow-md">{displayPrice}</span>
                         </div>
@@ -2219,7 +2219,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                   <div className={`desktop-product-purchase pt-2 lg:pt-2.5 lg:border-t ${model.isFeatured ? 'lg:border-white/20' : 'lg:border-border'}`}>
                     <div className={`desktop-product-price-block mb-2 hidden flex-col items-start gap-0.5 lg:flex ${model.isFeatured ? 'text-primary-foreground/80' : 'text-foreground/60'} ${model.isUnavailable && isUk ? 'select-none blur-[5px] opacity-45' : ''}`}>
                       {isUk && model.originalPrice ? <span className="desktop-product-original-price text-sm font-bold opacity-60 line-through decoration-2">{model.originalPrice}</span> : null}
-                      {preorderIsOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="text-xs opacity-60">{formatProductRsd(offer.regularPriceRsd)}</del> : null}
+                      {offer?.campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="text-xs opacity-60">{formatProductRsd(offer.regularPriceRsd)}</del> : null}
                       <span className="desktop-product-price text-[1.9rem] font-black leading-none tracking-tight">{displayPrice}</span>
                       {preorderDeposit ? <span className={`mt-1.5 text-xs font-semibold ${model.isFeatured ? 'text-primary-foreground/80' : 'text-foreground/70'}`}>{tr({ sr: 'Avans 10%', en: '10% deposit', ru: 'Аванс 10%' })}: {preorderDeposit}<span className="mt-1 block font-normal">{tr({ sr: 'Preostalih 90%', en: 'Remaining 90%', ru: 'Остаток 90%' })}: {preorderBalance}</span></span> : null}
                       {isPreorder ? <span className="mt-2 text-[0.6rem] opacity-70">{deadline}</span> : null}

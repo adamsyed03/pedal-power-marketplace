@@ -3,20 +3,23 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cities, deliveryRegions, guides, models as regularModels, site as baseSite } from './seo-content.mjs';
 import { preorderDeadlineLabel } from '../src/lib/preorder.mjs';
-import { preferredPreorderOffer, preorderKnownFacts } from '../src/lib/preorder-display.mjs';
+import { preorderKnownFacts } from '../src/lib/preorder-display.mjs';
 import { PREORDER_POLICY } from '../src/lib/preorder-policy.mjs';
+import { productPriceMetadata } from './preorder-metadata.mjs';
 
 const site = { ...baseSite, legalName: PREORDER_POLICY.seller.legalName };
 
 const models = regularModels.map((model) => {
-  const offer = model.available === false ? preferredPreorderOffer(model.slug, model.price) : null;
-  if (!offer?.isOpen) return { ...model, preorderOffer: offer };
+  const metadata = productPriceMetadata({ key: model.slug, priceRsd: model.price, available: model.available });
+  const priceDisplay = `${new Intl.NumberFormat('sr-RS').format(metadata.priceRsd)} RSD`;
   return {
     ...model,
-    price: offer.fullPriceRsd,
-    priceDisplay: `${new Intl.NumberFormat('sr-RS').format(offer.fullPriceRsd)} RSD`,
-    listPrice: offer.canAdvertiseDiscount && offer.discountPercent ? model.priceDisplay : null,
-    preorderOffer: offer,
+    price: metadata.priceRsd,
+    priceDisplay,
+    description: model.description.replaceAll(model.priceDisplay, priceDisplay),
+    listPrice: metadata.referencePriceRsd ? model.priceDisplay : null,
+    preorderOffer: metadata.preorderOffer,
+    priceMetadata: metadata.offerFields,
   };
 });
 
@@ -232,9 +235,7 @@ function renderProduct(model) {
       '@type': 'Offer',
       url: absolute(path),
       priceCurrency: 'RSD',
-      price: String(model.price),
-      ...(model.preorderOffer?.isOpen ? { priceValidUntil: model.preorderOffer.endsAt.slice(0, 10), availabilityEnds: model.preorderOffer.endsAt } : {}),
-      availability: model.available === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      ...model.priceMetadata,
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@id': `${site.url}/#organization` },
       shippingDetails: {

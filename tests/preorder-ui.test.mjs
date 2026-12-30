@@ -53,6 +53,8 @@ test('rendered Serbian preorder UI uses notices, opt-in consent and the shared l
       }],
     });
     const { ProductPurchasePanel } = await server.ssrLoadModule('/src/app/components/product/ProductPurchasePanel.tsx');
+    const { default: App } = await server.ssrLoadModule('/src/app/App.tsx');
+    const { ProductPage } = await server.ssrLoadModule('/src/app/components/product/ProductPage.tsx');
     const { Checkout, checkoutPayloadFingerprint, preorderPaymentAmounts } = await server.ssrLoadModule('/src/app/components/Checkout.tsx');
     const { PreorderKnownFacts } = await server.ssrLoadModule('/src/app/components/PreorderKnownFacts.tsx');
     const { preferredPreorderOffer } = await server.ssrLoadModule('/src/lib/preorder-display.mjs');
@@ -72,7 +74,7 @@ test('rendered Serbian preorder UI uses notices, opt-in consent and the shared l
         globalThis[TEST_POLICY] = approvedFixture();
         const html = renderPanel(model.key);
         const text = visibleText(html);
-        assert.ok(text.includes(`Ukupna cena bicikla ${model.price} PDV uključen`));
+        assert.ok(text.includes(`Cena za prednarudžbinu ${model.price} PDV uključen`));
         assert.ok(text.includes(`Danas plaćaš 10% ${model.deposit}`));
         assert.ok(text.includes(`Preostalih 90% ${model.balance}`));
         assert.ok(text.includes('20. januara 2027. (CET)'));
@@ -117,15 +119,54 @@ test('rendered Serbian preorder UI uses notices, opt-in consent and the shared l
       assert.match(commit.attributes, /\bdisabled(?:\s|=|$)/);
     });
 
-    await t.test('default unconfirmed policy has no active preorder or price-reduction claim', (context) => {
+    await t.test('blocked production preorders keep full quotes visible and show only verified previous-price claims', (context) => {
       context.mock.method(Date, 'now', () => Date.parse('2026-12-30T12:00:00Z'));
       delete globalThis[TEST_POLICY];
       for (const model of models) {
         const html = renderPanel(model.key);
-        assert.ok(visibleText(html).includes('Datum isporuke još nije utvrđen.'));
-        assert.doesNotMatch(html, /<del\b|line-through|−10%|−7%/);
+        const text = visibleText(html);
+        assert.ok(text.includes('Datum isporuke još nije utvrđen.'));
+        assert.ok(text.includes(model.price));
+        assert.ok(text.includes(`Avans 10% ${model.deposit}`));
+        assert.ok(text.includes(`Preostalih 90% ${model.balance}`));
+        assert.ok(text.includes('Plaćanje još nije dostupno.'));
+        const struck = [...html.matchAll(/<del\b[^>]*>([\s\S]*?)<\/del>/g)].map(([, body]) => visibleText(body));
+        assert.deepEqual(struck, model.key === 'glide' ? [] : [model.regular]);
+        if (model.key !== 'glide') assert.ok(text.includes(model.key === 'core' ? '−10%' : '−7%'));
+        else assert.doesNotMatch(html, /<del\b|line-through|−10%|−7%/);
         assert.equal(buttons(html).filter((button) => button.text.startsWith('Prednaruči')).length, 0);
+        const closed = buttons(html).find((button) => button.text === 'Prednarudžbine su zatvorene');
+        assert.ok(closed); assert.match(closed.attributes, /\bdisabled(?:\s|=|$)/);
       }
+    });
+
+    await t.test('blocked unverified quotes still show prices and advance amounts without discount claims', (context) => {
+      context.mock.method(Date, 'now', () => Date.parse('2026-12-30T12:00:00Z'));
+      const policy = approvedFixture(); policy.legalApproved = false;
+      globalThis[TEST_POLICY] = policy;
+      for (const model of models) {
+        const html = renderPanel(model.key), text = visibleText(html);
+        assert.ok(text.includes(`Cena za prednarudžbinu ${model.price} PDV uključen`));
+        assert.ok(text.includes(`Avans 10% ${model.deposit}`));
+        assert.doesNotMatch(html, /<del\b|line-through|−10%|−7%/);
+        assert.match(buttons(html).find((button) => button.text === 'Prednarudžbine su zatvorene').attributes, /\bdisabled(?:\s|=|$)/);
+      }
+    });
+
+    await t.test('homepage and complete product pages show current quoted prices while checkout stays blocked', (context) => {
+      context.mock.method(Date, 'now', () => Date.parse('2026-12-30T12:00:00Z'));
+      delete globalThis[TEST_POLICY]; delete globalThis.window;
+      const home = renderToStaticMarkup(createElement(App));
+      const homeText = visibleText(home);
+      for (const model of models) {
+        const expected = (amount) => amount.replace(' RSD', ',00 RSD');
+        for (const amount of [model.price, model.deposit, model.balance]) assert.ok(homeText.includes(expected(amount)), `homepage ${model.key}: ${amount}`);
+        const page = renderToStaticMarkup(createElement(ProductPage, { productKey: model.key, language: 'sr' }));
+        const pageText = visibleText(page);
+        for (const amount of [model.price, model.deposit, model.balance]) assert.ok(pageText.includes(amount) || pageText.includes(expected(amount)), `PDP ${model.key}: ${amount}`);
+        assert.ok(buttons(page).filter((button) => button.text === 'Prednarudžbine su zatvorene').length >= 2);
+      }
+      assert.doesNotMatch(home, /href="\/checkout\?model=(?:core|cargo|glide)&amp;preorder=1/);
     });
 
     await t.test('confirmed dispatch, collection, shipping fee and bank details render without an invented receipt or payment deadline', (context) => {

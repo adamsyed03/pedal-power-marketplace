@@ -1625,7 +1625,7 @@ test('premium product pages are prerendered, routed, localized and linked from t
     assert.doesNotMatch(html, /"deliveryTime"|"transitTime"/);
     assert.match(html, /Datum slanja nije datum prijema pošiljke/);
     const offer = preferredPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
-    assert.match(html, new RegExp(`"price":"${offer.isOpen ? offer.fullPriceRsd : offer.regularPriceRsd}"`));
+    assert.match(html, new RegExp(`"price":"${offer.campaignOpen ? offer.fullPriceRsd : offer.regularPriceRsd}"`));
     assert.match(html, /Opremu možeš poručiti zasebno/);
     assert.match(html, /id="specifications"/);
     assert.match(html, /id="test-ride"/);

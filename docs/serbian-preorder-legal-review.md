@@ -8,7 +8,7 @@ Generated from the implementation. This is an authored draft, not an official le
 - Review the Serbian text and translations, privacy controller/processors/transfers/retention details, and the currently applicable official withdrawal form. Lawyer approval is a project launch safeguard requested by Pogon, not asserted to be a statutory requirement to hire counsel.
 - Article 35 own-cost collection concerns qualifying off-premises contracts with goods delivered to the home when the contract was concluded and unsuitable for ordinary postal return; do not apply it automatically to every online bicycle sale.
 - Assess article 6 price-list publication and the current implementing regulation (76/2026 and later amendments, including reported 98/2026). Do not assume that exclusion from a narrower portal category removes the broad statutory obligation.
-- Verify previous-price evidence under Trade Act article 37 before enabling any reference-price or saving claim.
+- Retain and review previous-price evidence under Trade Act article 37. Pogon confirmed Core+ at 145,000 RSD with 10% off and Cargo+ at 134,000 RSD with 7% off on 30 December 2026; their displays use those owner-confirmed references. Other models require separate evidence.
 - Confirm bank disclosures, permitted advance-payment instalments and any surcharge without changing the promised advance unnoticed.
 - Confirm statutory conformity/complaints information and applicable deadlines. Standard-model preorders do not by themselves establish the customized-goods withdrawal exception; no blanket non-refundable advance clause is used.
 
@@ -346,6 +346,18 @@ Elektronskom poštom, prema posebnoj saglasnosti. / Štampani račun; elektronsk
 The confirmation also contains immutable order number, seller, product, full VAT-inclusive price, paid advance, balance and payment arrangements, delivery charge/address/latest date, withdrawal notice, refund terms and complaint contact. Its PDFs reproduce the accepted snapshot rather than current site text.
 
 # DRAFT FOR LAWYER REVIEW — customer-facing UI text
+
+## Visible preorder quote while checkout is blocked
+
+During the published campaign, the homepage, product purchase panel, comparison, final price summary and sticky purchase bar show the current preorder price and 10% advance breakdown even when payment eligibility is blocked. Eligibility still controls every payment link/button. After the campaign ends, current-price presentation returns to regular catalogue prices. Verified previous-price evidence controls crossed-out prices and percentage reductions independently of payment eligibility.
+
+Owner-confirmed comparison prices: Core+ 145,000 RSD before a 10% reduction, current preorder price 130,500 RSD, 10% advance 13,050 RSD and 90% balance 117,450 RSD; Cargo+ 134,000 RSD before a 7% reduction, current preorder price 124,620 RSD, 10% advance 12,462 RSD and 90% balance 112,158 RSD. Glide retains 165,000 RSD, advance 16,500 RSD and balance 148,500 RSD, with no invented comparison price or reduction.
+
+| New price-panel label | sr | en | ru |
+| --- | --- | --- | --- |
+| Full price | Cena za prednarudžbinu | Preorder bike price | Цена по предзаказу |
+| Advance while blocked | Avans 10% | 10% advance | Аванс 10% |
+| Blocked-price explanation | Cena i obračun avansa su prikazani informativno. Plaćanje još nije dostupno. | The price and advance are shown for information. Payment is not yet available. | Цена и расчёт аванса указаны для информации. Оплата пока недоступна. |
 
 This file supplements the canonical Serbian, English and Russian terms and withdrawal notice exported from `src/lib/preorder-legal.mjs`. Braced values below come from the server-owned policy or the immutable accepted order; they are not promised dates or invented company facts. The shared legal text appears on terms, returns, complaints, delivery and privacy pages and in the expandable checkout withdrawal notice.
 

@@ -4,7 +4,7 @@ import process from 'node:process';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
-import { getPreorderOffer } from '../src/lib/preorder.mjs';
+import { productPriceMetadata } from './preorder-metadata.mjs';
 
 const projectRoot = process.cwd();
 const indexPath = path.join(projectRoot, 'index.html');
@@ -52,13 +52,11 @@ try {
         const key = String(node.sku || '').replace(/^POGON-/, '').toLowerCase();
         const product = products.find((entry) => entry.key === key && entry.category === 'bike');
         if (product) {
-          const offer = product.available === false ? getPreorderOffer(product.key, product.priceRsd) : null;
+          const metadata = productPriceMetadata(product);
           const { priceValidUntil, availabilityEnds, ...previousOffer } = node.offers || {};
           node.offers = {
             ...previousOffer,
-            price: String(offer?.isOpen ? offer.fullPriceRsd : product.priceRsd),
-            availability: offer ? (offer.isOpen ? 'https://schema.org/PreOrder' : 'https://schema.org/OutOfStock') : 'https://schema.org/InStock',
-            ...(offer?.isOpen ? { priceValidUntil: offer.endsAt.slice(0, 10), availabilityEnds: offer.endsAt } : {}),
+            ...metadata.offerFields,
           };
         }
       }

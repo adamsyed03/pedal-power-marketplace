@@ -34,7 +34,7 @@ Koristite kanonske stranice proizvoda za aktuelne cene i specifikacije. Deklaris
 ### Pogon Cargo+
 - Kanonska stranica: https://ridepogon.com/products/cargo/
 - Namena: Električni bicikl za dostavu i teret
-- Cena: 134.000 RSD
+- Cena: 124.620 RSD
 - Motor: 250 W, u zadnjem točku
 - Baterija: 48 V 17,5 Ah, 840 Wh
 - Domet: Do 85 km (procena)
@@ -44,7 +44,7 @@ Koristite kanonske stranice proizvoda za aktuelne cene i specifikacije. Deklaris
 ### Pogon Core+
 - Kanonska stranica: https://ridepogon.com/products/core/
 - Namena: Sklopivi gradski električni bicikl
-- Cena: 145.000 RSD
+- Cena: 130.500 RSD
 - Motor: 250 W, u zadnjem točku
 - Baterija: 48 V 17,5 Ah, 840 Wh
 - Domet: Do 85 km (procena)

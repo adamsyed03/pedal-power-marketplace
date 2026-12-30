@@ -4,7 +4,7 @@ import process from 'node:process';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
-import { getPreorderOffer } from '../src/lib/preorder.mjs';
+import { productPriceMetadata } from './preorder-metadata.mjs';
 
 const projectRoot = process.cwd();
 const siteUrl = 'https://ridepogon.com';
@@ -34,8 +34,9 @@ try {
   for (const productKey of productKeys) {
     const details = getProductDetails(productKey);
     if (!details) throw new Error(`Missing product details for ${productKey}.`);
-    const preorder = details.product.available === false ? getPreorderOffer(productKey, details.product.priceRsd) : null;
-    const priceRsd = preorder?.isOpen ? preorder.fullPriceRsd : details.product.priceRsd;
+    const metadata = productPriceMetadata(details.product);
+    const preorder = metadata.preorderOffer;
+    const priceRsd = metadata.priceRsd;
     const availability = preorder ? (preorder.isOpen ? 'preorder' : 'out of stock') : 'in stock';
 
     const markup = renderToString(React.createElement(ProductPage, { productKey, initialLanguage: 'sr' }));
@@ -113,9 +114,7 @@ try {
             '@type': 'Offer',
             url: canonical,
             priceCurrency: 'RSD',
-            price: String(priceRsd),
-            ...(preorder?.isOpen ? { priceValidUntil: preorder.endsAt.slice(0, 10), availabilityEnds: preorder.endsAt } : {}),
-            availability: preorder ? (preorder.isOpen ? 'https://schema.org/PreOrder' : 'https://schema.org/OutOfStock') : 'https://schema.org/InStock',
+            ...metadata.offerFields,
             itemCondition: 'https://schema.org/NewCondition',
             seller: { '@id': `${siteUrl}/#organization` },
             ...(details.product.available === false ? {} : { shippingDetails: {

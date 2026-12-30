@@ -10,6 +10,8 @@ export function confirmedPreorderPolicy() {
   for (const model of Object.values(policy.models)) {
     model.latestDeliveryDate = '2027-02-01'; // Synthetic actual receipt deadline for isolated tests.
     model.deliveryConfirmed = true;
+    // Reference-price evidence is opt-in per test, independent of launch approval.
+    model.verifiedPreviousPrice = { verified: false, amountRsd: null, evidenceRef: null };
   }
   const localized = (text) => ({ sr: text, en: text, ru: text });
   policy.shipping = { ...policy.shipping, confirmed: true, feeRsd: 3900, chargeWhen: 'balance', chargeTimingConfirmed: true, termsText: localized('Synthetic delivery terms: 3900 RSD due with the balance.') };

@@ -8,17 +8,17 @@ const deepFreeze = (value) => {
   return value;
 };
 const localized = (sr, en, ru) => ({ sr, en, ru });
-const model = (mainFeatures) => ({
+const model = (mainFeatures, verifiedPreviousPrice = { verified: false, amountRsd: null, evidenceRef: null }) => ({
   latestDeliveryDate: null, deliveryConfirmed: false, mainFeatures,
   fulfillment: { pickupReadyDate: '2027-02-01', pickupReadyConfirmed: true,
     dispatchDate: '2027-02-01', dispatchConfirmed: true },
-  verifiedPreviousPrice: { verified: false, amountRsd: null, evidenceRef: null },
+  verifiedPreviousPrice,
 });
 
 // Public facts only. The server imports this same policy and refuses to take
 // a new payment until each TODO has been confirmed by the business/lawyer.
 export const PREORDER_POLICY = deepFreeze({
-  version: 'sr-preorder-policy-2026-12-30-business-facts-2', timeZone: 'Europe/Belgrade', depositPercent: 10,
+  version: 'sr-preorder-policy-2026-12-30-price-display-3', timeZone: 'Europe/Belgrade', depositPercent: 10,
   seller: {
     legalName: 'POGON MOBILITY DOO BEOGRAD', address: 'Temišvarska 25B, 11102 Beograd, Srbija',
     email: 'pogonmobility@gmail.com', phone: '+381 63 15 05 003', pib: '115472260',
@@ -53,12 +53,12 @@ export const PREORDER_POLICY = deepFreeze({
       localized('Motor 48 V, 250 W; asistencija do 25 km/h', '48 V, 250 W motor; assistance up to 25 km/h', 'Мотор 48 В, 250 Вт; поддержка до 25 км/ч'),
       localized('Jedna Samsung baterija 840 Wh', 'One Samsung 840 Wh battery', 'Один аккумулятор Samsung 840 Вт·ч'),
       localized('Gume 20 × 4,0 inča; nosivost 130 kg', '20 × 4.0-inch tyres; maximum load 130 kg', 'Шины 20 × 4,0 дюйма; нагрузка до 130 кг'),
-    ]),
+    ], { verified: true, amountRsd: 134_000, evidenceRef: 'owner-confirmation-2026-12-30-cargo' }),
     core: model([
       localized('Motor 48 V, 250 W; asistencija do 25 km/h', '48 V, 250 W motor; assistance up to 25 km/h', 'Мотор 48 В, 250 Вт; поддержка до 25 км/ч'),
       localized('Jedna Samsung baterija 840 Wh', 'One Samsung 840 Wh battery', 'Один аккумулятор Samsung 840 Вт·ч'),
       localized('Sklopivi ram; točkovi 20 inča; nosivost 130 kg', 'Folding frame; 20-inch wheels; maximum load 130 kg', 'Складная рама; колёса 20 дюймов; нагрузка до 130 кг'),
-    ]),
+    ], { verified: true, amountRsd: 145_000, evidenceRef: 'owner-confirmation-2026-12-30-core' }),
     glide: model([
       localized('Motor 48 V, 250 W; asistencija do 25 km/h', '48 V, 250 W motor; assistance up to 25 km/h', 'Мотор 48 В, 250 Вт; поддержка до 25 км/ч'),
       localized('Samsung baterija 48 V 25 Ah, 1200 Wh', 'Samsung 48 V 25 Ah, 1200 Wh battery', 'Аккумулятор Samsung 48 В 25 А·ч, 1200 Вт·ч'),
