@@ -5,13 +5,14 @@ import { PRODUCTS } from '../api/_lib/catalog.mjs';
 import { PREORDER_ENDS_AT } from '../src/lib/preorder.mjs';
 import { PREORDER_POLICY } from '../src/lib/preorder-policy.mjs';
 import { productPriceMetadata } from '../scripts/preorder-metadata.mjs';
+import { models as seoModels } from '../scripts/seo-content.mjs';
 import { confirmedPreorderPolicy } from './helpers/preorder-fixtures.mjs';
 
 const NOW = '2026-12-30T15:00:00.000Z';
-const metadata = (key, now = NOW, policyConfig) => productPriceMetadata({ key, priceRsd: PRODUCTS[key].unitPriceRsd, available: false }, now, policyConfig);
+const metadata = (key, now = NOW, policyConfig) => productPriceMetadata({ key, priceRsd: PRODUCTS[key].unitPriceRsd, available: PRODUCTS[key].available }, now, policyConfig);
 
 test('campaign prices remain visible while launch gates keep payment availability closed', () => {
-  for (const [key, expectedPrice, expectedAdvance] of [['core', 130_500, 13_050], ['cargo', 124_620, 12_462], ['glide', 165_000, 16_500]]) {
+  for (const [key, expectedPrice, expectedAdvance] of [['core', 130_500, 13_050], ['cargo', 124_620, 12_462]]) {
     const actual = metadata(key);
     assert.equal(actual.preorderOffer.campaignOpen, true);
     assert.equal(actual.preorderOffer.isOpen, false);
@@ -25,7 +26,7 @@ test('campaign prices remain visible while launch gates keep payment availabilit
 });
 
 test('expired campaign metadata restores regular prices and removes expired price and availability dates', () => {
-  for (const key of ['core', 'cargo', 'glide']) {
+  for (const key of ['core', 'cargo']) {
     const actual = metadata(key, PREORDER_ENDS_AT);
     assert.equal(actual.preorderOffer.campaignOpen, false);
     assert.equal(actual.priceRsd, PRODUCTS[key].unitPriceRsd);
@@ -64,6 +65,19 @@ test('ordinary available product metadata retains its catalog price and stock av
   const actual = productPriceMetadata({ key: 'helmet', priceRsd: 2999, available: true }, NOW);
   assert.equal(actual.preorderOffer, null);
   assert.deepEqual(actual.offerFields, { price: '2999', availability: 'https://schema.org/InStock' });
+});
+
+test('in-stock Glide has full-price purchase metadata without a preorder advance or campaign deadline', () => {
+  const glide = seoModels.find(model => model.slug === 'glide');
+  assert.equal(glide.available, true);
+  assert.equal(glide.price, PRODUCTS.glide.unitPriceRsd);
+  for (const now of [NOW, PREORDER_ENDS_AT]) {
+    const actual = productPriceMetadata({ key: glide.slug, priceRsd: glide.price, available: glide.available }, now, confirmedPreorderPolicy());
+    assert.equal(actual.preorderOffer, null);
+    assert.equal(actual.referencePriceRsd, null);
+    assert.equal(actual.priceRsd, PRODUCTS.glide.unitPriceRsd);
+    assert.deepEqual(actual.offerFields, { price: String(PRODUCTS.glide.unitPriceRsd), availability: 'https://schema.org/InStock' });
+  }
 });
 
 test('homepage and product search offers match current server prices and the preorder deadline', () => {

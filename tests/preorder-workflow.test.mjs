@@ -172,3 +172,35 @@ test('worker stops before claiming more email when the execution budget is exhau
     listConfirmations: async () => [paidOrder()], request: async () => [], retry: async () => { retries++; return { sent: true }; } });
   assert.equal(retries, 0); assert.equal(result.budgetExhausted, true);
 });
+
+test('before the workflow migration, the worker preserves existing confirmation retries and reports unavailable tasks', async () => {
+  for (const databaseCode of ['PGRST205', '42P01']) {
+    let retries = 0;
+    const result = await runPreorderWorker({}, {
+      now: NOW, listConfirmations: async () => [paidOrder()],
+      request: async path => {
+        assert.equal(path, 'preorder_tasks?select=task_key&limit=0');
+        throw Object.assign(new Error('ORDER_DATABASE_ERROR_404'), { databaseCode });
+      },
+      recordPayment: async () => { assert.fail('Unavailable workflow must not receive writes'); },
+      retry: async () => { retries++; return { sent: true }; },
+    });
+    assert.equal(retries, 1);
+    assert.equal(result.confirmationsSent, 1);
+    assert.equal(result.workflowUnavailable, true);
+    assert.equal(result.paidTasksChecked, 0);
+    assert.equal(result.withdrawalsChecked, 0);
+  }
+});
+
+test('workflow permissions and transport failures are not mistaken for an unapplied migration', async () => {
+  for (const databaseCode of ['42501', undefined]) {
+    let retries = 0;
+    await assert.rejects(() => runPreorderWorker({}, {
+      now: NOW, listConfirmations: async () => [paidOrder()],
+      request: async () => { throw Object.assign(new Error('database unavailable'), { databaseCode }); },
+      retry: async () => { retries++; return { sent: true }; },
+    }), /database unavailable/);
+    assert.equal(retries, 0);
+  }
+});

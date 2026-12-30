@@ -23,7 +23,7 @@ type ProductPurchasePanelProps = {
 
 const copy = {
   sr: {
-    available: 'Prednarudžbine su otvorene', reviews: 'iskustava kupaca', fullPrice: 'Ukupna cena bicikla', vat: 'PDV uključen',
+    available: 'Prednarudžbine su otvorene', inStock: 'Na stanju', reviews: 'iskustava kupaca', fullPrice: 'Ukupna cena bicikla', vat: 'PDV uključen',
     now: 'Danas plaćaš 10%', advance: 'Avans 10%', preorderPrice: 'Cena za prednarudžbinu', pending: 'Cena i obračun avansa su prikazani informativno. Plaćanje još nije dostupno.', later: 'Preostalih 90%', preorder: 'Prednaruči', buy: 'Kupi sada',
     intro: 'Tvoj sledeći Pogon počinje sa 10%.', note: 'Uslovi za avans, preostali iznos, dostavu i najkasniji rok isporuke prikazani su pre potvrde porudžbine.',
     secure: 'Sigurno kartično plaćanje preko Banca Intesa', test: 'Zakaži test vožnju', whatsapp: 'Imaš pitanje?',
@@ -32,7 +32,7 @@ const copy = {
     steps: ['Uplati 10% i rezerviši model', 'Preuzimanje ili kurirska dostava', 'Preostalih 90% bankarskim prenosom'],
   },
   en: {
-    available: 'Open for preorders', reviews: 'customer reviews', fullPrice: 'Full bike price', vat: 'VAT included',
+    available: 'Open for preorders', inStock: 'In stock', reviews: 'customer reviews', fullPrice: 'Full bike price', vat: 'VAT included',
     now: 'Pay 10% today', advance: '10% advance', preorderPrice: 'Preorder bike price', pending: 'The price and advance are shown for information. Payment is not yet available.', later: 'Remaining 90%', preorder: 'Preorder', buy: 'Buy now',
     intro: 'Your next Pogon starts with 10%.', note: 'The advance, balance payment, shipping and latest delivery date are shown before you confirm the order.',
     secure: 'Secure card payment through Banca Intesa', test: 'Book a test ride', whatsapp: 'Have a question?',
@@ -41,7 +41,7 @@ const copy = {
     steps: ['Pay 10% to reserve your model', 'Collection or courier delivery', 'Pay the remaining 90% by bank transfer'],
   },
   ru: {
-    available: 'Предзаказ открыт', reviews: 'отзывов покупателей', fullPrice: 'Полная цена велосипеда', vat: 'НДС включён',
+    available: 'Предзаказ открыт', inStock: 'В наличии', reviews: 'отзывов покупателей', fullPrice: 'Полная цена велосипеда', vat: 'НДС включён',
     now: 'Сейчас — 10%', advance: 'Аванс 10%', preorderPrice: 'Цена по предзаказу', pending: 'Цена и расчёт аванса указаны для информации. Оплата пока недоступна.', later: 'Оставшиеся 90%', preorder: 'Предзаказ', buy: 'Купить сейчас',
     intro: 'Твой следующий Pogon начинается с 10%.', note: 'Условия аванса, оставшейся оплаты, доставки и крайний срок доставки указаны до подтверждения заказа.',
     secure: 'Безопасная оплата картой через Banca Intesa', test: 'Записаться на тест-драйв', whatsapp: 'Есть вопрос?',
@@ -73,11 +73,13 @@ export function ProductPurchasePanel({ details, language, onBuyNow, onPreorder, 
   const selectedTotal = details.product.priceRsd + paidAccessories.filter((product) => selectedAccessoryKeys.includes(product.key)).reduce((sum, product) => sum + product.priceRsd, 0);
   const deposit = offer.depositRsd;
   const showPreorderPrice = offer.campaignOpen;
-  const whatsappText = language === 'sr' ? `Zdravo, zanima me prednarudžbina za ${details.product.name} uz 10% avansa.` : language === 'en' ? `Hi, I am interested in preordering ${details.product.name} with a 10% deposit.` : `Здравствуйте, меня интересует предзаказ ${details.product.name} с депозитом 10%.`;
+  const whatsappText = isSoldOut
+    ? language === 'sr' ? `Zdravo, zanima me prednarudžbina za ${details.product.name} uz 10% avansa.` : language === 'en' ? `Hi, I am interested in preordering ${details.product.name} with a 10% deposit.` : `Здравствуйте, меня интересует предзаказ ${details.product.name} с депозитом 10%.`
+    : language === 'sr' ? `Zdravo, želim da poručim ${details.product.name}.` : language === 'en' ? `Hi, I would like to order ${details.product.name}.` : `Здравствуйте, я хочу заказать ${details.product.name}.`;
 
   return (
     <div className="min-w-0 lg:pl-10 xl:pl-14">
-      {isSoldOut ? <span className="inline-flex items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-black"><span className="h-px w-8 bg-black" />{offer.isOpen ? t.available : t.closed}{offer.campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <span className="border border-black px-2 py-1 text-black">−{offer.discountPercent}%</span> : null}</span> : null}
+      <span className="inline-flex items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-black"><span className="h-px w-8 bg-black" />{isSoldOut ? offer.isOpen ? t.available : t.closed : t.inStock}{isSoldOut && offer.campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <span className="border border-black px-2 py-1 text-black">−{offer.discountPercent}%</span> : null}</span>
       <p className="mt-5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-black/45">{localize(details.eyebrow, language)}</p>
       <h1 className="mt-2 text-[clamp(2.7rem,4.5vw,4.25rem)] font-black leading-none tracking-[-0.055em] text-[#171b14]">{details.product.name}</h1>
       <a href="#reviews" className="mt-4 inline-flex cursor-pointer flex-wrap items-center gap-2 rounded-md text-xs text-black/55 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#397700]">

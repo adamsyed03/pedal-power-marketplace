@@ -39,7 +39,7 @@ test('planned dates and unresolved business/legal facts fail closed in the share
     assert.equal(policy.fulfillment.dispatchDate, '2027-02-01');
     assert.equal(policy.fulfillment.dispatchConfirmed, true);
     assert.equal(getPreorderOffer(key, PRODUCTS[key].unitPriceRsd, NOW).isOpen, false);
-    assert.throws(() => calculatePreorderTotal([{ product: key, quantity: 1 }], NOW, { input: input() }), /PREORDER_POLICY_BLOCKED/);
+    assert.throws(() => calculatePreorderTotal([{ product: key, quantity: 1 }], NOW, { input: input() }), key === 'glide' ? /INVALID_PREORDER_PRODUCT/ : /PREORDER_POLICY_BLOCKED/);
   }
   assert.equal(PREORDER_POLICY.seller.pib, '115472260');
   assert.equal(PREORDER_POLICY.seller.registrationNumber, '22162721');

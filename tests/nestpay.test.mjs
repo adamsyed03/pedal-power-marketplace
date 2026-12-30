@@ -73,7 +73,8 @@ test('accessory prices are server-authoritative and unavailable products cannot 
   for (const [product, price] of Object.entries(prices)) {
     assert.equal(calculateOrderTotal(product, 1).unitPriceRsd, price, product);
   }
-  for (const bike of ['cargo', 'core', 'glide']) assert.throws(() => calculateOrderTotal(bike, 1), /PRODUCT_UNAVAILABLE/, bike);
+  for (const bike of ['cargo', 'core']) assert.throws(() => calculateOrderTotal(bike, 1), /PRODUCT_UNAVAILABLE/, bike);
+  assert.equal(calculateOrderTotal('glide', 1).totalRsd, 165_000);
   assert.throws(() => calculateOrderTotal('basket', 1), /INVALID_PRODUCT/);
 });
 
@@ -82,7 +83,8 @@ test('mixed-product totals are authoritative and quantities are not capped at fi
   assert.equal(cart.totalQuantity, 9);
   assert.equal(cart.subtotalRsd, 24_993);
   assert.throws(() => calculateCartTotal([{ product: 'helmet', quantity: 1 }, { product: 'helmet', quantity: 2 }]), /DUPLICATE_PRODUCT/);
-  assert.throws(() => calculateCartTotal([{ product: 'helmet', quantity: 1 }, { product: 'glide', quantity: 1 }]), /PRODUCT_UNAVAILABLE/);
+  assert.equal(calculateCartTotal([{ product: 'helmet', quantity: 1 }, { product: 'glide', quantity: 1 }]).subtotalRsd, 167_999);
+  assert.throws(() => calculateCartTotal([{ product: 'helmet', quantity: 1 }, { product: 'core', quantity: 1 }]), /PRODUCT_UNAVAILABLE/);
 });
 
 // Promotion rules must stay correct for when bikes are back in stock, so these
@@ -1550,7 +1552,7 @@ test('admin CRM supports manual leads and sortable last-saved timestamps', () =>
   assert.match(repairMigration, /notify pgrst, 'reload schema'/);
 });
 
-test('unavailable bikes reject full-price checkout and keep unconfirmed preorders closed', () => {
+test('Core and Cargo keep unconfirmed preorders closed while in-stock Glide uses ordinary checkout', () => {
   const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
   const products = readFileSync(new URL('../src/lib/products.ts', import.meta.url), 'utf8');
   const checkout = readFileSync(new URL('../src/app/components/Checkout.tsx', import.meta.url), 'utf8');
@@ -1559,7 +1561,7 @@ test('unavailable bikes reject full-price checkout and keep unconfirmed preorder
   const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const modal = readFileSync(new URL('../src/app/components/LeadContactModal.tsx', import.meta.url), 'utf8');
 
-  for (const model of ['cargo', 'core', 'glide']) {
+  for (const model of ['cargo', 'core']) {
     assert.throws(() => calculateOrderTotal(model, 1), /PRODUCT_UNAVAILABLE/);
     assert.match(products, new RegExp(`key: '${model}'.*available: false`));
     assert.match(app, new RegExp(`key: '${model}',\\r?\\n(?:(?!      key: )[\\s\\S])*?isUnavailable: true`));
@@ -1579,6 +1581,15 @@ test('unavailable bikes reject full-price checkout and keep unconfirmed preorder
     }
     assert.doesNotMatch(page, new RegExp(`href="/checkout\\?model=${model}"`));
   }
+  assert.equal(calculateOrderTotal('glide', 1).totalRsd, 165_000);
+  assert.match(products, /key: 'glide'.*available: true/);
+  for (const path of ['../public/elektricni-bicikli/glide/index.html', '../products/glide/index.html']) {
+    const html = readFileSync(new URL(path, import.meta.url), 'utf8');
+    assert.match(html, /schema\.org\/InStock/);
+    assert.doesNotMatch(html, /schema\.org\/OutOfStock/);
+    assert.doesNotMatch(html, /Prednarudžbine su zatvorene/);
+    assert.doesNotMatch(html, /href="[^"]*model=glide[^"]*preorder=1/);
+  }
   assert.match(app, /sr: 'Pretprodaja · 10% avansa', en: 'Pre-order · 10% deposit'/);
   assert.match(checkout, /isProductAvailable/);
   assert.match(productPage, /preferredPreorderOffer/);
@@ -1587,7 +1598,7 @@ test('unavailable bikes reject full-price checkout and keep unconfirmed preorder
   assert.match(purchasePanel, /Danas plaćaš 10%/);
   assert.match(purchasePanel, /Preostalih 90%/);
   assert.match(productPage, /if \(isSoldOut\) return;/);
-  assert.doesNotMatch(home, /schema\.org\/InStock/);
+  assert.match(home, /schema\.org\/InStock/);
   assert.match(app, /const preorderHref = `\/checkout\?model=\$\{model\.key\}&preorder=1\$\{offer\?\.deliveryMethod === 'pickup' \? '&delivery=pickup' : ''\}`/);
   assert.match(productPage, /window\.location\.assign\(`\/checkout\?model=\$\{details\.key\}&preorder=1\$\{currentOffer\.deliveryMethod === 'pickup' \? '&delivery=pickup' : ''\}`\)/);
   assert.match(checkout, /purchaseType: isPreorder \? 'preorder' : 'purchase'/);
@@ -1620,13 +1631,23 @@ test('premium product pages are prerendered, routed, localized and linked from t
     assert.match(html, /"@type":"FAQPage"/);
     assert.match(html, /"aggregateRating"/);
     assert.match(html, new RegExp(`"ratingValue":"${ratings[model]}"`));
-    assert.doesNotMatch(html, /"shippingDetails"/);
     assert.match(html, /"hasMerchantReturnPolicy"/);
-    assert.doesNotMatch(html, /"deliveryTime"|"transitTime"/);
-    assert.match(html, /Datum slanja nije datum prijema pošiljke/);
+    if (model === 'glide') {
+      assert.match(html, /"shippingDetails"/);
+      assert.match(html, /"deliveryTime"/);
+      assert.match(html, /"transitTime"/);
+      assert.match(html, /Na stanju/);
+      assert.match(html, /Kupi sada/);
+      assert.match(html, /<input[^>]*type="checkbox"/);
+      assert.doesNotMatch(html, /Opremu možeš poručiti zasebno/);
+    } else {
+      assert.doesNotMatch(html, /"shippingDetails"/);
+      assert.doesNotMatch(html, /"deliveryTime"|"transitTime"/);
+      assert.match(html, /Datum slanja nije datum prijema pošiljke/);
+      assert.match(html, /Opremu možeš poručiti zasebno/);
+    }
     const offer = preferredPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
     assert.match(html, new RegExp(`"price":"${offer.campaignOpen ? offer.fullPriceRsd : offer.regularPriceRsd}"`));
-    assert.match(html, /Opremu možeš poručiti zasebno/);
     assert.match(html, /id="specifications"/);
     assert.match(html, /id="test-ride"/);
     assert.match(html, /id="reviews"/);
@@ -1696,7 +1717,13 @@ test('model cards open their product pages and omit the add-to-cart action', () 
     assert.match(html, /"shippingDetails"/);
     assert.match(html, /"hasMerchantReturnPolicy"/);
     const offer = getPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
-    if (offer.isOpen) {
+    if (model === 'glide') {
+      assert.match(html, /schema\.org\/InStock/);
+      assert.match(html, /href="\/checkout\?model=glide"/);
+      assert.match(html, /Naruči Pogon Glide/);
+      assert.doesNotMatch(html, /Prednaruči uz 10% avansa/);
+      assert.doesNotMatch(html, /Prednarudžbine su zatvorene/);
+    } else if (offer.isOpen) {
       assert.match(html, /Prednaruči uz 10% avansa/);
       assert.match(html, /20\. januara 2027\./);
       assert.match(html, new RegExp(`href="/products/${model}/\\?preorder=1(?:&amp;delivery=pickup)?"`));

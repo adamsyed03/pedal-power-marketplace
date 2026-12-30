@@ -3,7 +3,7 @@ import { PREORDER_POLICY } from '../../src/lib/preorder-policy.mjs';
 import { assertPreorderPolicy, createPreorderContract } from './preorder-contract.mjs';
 
 export const PRODUCTS = Object.freeze({
-  glide: Object.freeze({ key: 'glide', name: 'Pogon Glide', unitPriceRsd: 165_000, category: 'bike', available: false }),
+  glide: Object.freeze({ key: 'glide', name: 'Pogon Glide', unitPriceRsd: 165_000, category: 'bike', available: true }),
   core: Object.freeze({ key: 'core', name: 'Pogon Core+', unitPriceRsd: 145_000, category: 'bike', available: false }),
   cargo: Object.freeze({ key: 'cargo', name: 'Pogon Cargo+', unitPriceRsd: 134_000, category: 'bike', available: false }),
   chain: Object.freeze({ key: 'chain', name: 'Lanac za zaključavanje', unitPriceRsd: 1_999, category: 'accessory' }),

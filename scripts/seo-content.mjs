@@ -141,7 +141,7 @@ export const models = [
     price: 165000,
     priceDisplay: '165.000 RSD',
     listPrice: null,
-    available: false,
+    available: true,
     range: 'Do 90 km',
     battery: '1200 Wh',
     motor: '250 W, u zadnjem točku',

@@ -606,6 +606,11 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
     ru: 'Привет! Хочу записаться на тест-драйв электровелосипеда Pogon.',
   });
   const whatsappHref = buildWhatsappLink(testRideWhatsappText);
+  const popupWhatsappHref = isUk ? whatsappHref : buildWhatsappLink(tr({
+    sr: 'Zdravo, želim da poručim Pogon bicikl. Možete li da mi pomognete oko izbora modela i detalja porudžbine?',
+    en: 'Hi, I would like to order a Pogon bike. Could you help me choose a model and discuss the order details?',
+    ru: 'Здравствуйте! Хочу заказать велосипед Pogon. Поможете выбрать модель и обсудить детали заказа?',
+  }));
   const closeLeadModal = useCallback(() => setLeadModalSource(null), []);
   const openContactWidget = useCallback(() => setIsContactWidgetOpen(true), []);
   const closeContactWidget = useCallback(() => setIsContactWidgetOpen(false), []);
@@ -1098,17 +1103,18 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
       await Promise.race([
         isUk
           ? submitUkLead({ name: 'UK website enquiry', phone: popupPhone.trim(), source: 'lead-popup' })
-          : submitLead({ name: 'Popup lead', phone: `+381${digits}`, source: 'lead-popup', language: lang, city: null, country: null, date_contacted: null, comment: null }),
+          : submitLead({ name: 'Upit za porudžbinu', phone: `+381${digits}`, source: 'lead-popup', language: lang, city: null, country: null, date_contacted: null, comment: 'Kupac želi pomoć oko izbora modela i dogovora porudžbine.' }),
         new Promise<void>((_, reject) => setTimeout(() => reject(new Error('timeout')), 6000)),
       ]);
       if (isUk) trackEvent('uk_lead_submit', { source: 'lead-popup', market: 'uk' });
     } catch {
-      if (isUk) {
-        setPopupSubmitting(false);
-        setPopupError('We could not save your enquiry. Please message the UK team on WhatsApp or try again.');
-        return;
-      }
-      /* Preserve the existing Serbian popup behaviour. */
+      setPopupSubmitting(false);
+      setPopupError(isUk ? 'We could not save your enquiry. Please message the UK team on WhatsApp or try again.' : tr({
+        sr: 'Upit nije poslat. Pokušaj ponovo ili nam piši na WhatsApp.',
+        en: 'Your enquiry was not sent. Try again or message us on WhatsApp.',
+        ru: 'Запрос не отправлен. Попробуй ещё раз или напиши нам в WhatsApp.',
+      }));
+      return;
     }
     setPopupSubmitting(false);
     setPopupSubmitted(true);
@@ -1488,6 +1494,9 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
             onMouseDown={(e) => e.target === e.currentTarget && closeLeadPopup()}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="lead-popup-title"
               initial={{ opacity: 0, y: 80 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 60 }}
@@ -1517,8 +1526,8 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                     <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#7fff00]/15 ring-1 ring-[#7fff00]/30">
                       <CheckCircle2 className="size-8 text-[#7fff00]" />
                     </div>
-                    <h2 className="text-2xl font-black text-white">{tr({ sr: 'Hvala!', en: 'Thank you!', ru: 'Спасибо!' })}</h2>
-                    <p className="mt-2 text-sm text-white/40">{tr({ sr: 'Javićemo ti se uskoro.', en: "We'll be in touch soon.", ru: 'Скоро свяжемся с тобой.' })}</p>
+                    <h2 id="lead-popup-title" className="text-2xl font-black text-white">{tr({ sr: 'Hvala!', en: 'Thank you!', ru: 'Спасибо!' })}</h2>
+                    <p className="mt-2 text-sm text-white/40">{isUk ? "We'll be in touch soon." : tr({ sr: 'Javićemo ti se uskoro da dogovorimo detalje porudžbine.', en: "We'll contact you soon to discuss your order details.", ru: 'Скоро свяжемся с тобой, чтобы обсудить детали заказа.' })}</p>
                     <button type="button" onClick={closeLeadPopup} className="mt-7 rounded-full border border-white/15 px-8 py-3 text-sm font-bold text-white/60 transition-colors hover:bg-white/5 hover:text-white">
                       {copy.close}
                     </button>
@@ -1542,20 +1551,22 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       transition={{ delay: 0.13 }}
                       className="mb-5"
                     >
-                      <h2 className="text-[2rem] font-black leading-[1.1] text-white">
-                        {lang === 'sr' ? (
-                          <><span>Hoćeš</span><br /><span className="text-[#7fff00]">test vožnju?</span></>
-                        ) : lang === 'ru' ? (
-                          <><span>Хочешь</span><br /><span className="text-[#7fff00]">тест-драйв?</span></>
-                        ) : (
+                      <h2 id="lead-popup-title" className="text-[2rem] font-black leading-[1.1] text-white">
+                        {isUk ? (
                           <><span>Want a</span><br /><span className="text-[#7fff00]">test ride?</span></>
+                        ) : lang === 'sr' ? (
+                          <><span>Želiš da</span><br /><span className="text-[#7fff00]">poručiš?</span></>
+                        ) : lang === 'ru' ? (
+                          <><span>Хочешь</span><br /><span className="text-[#7fff00]">сделать заказ?</span></>
+                        ) : (
+                          <><span>Ready to</span><br /><span className="text-[#7fff00]">place an order?</span></>
                         )}
                       </h2>
                       <p className="mt-2.5 text-sm leading-relaxed text-white/40">
                         {isUk ? 'Leave your WhatsApp number. We’ll message you to arrange a slot. No purchase required.' : tr({
-                          sr: 'Ostavi broj. Pozvaćemo te da dogovorimo termin. Bez obaveze kupovine.',
-                          en: "Leave your number. We'll call to arrange a slot. No purchase required.",
-                          ru: 'Оставь номер. Мы позвоним и договоримся о времени. Никаких обязательств.',
+                          sr: 'Ostavi broj telefona. Javićemo ti se da izabereš model i dogovorimo detalje porudžbine. Slanje upita ne obavezuje na kupovinu.',
+                          en: "Leave your phone number. We'll help you choose a model and discuss your order. Sending an enquiry does not commit you to a purchase.",
+                          ru: 'Оставь номер телефона. Поможем выбрать модель и обсудить детали заказа. Отправка запроса не обязывает к покупке.',
                         })}
                       </p>
                     </motion.div>
@@ -1588,7 +1599,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                         disabled={popupSubmitting}
                         className="w-full rounded-2xl bg-[#7fff00] py-4 text-sm font-black uppercase tracking-wider text-black transition-all hover:bg-[#b2ff4d] active:scale-[0.98] disabled:opacity-60"
                       >
-                        {popupSubmitting ? '…' : isUk ? 'Message me on WhatsApp' : tr({ sr: 'Pozovite me', en: 'Call me', ru: 'Позвоните мне' })}
+                        {popupSubmitting ? '…' : isUk ? 'Message me on WhatsApp' : tr({ sr: 'Pošalji upit', en: 'Send enquiry', ru: 'Отправить запрос' })}
                       </button>
                     </motion.form>
 
@@ -1609,7 +1620,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.25 }}
-                      href={whatsappHref}
+                      href={popupWhatsappHref}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => { handleWhatsappClick('popup'); closeLeadPopup(); }}
@@ -2154,6 +2165,10 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                         {offer?.campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <span className="border-l border-white/30 pl-2">−{offer.discountPercent}%</span> : null}
                         <ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" />
                       </a>
+                    ) : !isUk && catalogProduct ? (
+                      <span className="absolute left-3 top-4 z-30 border border-white/20 bg-black/65 px-3 py-1.5 text-[0.56rem] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md lg:top-3">
+                        {tr({ sr: 'Na stanju', en: 'In stock', ru: 'В наличии' })}
+                      </span>
                     ) : null}
                     <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-3.5 pb-3 pt-12 text-white lg:hidden">
                         <div className={`max-w-[78%] text-left ${model.isUnavailable && isUk ? 'select-none blur-[5px] opacity-45' : ''}`}>

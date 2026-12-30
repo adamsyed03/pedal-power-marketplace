@@ -67,7 +67,8 @@ test('legacy v2 orders preserve the discounted 10% deposit and full offer snapsh
       regularPriceRsd: regularPrice, discountPercent, discountRsd: regularPrice - fullPrice,
       endsAt: PREORDER_ENDS_AT,
     });
-    assert.throws(() => calculateCartTotal([{ product, quantity: 1 }]), /PRODUCT_UNAVAILABLE/);
+    if (product === 'glide') assert.equal(calculateCartTotal([{ product, quantity: 1 }]).subtotalRsd, regularPrice);
+    else assert.throws(() => calculateCartTotal([{ product, quantity: 1 }]), /PRODUCT_UNAVAILABLE/);
   }
   for (const items of [[], [{ product: 'helmet', quantity: 1 }], [{ product: 'unknown', quantity: 1 }], [{ product: 'core', quantity: 2 }], [{ product: 'core', quantity: 1 }, { product: 'chain', quantity: 1 }]]) {
     assert.throws(() => calculatePreorderTotal(items, OPEN_AT), /INVALID_PREORDER/);

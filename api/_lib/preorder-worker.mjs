@@ -13,13 +13,28 @@ export async function runPreorderWorker(env = process.env, deps = {}) {
   const hasTime = () => { if (clock() > deadline - 30_000) budgetExhausted = true; return !budgetExhausted; };
   const query = async (...args) => hasTime() ? request(...args) : [];
   const due = await (deps.listConfirmations || listDueConfirmations)(env);
+  // A site release can precede the separately approved workflow migration.
+  // Preserve existing confirmation retries while explicitly reporting that
+  // the new fiscal/withdrawal workflow is unavailable on the old schema.
+  let workflowUnavailable = false;
+  try { await query('preorder_tasks?select=task_key&limit=0', {}, env); }
+  catch (error) {
+    if (!['PGRST205', '42P01'].includes(error?.databaseCode)) throw error;
+    workflowUnavailable = true;
+  }
   let sent = 0;
   let failures = 0;
   for (const order of due) {
     if (!hasTime()) break;
-    try { await (deps.recordPayment || recordVerifiedPayment)(order, env); } catch { failures++; }
+    if (!workflowUnavailable) {
+      try { await (deps.recordPayment || recordVerifiedPayment)(order, env); } catch { failures++; }
+    }
     try { const result = await (deps.retry || retryConfirmation)(order, env); if (result.sent) sent++; if (result.failed) failures++; } catch { failures++; }
   }
+  if (workflowUnavailable) return {
+    confirmationsChecked: due.length, confirmationsSent: sent, withdrawalsChecked: 0,
+    paidTasksChecked: 0, stalledClaims: 0, failures, budgetExhausted, workflowUnavailable: true,
+  };
   // A callback may have saved PAID immediately before a process failure. Repair
   // missing idempotent tasks independently of whether email was already sent.
   let paidTasksChecked = 0;

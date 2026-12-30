@@ -11,7 +11,6 @@ import { preorderKnownFacts } from '../src/lib/preorder-display.mjs';
 const models = [
   { key: 'core', regular: '145.000 RSD', price: '130.500 RSD', deposit: '13.050 RSD', balance: '117.450 RSD' },
   { key: 'cargo', regular: '134.000 RSD', price: '124.620 RSD', deposit: '12.462 RSD', balance: '112.158 RSD' },
-  { key: 'glide', regular: '165.000 RSD', price: '165.000 RSD', deposit: '16.500 RSD', balance: '148.500 RSD' },
 ];
 const visibleText = (html) => html.replace(/<[^>]*>/g, ' ')
   .replace(/&#x([0-9a-f]+);/gi, (_, value) => String.fromCodePoint(parseInt(value, 16)))
@@ -63,10 +62,38 @@ test('rendered Serbian preorder UI uses notices, opt-in consent and the shared l
       details: getProductDetails(key), language: 'sr', now: Date.now(), purchasePanelRef: { current: null },
       onPreorder() { throw new Error('SSR must not initiate checkout.'); }, onBuyNow() {}, onTestRide() {},
     }));
-    const renderCheckout = (key, delivery = 'courier') => {
-      globalThis.window = { location: { search: `?model=${key}&preorder=1&lang=sr&delivery=${delivery}` }, localStorage: { getItem() { return null; } } };
+    const renderCheckout = (key, delivery = 'courier', preorder = true) => {
+      globalThis.window = { location: { search: `?model=${key}${preorder ? '&preorder=1' : ''}&lang=sr&delivery=${delivery}` }, localStorage: { getItem() { return null; } } };
       return renderToStaticMarkup(createElement(Checkout));
     };
+
+    await t.test('in-stock Glide shows full payment and accepts ordinary and old preorder links', () => {
+      delete globalThis[TEST_POLICY];
+      const panel = renderPanel('glide');
+      assert.ok(visibleText(panel).includes('Na stanju'));
+      assert.ok(visibleText(panel).includes('165.000 RSD'));
+      assert.doesNotMatch(visibleText(panel), /[Aa]vans|[Pp]rednarud|16\.500 RSD|148\.500 RSD/);
+      const buy = buttons(panel).find((button) => button.text.startsWith('Kupi sada'));
+      assert.ok(buy);
+      assert.doesNotMatch(buy.attributes, /\bdisabled(?:\s|=|$)/);
+      const whatsapp = decodeURIComponent(panel.match(/href="(https:\/\/wa\.me\/[^\"]+)"/)[1]);
+      assert.ok(whatsapp.includes('želim da poručim Pogon Glide'));
+      delete globalThis.window;
+      const home = renderToStaticMarkup(createElement(App));
+      assert.match(home, /href="\/checkout\?model=glide"/);
+      assert.ok(visibleText(home).includes('165.000,00 RSD'));
+      const page = renderToStaticMarkup(createElement(ProductPage, { productKey: 'glide', language: 'sr' }));
+      assert.ok(visibleText(page).includes('Na stanju'));
+      assert.doesNotMatch(visibleText(home + page), /16\.500(?:,00)? RSD|148\.500(?:,00)? RSD/);
+      for (const preorder of [false, true]) {
+        for (const [delivery, total] of [['courier', '168.900,00 RSD'], ['pickup', '165.000,00 RSD']]) {
+          const checkout = visibleText(renderCheckout('glide', delivery, preorder));
+          assert.ok(checkout.includes('Pogon Glide'));
+          assert.ok(checkout.includes(total), `${delivery}: ${total}`);
+          assert.doesNotMatch(checkout, /[Aa]vans|Preostalih 90%|16\.500,00 RSD|148\.500,00 RSD/);
+        }
+      }
+    });
 
     for (const timestamp of ['2026-12-30T12:00:00.000Z', '2027-01-20T22:59:59.999Z']) {
       for (const model of models) await t.test(`${model.key} shows actual 10/90 amounts without unverified discount advertising at ${timestamp}`, (context) => {

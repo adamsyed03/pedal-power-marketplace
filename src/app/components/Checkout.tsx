@@ -80,7 +80,10 @@ export function Checkout() {
   const language = languageFromSearch(window.location.search);
   const legal = getPreorderLegal(language);
   const requestedKey = (searchParams.get('product') || searchParams.get('model'))?.toLowerCase();
-  const isPreorder = searchParams.get('preorder') === '1';
+  const requestedProduct = products.find((entry) => entry.key === requestedKey);
+  // Old preorder links for a bike now in stock use its ordinary full-price checkout.
+  const isPreorder = searchParams.get('preorder') === '1'
+    && !(requestedProduct?.category === 'bike' && isProductAvailable(requestedProduct));
   const selectedProduct = products.find((entry) => entry.key === requestedKey && (isPreorder
     ? entry.category === 'bike' && !isProductAvailable(entry)
     : isProductAvailable(entry))) ?? null;
