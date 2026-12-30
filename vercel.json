@@ -2,6 +2,7 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "fluid": true,
   "functions": {
     "api/**/*.ts": { "includeFiles": "{api/_assets/**,public/legal/**}", "maxDuration": 300 }
   },
