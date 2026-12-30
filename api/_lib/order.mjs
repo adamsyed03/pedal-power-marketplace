@@ -57,7 +57,10 @@ export function orderPaymentSummary(order) {
       regularPriceRsd: preorder.regularPriceRsd, discountPercent: preorder.discountPercent,
       discountRsd: preorder.discountRsd, endsAt: preorder.endsAt,
     } : {}),
-    ...(contract ? { contract, promisedDeliveryDate: contract.promisedDeliveryDate, latestDeliveryDate: contract.promisedDeliveryDate,
+    ...(contract ? { contract, promisedDeliveryDate: contract.promisedDeliveryDate,
+      latestDeliveryDate: contract.fulfillment ? contract.fulfillment.latestDeliveryDate : contract.promisedDeliveryDate,
+      promisedDateKind: contract.fulfillment?.promisedDateKind || 'delivery',
+      ...(contract.fulfillment ? { fulfillment: contract.fulfillment } : {}),
       shippingFeeRsd: contract.shipping.feeRsd, shippingChargeWhen: contract.shipping.chargeWhen,
       termsVersion: contract.terms.version, withdrawalVersion: contract.withdrawalNotice.version,
       fiscalEmailConsent: contract.consents.fiscalEmailConsent, fiscalReceiptDelivery: contract.fiscalReceiptDelivery,
@@ -72,7 +75,7 @@ export function assertPreorderPaymentOpen(order, now = Date.now(), policyConfig)
   if (summary.purchaseType === 'preorder' && summary.endsAt
     && !(new Date(now).getTime() < Date.parse(summary.endsAt))) throw new Error('PREORDER_CLOSED');
   if (summary.contract) {
-    assertPreorderPolicy(order.product, now, policyConfig);
+    assertPreorderPolicy(order.product, now, policyConfig, order.delivery_method || summary.contract.fulfillment?.deliveryMethod);
     if (summary.contract.promisedDeliveryDate < belgradeCalendarDate(now)) throw new Error('PREORDER_DELIVERY_DATE_PAST');
   }
 }

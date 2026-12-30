@@ -44,9 +44,9 @@ export function calculatePreorderTotal(items, now = Date.now(), { input, policyC
   if (!Array.isArray(items) || items.length !== 1 || items[0]?.quantity !== 1) throw new Error('INVALID_PREORDER_ITEMS');
   const product = PRODUCTS[items[0]?.product];
   if (!product || product.category !== 'bike' || product.available !== false) throw new Error('INVALID_PREORDER_PRODUCT');
-  const quote = getPreorderOffer(product.key, product.unitPriceRsd, now, policyConfig);
+  const quote = getPreorderOffer(product.key, product.unitPriceRsd, now, policyConfig, input?.deliveryMethod);
   if (!quote.campaignOpen) throw new Error('PREORDER_CLOSED');
-  assertPreorderPolicy(product.key, now, policyConfig);
+  assertPreorderPolicy(product.key, now, policyConfig, input?.deliveryMethod);
   const { isOpen, campaignOpen, policy: publicPolicy, canAdvertiseDiscount, ...offer } = quote;
   const contract = createPreorderContract({ product, offer: quote, input: input ?? {}, now, policyConfig });
   const preorder = {

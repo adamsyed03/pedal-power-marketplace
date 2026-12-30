@@ -13,13 +13,13 @@ export function isPreorderOpen(now = Date.now()) {
 
 // Browser displays and server calculations share the offer rules. The API
 // supplies the authoritative catalog price; browser-submitted prices are ignored.
-export function getPreorderOffer(productKey, regularPriceRsd, now = Date.now(), policyConfig = PREORDER_POLICY) {
+export function getPreorderOffer(productKey, regularPriceRsd, now = Date.now(), policyConfig = PREORDER_POLICY, deliveryMethod = 'courier') {
   if (!Object.hasOwn(PREORDER_DISCOUNTS, productKey)) throw new Error('INVALID_PREORDER_PRODUCT');
   if (!Number.isSafeInteger(regularPriceRsd) || regularPriceRsd <= 0) throw new Error('INVALID_PREORDER_PRICE');
   const discountPercent = PREORDER_DISCOUNTS[productKey];
   const fullPriceRsd = Math.round(regularPriceRsd * (100 - discountPercent) / 100);
   const depositRsd = Math.round(fullPriceRsd * PREORDER_DEPOSIT_PERCENT / 100);
-  const policy = getPreorderPolicy(productKey, now, policyConfig);
+  const policy = getPreorderPolicy(productKey, now, policyConfig, deliveryMethod);
   return {
     regularPriceRsd,
     discountPercent,

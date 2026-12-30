@@ -17,13 +17,41 @@ const markdown = html => decode(html
 await mkdir(new URL('../docs/', import.meta.url), { recursive: true });
 const sections = [
   '# DRAFT FOR LAWYER REVIEW — Pogon Serbian preorder customer text',
-  'Generated from the implementation. This is an authored draft, not an official legal opinion or approval. New preorders remain blocked. Dynamic product, price, seller, shipping and promised-date values come from the accepted server snapshot. The planned 1 February 2027 date is unconfirmed and must not be presented as a promise.',
+  'Generated from the implementation. This is an authored draft, not an official legal opinion or approval. New preorders remain blocked. Dynamic product, price, seller, shipping and promised-date values come from the accepted server snapshot. Pickup readiness and courier dispatch are confirmed for 1 February 2027. The latest courier receipt date remains unconfirmed; dispatch must not be described as receipt.',
   '## Items requiring a decision',
-  '- Confirm seller data, each model’s fixed latest delivery date, delivery charges and charge timing, the remaining 90% payment method/date, and the return-cost/collection rule.\n- Approve the Serbian text and translations, the privacy controller/processors/transfers/retention details, and the currently applicable official withdrawal form.\n- Assess the return-collection obligation for a bicycle under article 35 and sales channel facts.\n- Assess article 6 online price-list publication and implementing regulation 76/2026.\n- Verify previous-price evidence under Trade Act article 37 before enabling any reference-price or saving claim.\n- Confirm bank disclosures, permitted advance-payment instalments and any surcharge without changing the promised advance unnoticed.\n- Confirm the statutory conformity and complaints wording and relevant deadlines, including article 12 precontract information.',
+  '- Confirm each model’s latest courier receipt date, when the 3,900 RSD shipping fee is collected, the remaining 90% bank-transfer deadline/reference, and the return address/cost/collection rule. Seller name/address/PIB/MB and Banca Intesa RSD account 160-6000002510266-40 were supplied by Pogon on 30 December 2026.\n- Review the Serbian text and translations, privacy controller/processors/transfers/retention details, and the currently applicable official withdrawal form. Lawyer approval is a project launch safeguard requested by Pogon, not asserted to be a statutory requirement to hire counsel.\n- Article 35 own-cost collection concerns qualifying off-premises contracts with goods delivered to the home when the contract was concluded and unsuitable for ordinary postal return; do not apply it automatically to every online bicycle sale.\n- Assess article 6 price-list publication and the current implementing regulation (76/2026 and later amendments, including reported 98/2026). Do not assume that exclusion from a narrower portal category removes the broad statutory obligation.\n- Verify previous-price evidence under Trade Act article 37 before enabling any reference-price or saving claim.\n- Confirm bank disclosures, permitted advance-payment instalments and any surcharge without changing the promised advance unnoticed.\n- Confirm statutory conformity/complaints information and applicable deadlines. Standard-model preorders do not by themselves establish the customized-goods withdrawal exception; no blanket non-refundable advance clause is used.',
   '## Reviewed official sources',
-  '[Consumer Protection Act, Official Gazette RS 35/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/skupstina/zakon/2026/35/1/reg), [official Gazette PDF](https://slgl.pravno-informacioni-sistem.rs/api/prins/viewdoc?uuid=5e1627a4-81c0-452d-9f5c-d8c3ab84ddd1), [ministry withdrawal-form regulation and form dated 7 February 2022](https://must.gov.rs/extfile/sr/1802/Pravilnik%20o%20obliku%20i%20sadr%C5%BEini%20obrasca%20za%20odustanak%20od%20Ugovora%20zaklju%C4%8Denog%20na%20daljinu%20ili%20izvan%20poslovnih%20prostorija1.pdf), [online price-list regulation 76/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2026/76/3/reg).',
-  'The implementation follows the requested advance/refund safeguards. Continued applicability of the 2022 form is not assumed. The untouched official PDF is bundled locally; its verified flag remains false pending review. The law’s return-collection condition and its application to this bike and channel remain for counsel. This document does not certify legal compliance.',
+  '[Consumer Protection Act, Official Gazette RS 35/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/skupstina/zakon/2026/35/1/reg), [official Gazette PDF](https://slgl.pravno-informacioni-sistem.rs/api/prins/viewdoc?uuid=5e1627a4-81c0-452d-9f5c-d8c3ab84ddd1), [Ministry listing of the current withdrawal-form regulation 82/2026](https://must.gov.rs/tekst/sr/410/podzakonski-akti.php), [online price-list regulation 76/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2026/76/3/reg), [official price-list portal guidance](https://data.gov.rs/sr/posts/vodic-za-dostavljanje-i-objavljivanje-cenovnika-proizvoda-na-portalu-otvorenih-podataka-3/).',
+  'The Ministry now lists regulation 82/2026 for the withdrawal form. The older 2022 PDF is retained unchanged for provenance; it is not approved as the current form. The verified flag remains false until the current official template is obtained and checked. Any separately generated Pogon draft is clearly marked and cannot satisfy that gate. This document does not certify legal compliance.',
 ];
+sections.push('## Separate printable withdrawal declaration — authored draft, not the official form',
+  'File: public/legal/pogon-obrazac-za-odustanak-DRAFT.pdf. The current official-template gate remains closed. This additional draft is supplied for review and does not establish compliance with regulation 82/2026.',
+  `RADNI NACRT - NIJE ZVANIČNI OBRAZAC
+Izjava o odustanku od ugovora
+Pogon | Prodaja na daljinu ili izvan poslovnih prostorija
+
+PODACI O TRGOVCU
+POGON MOBILITY DOO BEOGRAD
+Temišvarska 25B, 11102 Beograd, Srbija
+PIB: 115472260 | Matični broj: 22162721
+Telefon: +381 63 15 05 003 | E-pošta: pogonmobility@gmail.com
+Faks: podatak nije naveden
+
+IZJAVA I PODACI POTROŠAČA
+Ovim saopštavam trgovcu da odustajem od ugovora o kupovini niže navedene robe.
+Roba / model i broj porudžbine (ako je poznat): ______
+Datum zaključenja ugovora: ______
+Datum prijema robe (ako je primljena): ______
+Ime i prezime potrošača: ______
+Adresa potrošača: ______
+Razlog za odustanak: ______
+Nije obavezno: potrošač ne mora da navede razlog.
+Datum popunjavanja: ______
+Svojeručni potpis: ______
+Potpis se upisuje ako izjavu dostavljate poštom ili faksom.
+
+Izjavu možete poslati na pogonmobility@gmail.com ili poštom trgovcu na gornju adresu. Ovaj autorski nacrt nije potvrđena reprodukcija zvaničnog obrasca.
+Verzija: pogon-draft-2026-12-30-1 | Dodatak pravilnika 82/2026 još nije potvrđen.`);
 for (const [language, title] of [['sr','Srpski'],['en','English'],['ru','Русский']]) {
   const legal = PREORDER_LEGAL[language];
   sections.push(`## ${title} — accepted legal text`, `Terms version: ${legal.termsVersion}; withdrawal version: ${legal.withdrawalVersion}`);

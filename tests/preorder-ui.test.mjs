@@ -5,6 +5,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { confirmedPreorderPolicy } from './helpers/preorder-fixtures.mjs';
+import { getPreorderPolicy } from '../src/lib/preorder-policy.mjs';
+import { preorderKnownFacts } from '../src/lib/preorder-display.mjs';
 
 const models = [
   { key: 'core', regular: '145.000 RSD', price: '130.500 RSD', deposit: '13.050 RSD', balance: '117.450 RSD' },
@@ -45,20 +47,22 @@ test('rendered Serbian preorder UI uses notices, opt-in consent and the shared l
           export * from ${JSON.stringify(actualPolicyPath + '?actual')};
           import { getPreorderPolicy as actual, PREORDER_POLICY as original } from ${JSON.stringify(actualPolicyPath + '?actual')};
           export const PREORDER_POLICY = new Proxy({}, { get: (_target, key) => (globalThis.${TEST_POLICY} ?? original)[key] });
-          export const getPreorderPolicy = (key, now = Date.now(), policy = PREORDER_POLICY) => actual(key, now, policy);
+          export const getPreorderPolicy = (key, now = Date.now(), policy = PREORDER_POLICY, deliveryMethod = 'courier') => actual(key, now, policy, deliveryMethod);
           export const getPreorderEligibility = getPreorderPolicy;
         `; },
       }],
     });
     const { ProductPurchasePanel } = await server.ssrLoadModule('/src/app/components/product/ProductPurchasePanel.tsx');
     const { Checkout, checkoutPayloadFingerprint, preorderPaymentAmounts } = await server.ssrLoadModule('/src/app/components/Checkout.tsx');
+    const { PreorderKnownFacts } = await server.ssrLoadModule('/src/app/components/PreorderKnownFacts.tsx');
+    const { preferredPreorderOffer } = await server.ssrLoadModule('/src/lib/preorder-display.mjs');
     const { getProductDetails } = await server.ssrLoadModule('/src/lib/productDetails.ts');
     const renderPanel = (key) => renderToStaticMarkup(createElement(ProductPurchasePanel, {
       details: getProductDetails(key), language: 'sr', now: Date.now(), purchasePanelRef: { current: null },
       onPreorder() { throw new Error('SSR must not initiate checkout.'); }, onBuyNow() {}, onTestRide() {},
     }));
-    const renderCheckout = (key) => {
-      globalThis.window = { location: { search: `?model=${key}&preorder=1&lang=sr` }, localStorage: { getItem() { return null; } } };
+    const renderCheckout = (key, delivery = 'courier') => {
+      globalThis.window = { location: { search: `?model=${key}&preorder=1&lang=sr&delivery=${delivery}` }, localStorage: { getItem() { return null; } } };
       return renderToStaticMarkup(createElement(Checkout));
     };
 
@@ -99,6 +103,7 @@ test('rendered Serbian preorder UI uses notices, opt-in consent and the shared l
       context.mock.method(Date, 'now', () => Date.parse('2026-12-30T12:00:00Z'));
       const policy = approvedFixture();
       Object.assign(policy.models.core, change);
+      Object.assign(policy.models.core.fulfillment, { pickupReadyDate: change.latestDeliveryDate ?? null, pickupReadyConfirmed: change.deliveryConfirmed ?? true });
       globalThis[TEST_POLICY] = policy;
       const panel = renderPanel('core');
       const closed = buttons(panel).find((button) => button.text === 'Prednarudžbine su zatvorene');
@@ -117,10 +122,49 @@ test('rendered Serbian preorder UI uses notices, opt-in consent and the shared l
       delete globalThis[TEST_POLICY];
       for (const model of models) {
         const html = renderPanel(model.key);
-        assert.ok(visibleText(html).includes('Planirani datum isporuke još nije potvrđen.'));
+        assert.ok(visibleText(html).includes('Datum isporuke još nije utvrđen.'));
         assert.doesNotMatch(html, /<del\b|line-through|−10%|−7%/);
         assert.equal(buttons(html).filter((button) => button.text.startsWith('Prednaruči')).length, 0);
       }
+    });
+
+    await t.test('confirmed dispatch, collection, shipping fee and bank details render without an invented receipt or payment deadline', (context) => {
+      context.mock.method(Date, 'now', () => Date.parse('2026-12-30T12:00:00Z'));
+      delete globalThis[TEST_POLICY];
+      const policy = getPreorderPolicy('core', Date.now());
+      const panel = visibleText(renderPanel('core'));
+      for (const expected of ['Spremno za lično preuzimanje od 1. februar 2027.', 'Slanje kurirskom službom: 1. februar 2027.', 'Datum slanja nije datum prijema', 'Najkasniji datum prijema pošiljke još nije potvrđen.', '3.900,00 RSD', 'Trenutak plaćanja dostave još nije potvrđen.', 'POGON MOBILITY DOO BEOGRAD', 'Banca Intesa', '160-6000002510266-40']) assert.ok(panel.includes(expected), expected);
+      assert.ok(!panel.includes('Isporuka najkasnije do 1. februar 2027.'));
+      assert.ok(visibleText(renderCheckout('core')).includes('trenutak plaćanja čeka potvrdu'));
+      for (const [language, dispatch, unknown] of [['en', 'Courier dispatch:', 'The latest date of receipt has not yet been confirmed.'], ['ru', 'Отправка курьером:', 'Крайняя дата получения посылки ещё не подтверждена.']]) {
+        const html = renderToStaticMarkup(createElement(PreorderKnownFacts, { facts: policy, language, deliveryMethod: 'courier' }));
+        const text = visibleText(html);
+        assert.ok(text.includes(dispatch)); assert.ok(text.includes(unknown)); assert.ok(text.includes('160-6000002510266-40'));
+      }
+      const pickup = preorderKnownFacts(policy, { deliveryMethod: 'pickup' }).join(' ');
+      assert.match(pickup, /Spremno za lično preuzimanje/);
+      assert.doesNotMatch(pickup, /Slanje kurirskom|prijema pošiljke|Kurirska dostava/);
+      const saved = { fulfillment: { ...policy.fulfillment, dispatchDate: '2027-02-03', latestDeliveryDate: '2027-02-08' }, shipping: policy.shipping, balancePayment: policy.balancePayment };
+      const savedText = visibleText(renderToStaticMarkup(createElement(PreorderKnownFacts, { facts: saved, saved: true, deliveryMethod: 'courier' })));
+      assert.ok(savedText.includes('Slanje kurirskom službom: 3. februar 2027.'));
+      assert.ok(savedText.includes('Isporuka najkasnije do 8. februar 2027.'));
+      assert.deepEqual(preorderKnownFacts({ depositPercent: 25 }, { saved: true }), []);
+    });
+
+    await t.test('pickup-only eligibility enables the product action and selects pickup checkout while courier remains blocked', (context) => {
+      context.mock.method(Date, 'now', () => Date.parse('2026-12-30T12:00:00Z'));
+      const policy = approvedFixture();
+      policy.models.core.latestDeliveryDate = null; policy.models.core.deliveryConfirmed = false;
+      globalThis[TEST_POLICY] = policy;
+      const offer = preferredPreorderOffer('core', 145000, Date.now());
+      assert.equal(offer.deliveryMethod, 'pickup'); assert.equal(offer.isOpen, true);
+      const action = buttons(renderPanel('core')).find((button) => button.text.startsWith('Prednaruči'));
+      assert.ok(action); assert.doesNotMatch(action.attributes, /\bdisabled(?:\s|=|$)/);
+      const html = renderCheckout('core', 'pickup');
+      const pickupChoice = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].find(([, , body]) => visibleText(body).startsWith('Lično preuzimanje'));
+      assert.ok(pickupChoice); assert.match(pickupChoice[1], /aria-pressed="true"/);
+      assert.ok(visibleText(html).includes('Spremno za lično preuzimanje od 1. februar 2027.'));
+      assert.doesNotMatch(visibleText(html), /Slanje kurirskom službom:|Najkasniji datum prijema pošiljke/);
     });
 
     await t.test('checkout presents product, price, seller, delivery and withdrawal notices with separate unticked consents', (context) => {

@@ -22,7 +22,8 @@ import { UK_PHONE_DISPLAY, UK_PRODUCT_COPY, UK_PRODUCT_PRICES, UK_WHATSAPP_NUMBE
 import { ProductVideo } from '../uk/ProductVideo';
 import { ukBikeText } from '../uk/ukNames';
 import { availableUkProductVideo } from '../uk/productVideos';
-import { getPreorderOffer, isPreorderOpen, PREORDER_ENDS_AT, preorderDeadlineLabel } from '../lib/preorder.mjs';
+import { isPreorderOpen, PREORDER_ENDS_AT, preorderDeadlineLabel } from '../lib/preorder.mjs';
+import { preferredPreorderOffer as getPreorderOffer } from '../lib/preorder-display.mjs';
 
 type Language = 'en' | 'sr' | 'ru';
 type Localized<T> = Record<Language, T>;
@@ -2018,7 +2019,7 @@ export default function App({ market = 'serbia', heroVideoTest = false }: { mark
                 const preorderBalance = preorderIsOpen ? formatProductRsd(offer.balanceRsd) : null;
                 const preorderClosed = tr({ sr: 'Prednarudžbine zatvorene', en: 'Preorders closed', ru: 'Предзаказ закрыт' });
                 const deadline = `${tr({ sr: 'Do', en: 'Through', ru: 'До' })} ${preorderDeadlineLabel(lang)}`;
-                const preorderHref = `/checkout?model=${model.key}&preorder=1`;
+                const preorderHref = `/checkout?model=${model.key}&preorder=1${offer?.deliveryMethod === 'pickup' ? '&delivery=pickup' : ''}`;
                 const gallery = 'gallery' in model
                   ? (isUk ? ukLandingGalleryFor(model) : model.gallery)
                   : undefined;

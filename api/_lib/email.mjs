@@ -66,8 +66,10 @@ export function buildPaymentConfirmation(order, merchant) {
       ...(order.endsAt ? [['Rok ponude', `${new Intl.DateTimeFormat('sr-Latn-RS', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Belgrade' }).format(new Date(Date.parse(order.endsAt) - 1))} (Europe/Belgrade)`]] : []),
       ['Dostava', contract?.shipping.termsText || 'Dogovara se pre isporuke; nije naplaćena uz avans.'],
       ...(contract ? [
-        ['Isporuka najkasnije do', `${contract.promisedDeliveryDate} (${contract.timeZone})`],
+        [contract.fulfillment?.promisedDateKind === 'pickup_ready' ? 'Preuzimanje dostupno od' : 'Isporuka najkasnije do', `${contract.promisedDeliveryDate} (${contract.timeZone})`],
+        ...(contract.fulfillment?.deliveryMethod === 'courier' ? [['Predaja kuriru', `${contract.fulfillment.dispatchDate} (${contract.timeZone})`]] : []),
         ['Preostali iznos - rok i način plaćanja', contract.balancePayment.termsText],
+        ...(contract.balancePayment.bankAccount ? [['Račun za uplatu ostatka cene', `${contract.balancePayment.bankAccount.beneficiary}; ${contract.balancePayment.bankAccount.bankName}; ${contract.balancePayment.bankAccount.accountNumber}; ${contract.balancePayment.bankAccount.currency}`]] : []),
         ['Pravo na odustanak', contract.withdrawalNotice.text],
         ['Povraćaj sredstava', contract.refundTerms],
         ['Trošak vraćanja', contract.returnCostRule.text],

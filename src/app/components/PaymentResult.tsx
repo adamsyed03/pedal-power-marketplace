@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WithdrawalRequestForm } from './WithdrawalRequestForm';
+import { PreorderKnownFacts } from './PreorderKnownFacts';
 
 type PublicOrder = {
   orderId: string; status: string; product: string; quantity: number;
@@ -19,7 +20,12 @@ type PublicOrder = {
   fiscalEmailConsent?: boolean;
   language?: 'sr' | 'en' | 'ru';
   shippingFeeRsd?: number; shippingChargeWhen?: 'advance' | 'balance';
-  contract?: { balancePayment?: { termsText: string }; shipping?: { termsText: string }; returnCostRule?: { text: string } };
+  contract?: {
+    fulfillment?: { pickupReadyDate?: string; pickupReadyConfirmed?: boolean; dispatchDate?: string; dispatchConfirmed?: boolean; deliveryMethod?: string; promisedDateKind?: string; latestDeliveryDate?: string | null };
+    balancePayment?: { termsText: string; how?: string; when?: string | null; bankAccount?: { bankName: string; currency: string; beneficiary: string; accountNumber: string; confirmed?: boolean } };
+    shipping?: { termsText: string; feeRsd?: number; feeConfirmed?: boolean; confirmed?: boolean; chargeWhen?: string | null };
+    returnCostRule?: { text: string };
+  };
 };
 
 const formatRsd = (value: number) => `${new Intl.NumberFormat('sr-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} RSD`;
@@ -67,7 +73,10 @@ export function PaymentResult() {
             : 'Ne možemo još pouzdano da potvrdimo da li je račun kartice zadužen. Ne pokušavajte ponovo dok se provera ne završi.'}
         </p>
         {error && <p role="alert" className="mt-6 rounded-2xl bg-amber-50 p-4 text-amber-900">{error}</p>}
-        {isPreorder && <p className="mt-5 border border-black/15 bg-black/[0.02] p-4 text-sm leading-6 text-black/70">{order?.latestDeliveryDate ? `Isporuka najkasnije do ${new Intl.DateTimeFormat('sr-Latn-RS', { timeZone: 'Europe/Belgrade', dateStyle: 'long' }).format(new Date(`${order.latestDeliveryDate}T12:00:00Z`))}.` : 'Za ovu raniju porudžbinu proverite sačuvanu potvrdu i ugovoreni rok isporuke.'} Potvrda porudžbine nije fiskalni račun. <a className="font-bold underline" href="/povracaj-sredstava">Pravo na odustanak i povraćaj</a> važi i pre isporuke.</p>}
+        {isPreorder && <div className="mt-5 border border-black/15 bg-black/[0.02] p-4 text-sm leading-6 text-black/70">
+          {order?.contract?.fulfillment ? <PreorderKnownFacts facts={order.contract} language={order.language ?? 'sr'} deliveryMethod={order.deliveryMethod} balancePercent={depositPercent != null ? 100 - depositPercent : undefined} saved /> : <p>{order?.latestDeliveryDate ? `Isporuka najkasnije do ${new Intl.DateTimeFormat('sr-Latn-RS', { timeZone: 'Europe/Belgrade', dateStyle: 'long' }).format(new Date(`${order.latestDeliveryDate}T12:00:00Z`))}.` : 'Za ovu raniju porudžbinu proverite sačuvanu potvrdu i ugovoreni rok isporuke.'}</p>}
+          <p>Potvrda porudžbine nije fiskalni račun. <a className="font-bold underline" href="/povracaj-sredstava">Pravo na odustanak i povraćaj</a> važi i pre isporuke.</p>
+        </div>}
         {order && (
           <div className="mt-8 space-y-8 border-t border-black/10 pt-6 text-sm">
             <section><h2 className="text-lg font-black">{isPreorder ? 'Podaci o prednarudžbini' : 'Podaci o porudžbini'}</h2><dl className="mt-3 grid gap-3">
@@ -80,7 +89,7 @@ export function PaymentResult() {
               {isPreorder && order.fullPriceRsd != null && <div className="flex justify-between gap-6"><dt>{order.canAdvertiseDiscount === true && (order.discountPercent ?? 0) > 0 ? 'Cena bicikla sa popustom i PDV-om' : 'Puna cena bicikla sa PDV-om'}</dt><dd className="font-bold">{formatRsd(order.fullPriceRsd)}</dd></div>}
               <div className="flex justify-between gap-6"><dt>{isPreorder ? `Avans${depositPercent != null ? ` ${depositPercent}%` : ''} sa PDV-om` : 'Proizvodi sa PDV-om'}</dt><dd className="font-bold">{formatRsd(order.subtotalRsd ?? order.unitPriceRsd * order.quantity)}</dd></div>
               <div className="flex justify-between gap-6"><dt>PDV / Porez</dt><dd className="text-right font-bold">PDV je uračunat u prikazane cene.</dd></div>
-              <div className="flex justify-between gap-6"><dt>Dostava</dt><dd className="text-right font-bold">{order.deliveryMethod === 'pickup' ? 'Lično preuzimanje — bez naknade' : isPreorder ? order.shippingFeeRsd != null ? `${formatRsd(order.shippingFeeRsd)} · ${order.shippingChargeWhen === 'advance' ? 'uz avans' : 'uz ostatak cene'}` : 'Prema sačuvanim uslovima ranije porudžbine' : order.deliveryFeeRsd != null ? formatRsd(order.deliveryFeeRsd) : 'Obračunava se posebno'}</dd></div>
+              <div className="flex justify-between gap-6"><dt>Dostava</dt><dd className="text-right font-bold">{order.deliveryMethod === 'pickup' ? 'Lično preuzimanje — bez naknade' : isPreorder ? order.shippingFeeRsd != null ? `${formatRsd(order.shippingFeeRsd)} · ${order.shippingChargeWhen === 'advance' ? 'uz avans' : order.shippingChargeWhen === 'balance' ? 'uz ostatak cene' : 'prema sačuvanim uslovima porudžbine'}` : 'Prema sačuvanim uslovima ranije porudžbine' : order.deliveryFeeRsd != null ? formatRsd(order.deliveryFeeRsd) : 'Obračunava se posebno'}</dd></div>
               <div className="flex justify-between gap-6"><dt>{isPreorder ? paid ? 'Ukupno plaćeno ovom transakcijom' : 'Ukupno za ovu transakciju' : 'Ukupno za plaćanje'}</dt><dd className="font-bold">{order.totalRsd != null ? formatRsd(order.totalRsd) : 'Nije dostupno'}</dd></div>
               {isPreorder && order.balanceRsd != null && <div className="flex justify-between gap-6"><dt>{paid ? `${balanceLabel} — naknadna uplata` : `${balanceLabel} nakon uplate avansa`}</dt><dd className="text-right font-bold">{formatRsd(order.balanceRsd)}</dd></div>}
               {isPreorder && order.endsAt && <div className="flex justify-between gap-6"><dt>Rok ponude za prednarudžbinu</dt><dd className="text-right font-bold">{formatOfferEnd(order.endsAt)} uključujući taj dan (Beograd)</dd></div>}

@@ -21,17 +21,20 @@ function readyPolicy() {
   policy.seller.confirmed = true;
   policy.legalApproved = true;
   policy.withdrawalForm = { verified: true, version: 'official-form-test-version', url: '/legal/obrazac-za-odustanak.pdf', sha256: formHash };
-  for (const model of Object.values(policy.models)) model.deliveryConfirmed = true;
-  policy.shipping = { confirmed: true, feeRsd: 0, chargeWhen: 'balance', termsText: localized('Test: dostava bez naknade.') };
-  policy.balancePayment = { confirmed: true, when: 'before-delivery', how: 'same-checkout', termsText: localized('Test: preostalih 90% pre isporuke po dogovoru.') };
+  for (const model of Object.values(policy.models)) {
+    model.latestDeliveryDate = '2027-02-01'; // Synthetic actual receipt deadline for isolated tests.
+    model.deliveryConfirmed = true;
+  }
+  policy.shipping = { ...policy.shipping, confirmed: true, feeRsd: 0, chargeWhen: 'balance', chargeTimingConfirmed: true, termsText: localized('Test: dostava bez naknade.') };
+  policy.balancePayment = { ...policy.balancePayment, confirmed: true, when: 'synthetic-due-time', timingConfirmed: true, termsText: localized('Test: preostalih 90% po sintetičkim uslovima testa.') };
   policy.returnCostRule = { confirmed: true, payer: 'seller', text: localized('Test: prodavac plaća neposredni trošak vraćanja.') };
   return policy;
 }
 
-function paidOrder(policy = readyPolicy()) {
+function paidOrder(policy = readyPolicy(), deliveryMethod = 'courier') {
   const cart = calculatePreorderTotal([{ product: 'core', quantity: 1 }], NOW, {
     policyConfig: policy, input: { firstName: 'Đorđe', lastName: 'Čović', email: 'customer@example.test', phone: '0631234567',
-      street: 'Žička 1', postalCode: '11000', city: 'Beograd', deliveryMethod: 'courier', language: 'sr',
+      street: 'Žička 1', postalCode: '11000', city: 'Beograd', deliveryMethod, language: 'sr',
       termsVersion: policy.termsVersion, withdrawalVersion: policy.withdrawalVersion,
       termsAccepted: true, withdrawalNoticeRead: true, fiscalEmailConsent: false, marketingConsent: false },
   });
@@ -39,7 +42,7 @@ function paidOrder(policy = readyPolicy()) {
     unit_price_rsd: cart.subtotalRsd, subtotal_rsd: cart.subtotalRsd, total_rsd: cart.subtotalRsd,
     delivery_fee_rsd: 0, order_items: cart.items, installment_count: 1, customer_name: 'Đorđe Čović',
     email: 'customer@example.test', phone: '0631234567', street: 'Žička 1', postal_code: '11000', city: 'Beograd',
-    delivery_method: 'courier', confirmation_email_attempts: 0 };
+    delivery_method: deliveryMethod, confirmation_email_attempts: 0 };
 }
 
 function outbox(order, { failures = 0, completeFails = false } = {}) {
@@ -134,6 +137,30 @@ test('PDFs preserve accepted terms, saved overview and Serbian characters after 
   const singlePage = await getDocument({ data: new Uint8Array(sample) }).promise;
   assert.equal(singlePage.numPages, 1, 'A footer must not create a blank extra page.');
   await singlePage.destroy();
+});
+
+test('confirmation and accepted PDF distinguish pickup readiness from courier receipt and dispatch dates', async () => {
+  for (const deliveryMethod of ['pickup', 'courier']) {
+    const policy = readyPolicy();
+    policy.models.core.latestDeliveryDate = deliveryMethod === 'pickup' ? null : '2027-02-08';
+    policy.models.core.deliveryConfirmed = deliveryMethod === 'courier';
+    const order = paidOrder(policy, deliveryMethod);
+    const contract = order.order_items[0].preorder.contract;
+    const { state, dependencies } = outbox(order);
+    await dispatchConfirmation(state.row, {}, dependencies);
+    const message = state.messages[0];
+    const rendered = await pdfText(message.attachments[0].content);
+    const expectedDate = deliveryMethod === 'pickup' ? '2027-02-01' : '2027-02-08';
+    const expectedLabel = deliveryMethod === 'pickup' ? 'Preuzimanje dostupno od' : 'Isporuka najkasnije do';
+    for (const content of [message.text, rendered]) {
+      assert.ok(content.includes(`${expectedLabel}: ${expectedDate}`));
+      assert.ok(content.includes('160-6000002510266-40'));
+      assert.ok(content.includes('POGON MOBILITY DOO BEOGRAD'));
+      if (deliveryMethod === 'pickup') assert.ok(!content.includes('Isporuka najkasnije do: 2027-02-01'));
+      else assert.ok(content.includes('Predaja kuriru: 2027-02-01'));
+    }
+    assert.equal(contract.fulfillment.latestDeliveryDate, deliveryMethod === 'pickup' ? null : '2027-02-08');
+  }
 });
 
 test('official withdrawal form must match the immutable verified form hash', async () => {

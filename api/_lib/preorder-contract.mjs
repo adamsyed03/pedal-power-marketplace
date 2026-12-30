@@ -23,8 +23,8 @@ function shippingForOrder(input, policy, language = 'sr') {
     : { feeRsd: policy.shipping.feeRsd, chargeWhen: policy.shipping.chargeWhen, termsText: localize(policy.shipping.termsText, language) };
 }
 
-export function assertPreorderPolicy(productKey, now = Date.now(), policyConfig = PREORDER_POLICY) {
-  const policy = getPreorderPolicy(productKey, now, policyConfig);
+export function assertPreorderPolicy(productKey, now = Date.now(), policyConfig = PREORDER_POLICY, deliveryMethod = 'courier') {
+  const policy = getPreorderPolicy(productKey, now, policyConfig, deliveryMethod);
   if (!policy.allowed) {
     const error = new Error('PREORDER_POLICY_BLOCKED');
     error.blockers = policy.blockers;
@@ -49,14 +49,14 @@ export function assertClientPreorderAmounts(input, offer) {
 }
 
 export function createPreorderContract({ product, offer, input, now = Date.now(), policyConfig = PREORDER_POLICY }) {
-  const policy = assertPreorderPolicy(product.key, now, policyConfig);
+  const policy = assertPreorderPolicy(product.key, now, policyConfig, input.deliveryMethod);
   if (!input.termsAccepted || !input.withdrawalNoticeRead) throw new Error('INVALID_PREORDER_ACCEPTANCE');
   const language = ['sr', 'en', 'ru'].includes(input.language) ? input.language : 'sr';
   const legal = getPreorderLegal(language);
   if (legal.termsVersion !== policy.termsVersion || legal.withdrawalVersion !== policy.withdrawalVersion
     || input.termsVersion !== legal.termsVersion
     || input.withdrawalVersion !== legal.withdrawalVersion) throw new Error('INVALID_PREORDER_TERMS_VERSION');
-  if ((input.promisedDeliveryDate != null && input.promisedDeliveryDate !== policy.latestDeliveryDate)
+  if ((input.promisedDeliveryDate != null && input.promisedDeliveryDate !== policy.promisedDate)
     || (input.policyVersion != null && input.policyVersion !== policy.policyVersion)) throw new Error('INVALID_PREORDER_QUOTE');
   assertClientPreorderAmounts(input, { ...offer, policy });
   const acceptedAt = new Date(now).toISOString();
@@ -68,9 +68,14 @@ export function createPreorderContract({ product, offer, input, now = Date.now()
     canAdvertiseDiscount: offer.canAdvertiseDiscount === true, verifiedPreviousPrice: clone(policy.verifiedPreviousPrice),
     fullPriceRsd: offer.fullPriceRsd, advanceRsd: offer.depositRsd, depositRsd: offer.depositRsd,
     balanceRsd: offer.balanceRsd, depositPercent: offer.depositPercent, currency: 'RSD', vatIncluded: true,
-    promisedDeliveryDate: policy.latestDeliveryDate, deliveryDateConfirmed: true, timeZone: policy.timeZone,
+    promisedDeliveryDate: policy.promisedDate, deliveryDateConfirmed: true, timeZone: policy.timeZone,
+    ...(policy.fulfillment ? { fulfillment: { ...clone(policy.fulfillment), deliveryMethod: input.deliveryMethod,
+      promisedDateKind: policy.promisedDateKind, latestDeliveryDate: policy.latestDeliveryDate } } : {}),
     shipping: shippingForOrder(input, policy, language),
-    balancePayment: { when: policy.balancePayment.when, how: policy.balancePayment.how, termsText: localize(policy.balancePayment.termsText, language) },
+    balancePayment: { when: policy.balancePayment.when, how: policy.balancePayment.how, termsText: localize(policy.balancePayment.termsText, language),
+      ...(policy.balancePayment.methodConfirmed !== undefined ? { methodConfirmed: policy.balancePayment.methodConfirmed } : {}),
+      ...(policy.balancePayment.timingConfirmed !== undefined ? { timingConfirmed: policy.balancePayment.timingConfirmed } : {}),
+      ...(policy.balancePayment.bankAccount ? { bankAccount: clone(policy.balancePayment.bankAccount) } : {}) },
     returnCostRule: { payer: policy.returnCostRule.payer, text: localize(policy.returnCostRule.text, language) },
     refundTerms: legal.refundText, complaintsContact: { email: policy.seller.email, phone: policy.seller.phone, address: policy.seller.address },
     customer: { name: `${input.firstName} ${input.lastName}`, email: input.email, phone: input.phone, address: customerAddress },
@@ -108,6 +113,26 @@ export function validatePreorderContract(contract, preorder) {
     || contract.consents.fiscalEmailConsentAt !== (contract.consents.fiscalEmailConsent ? contract.acceptedAt : null)
     || contract.consents.marketingConsentAt !== (contract.consents.marketingConsent ? contract.acceptedAt : null)
     || contract.fiscalReceiptDelivery !== (contract.consents.fiscalEmailConsent ? 'email' : 'printed')) throw new Error('INVALID_PREORDER_CONTRACT');
+  // These fields were introduced after v3 contracts first existed. Validate
+  // them when present without changing the meaning or hash of older snapshots.
+  if (contract.fulfillment) {
+    const fulfillment = contract.fulfillment;
+    if (!['courier', 'pickup'].includes(fulfillment.deliveryMethod)
+      || !isCalendarDate(fulfillment.pickupReadyDate) || typeof fulfillment.pickupReadyConfirmed !== 'boolean'
+      || !isCalendarDate(fulfillment.dispatchDate) || typeof fulfillment.dispatchConfirmed !== 'boolean'
+      || (fulfillment.latestDeliveryDate !== null && !isCalendarDate(fulfillment.latestDeliveryDate))
+      || fulfillment.promisedDateKind !== (fulfillment.deliveryMethod === 'pickup' ? 'pickup_ready' : 'delivery')
+      || (fulfillment.deliveryMethod === 'courier' && fulfillment.dispatchConfirmed
+        && fulfillment.latestDeliveryDate < fulfillment.dispatchDate)
+      || (fulfillment.deliveryMethod === 'pickup'
+        ? fulfillment.pickupReadyConfirmed !== true || contract.promisedDeliveryDate !== fulfillment.pickupReadyDate
+        : contract.promisedDeliveryDate !== fulfillment.latestDeliveryDate)) throw new Error('INVALID_PREORDER_CONTRACT');
+  }
+  const account = contract.balancePayment.bankAccount;
+  if ((contract.balancePayment.methodConfirmed !== undefined && contract.balancePayment.methodConfirmed !== true)
+    || (contract.balancePayment.timingConfirmed !== undefined && contract.balancePayment.timingConfirmed !== true)
+    || (account && (account.confirmed !== true || account.currency !== 'RSD' || !text(account.bankName)
+      || !text(account.beneficiary) || !/^\d{3}-\d{13}-\d{2}$/.test(account.accountNumber ?? '')))) throw new Error('INVALID_PREORDER_CONTRACT');
   if (!Number.isSafeInteger(contract.regularPriceRsd) || contract.regularPriceRsd <= 0
     || !Number.isSafeInteger(contract.discountPercent) || contract.discountPercent < 0 || contract.discountPercent >= 100
     || contract.fullPriceRsd !== Math.round(contract.regularPriceRsd * (100 - contract.discountPercent) / 100)

@@ -16,7 +16,8 @@ import { submitLead } from '../../../lib/supabase';
 import { trackEvent } from '../../../lib/analytics';
 import { setPageMetadata } from '../../../lib/seo';
 import { availableProductVideo } from '../../../lib/productVideos';
-import { getPreorderOffer, isPreorderOpen, PREORDER_ENDS_AT, preorderDeadlineLabel } from '../../../lib/preorder.mjs';
+import { isPreorderOpen, PREORDER_ENDS_AT, preorderDeadlineLabel } from '../../../lib/preorder.mjs';
+import { preferredPreorderOffer } from '../../../lib/preorder-display.mjs';
 
 const CART_STORAGE_KEY = 'pogon-cart-v1';
 const LEGACY_CART_STORAGE_KEY = 'pogon-accessory-cart-v1';
@@ -118,7 +119,7 @@ function ReviewsSection({ details, language }: { details: ProductDetails; langua
 function ProductComparison({ activeKey, language, now }: { activeKey: BikeKey; language: SiteLanguage; now: number }) {
   const t = pageCopy[language];
   const comparisonPrice = (details: ProductDetails) => {
-    const offer = getPreorderOffer(details.key, details.product.priceRsd, now);
+    const offer = preferredPreorderOffer(details.key, details.product.priceRsd, now);
     const campaignOpen = details.product.available === false && offer.isOpen;
     return <span>{campaignOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="mr-2 text-xs font-normal text-black/40">{formatRsd(offer.regularPriceRsd)}</del> : null}<span>{formatRsd(campaignOpen ? offer.fullPriceRsd : offer.regularPriceRsd)}</span>{campaignOpen ? <span className="mt-1 block text-xs font-normal text-black/55">{preorderCopy[language].due}: {formatRsd(offer.depositRsd)}{offer.canAdvertiseDiscount && offer.discountPercent > 0 ? ` · −${offer.discountPercent}%` : ''}</span> : null}</span>;
   };
@@ -144,7 +145,7 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
   const t = pageCopy[language];
   const preorder = preorderCopy[language];
   const campaign = offerCopy[language];
-  const offer = getPreorderOffer(details.key, details.product.priceRsd, offerNow);
+  const offer = preferredPreorderOffer(details.key, details.product.priceRsd, offerNow);
   const isSoldOut = !isProductAvailable(details.product);
   const displayPrice = isSoldOut && offer.isOpen ? offer.fullPriceRsd : offer.regularPriceRsd;
 
@@ -157,7 +158,7 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
     return () => window.clearTimeout(timer);
   }, [offerNow]);
   // Keep existing preorder links working with the online deposit checkout.
-  useEffect(() => { if (isSoldOut && getPreorderOffer(details.key, details.product.priceRsd).isOpen && new URLSearchParams(window.location.search).get('preorder') === '1') window.location.replace(`/checkout?model=${details.key}&preorder=1`); }, [details.key, isSoldOut]);
+  useEffect(() => { const currentOffer = preferredPreorderOffer(details.key, details.product.priceRsd); if (isSoldOut && currentOffer.isOpen && new URLSearchParams(window.location.search).get('preorder') === '1') window.location.replace(`/checkout?model=${details.key}&preorder=1${currentOffer.deliveryMethod === 'pickup' ? '&delivery=pickup' : ''}`); }, [details.key, isSoldOut]);
   useEffect(() => { if (cartRestored) { try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch { /* keep in memory */ } } }, [cart, cartRestored]);
   useEffect(() => { if (!cartOpen) return; const old = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = old; }; }, [cartOpen]);
   useEffect(() => {
@@ -213,10 +214,11 @@ export function ProductPage({ productKey, initialLanguage = 'sr' }: { productKey
     window.location.assign(`/checkout?cart=${encodeURIComponent(parameter)}`);
   };
   const openPreorder = (source: string) => {
-    if (!getPreorderOffer(details.key, details.product.priceRsd).isOpen) { setOfferNow(Date.now()); return; }
+    const currentOffer = preferredPreorderOffer(details.key, details.product.priceRsd);
+    if (!currentOffer.isOpen) { setOfferNow(Date.now()); return; }
     trackEvent('preorder_click', { source, product: details.key });
     trackEvent('checkout_started', { source, product: details.key, purchaseType: 'preorder' });
-    window.location.assign(`/checkout?model=${details.key}&preorder=1`);
+    window.location.assign(`/checkout?model=${details.key}&preorder=1${currentOffer.deliveryMethod === 'pickup' ? '&delivery=pickup' : ''}`);
   };
   const checkout = () => {
     const parameter = cartEntries.map(({ product, quantity }) => `${product.key}:${quantity}`).join(',');

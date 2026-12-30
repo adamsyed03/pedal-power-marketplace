@@ -332,3 +332,24 @@ EN: The official form has not been verified. New preorder payments remain unavai
 RU: Официальная форма не подтверждена. Новые платежи по предзаказам недоступны до подтверждения документации.
 
 The compact checkout uses the corresponding shared launch-blocker sentence for missing shipping, balance-payment or return-cost rules; full draft pages retain the explicit TODO for lawyer review.
+# Confirmed collection, dispatch, delivery fee and balance payment facts
+
+These sentences are shared by product pages, checkout and saved-order results through `preorderKnownFacts`. Dynamic placeholders use the selected policy or the saved contract. Dispatch is never substituted for the latest receipt deadline. A pickup-only approved offer opens checkout with `delivery=pickup`; unresolved legal, balance-payment timing and shipping-payment timing gates stay active.
+
+| Meaning | sr | en | ru |
+| --- | --- | --- | --- |
+| Collection milestone | Spremno za lično preuzimanje od {pickupReadyDate}, uz unapred potvrđen termin. | Ready for collection from {pickupReadyDate}, by confirmed appointment. | Готов к самовывозу с {pickupReadyDate}, по предварительно согласованному времени. |
+| Dispatch milestone | Slanje kurirskom službom: {dispatchDate}. Datum slanja nije datum prijema pošiljke. | Courier dispatch: {dispatchDate}. Dispatch is separate from receipt of the parcel. | Отправка курьером: {dispatchDate}. Дата отправки отличается от даты получения посылки. |
+| Confirmed receipt deadline | Isporuka najkasnije do {latestDeliveryDate}. | Delivery no later than {latestDeliveryDate}. | Доставка не позднее {latestDeliveryDate}. |
+| Unconfirmed receipt deadline | Najkasniji datum prijema pošiljke još nije potvrđen. | The latest date of receipt has not yet been confirmed. | Крайняя дата получения посылки ещё не подтверждена. |
+| Known shipping price | Kurirska dostava na teritoriji Srbije: {shippingFeeRsd} RSD. | Courier delivery throughout Serbia: {shippingFeeRsd} RSD. | Курьерская доставка по Сербии: {shippingFeeRsd} RSD. |
+| Shipping paid now | Dostava se plaća uz avans. | Shipping is paid with the advance. | Доставка оплачивается вместе с авансом. |
+| Shipping paid later | Dostava se plaća uz ostatak cene. | Shipping is paid with the balance. | Доставка оплачивается вместе с остатком цены. |
+| Unconfirmed shipping timing | Trenutak plaćanja dostave još nije potvrđen. | The timing of the shipping payment has not yet been confirmed. | Момент оплаты доставки ещё не подтверждён. |
+| Balance bank details | Preostalih {balancePercent}% plaća se bankarskim prenosom u {currency}: {beneficiary}, {bankName}, račun {accountNumber}. | Pay the remaining {balancePercent}% by {currency} bank transfer to {beneficiary}, {bankName}, account {accountNumber}. | Оставшиеся {balancePercent}% оплачиваются банковским переводом в {currency}: {beneficiary}, {bankName}, счёт {accountNumber}. |
+| Unconfirmed balance instructions | Rok dospeća i instrukcije za povezivanje uplate sa porudžbinom još nisu potvrđeni. | The due date and instructions for matching the transfer to the order have not yet been confirmed. | Срок оплаты и инструкции для сопоставления перевода с заказом ещё не подтверждены. |
+| Form awaiting review | Obrazac — verzija čeka proveru | Withdrawal form — version awaiting verification | Форма отказа — версия ожидает проверки |
+
+Current confirmed values: collection ready from 1 February 2027 by appointment; courier dispatch 1 February 2027; courier shipping throughout Serbia 3,900 RSD; balance by RSD bank transfer to POGON MOBILITY DOO BEOGRAD, Banca Intesa, account 160-6000002510266-40. Seller: Temišvarska 25B, 11102 Beograd, Srbija; PIB 115472260; MB 22162721. The latest courier receipt date, balance due date/order-matching instructions and shipping-payment timing remain unconfirmed. The checkout does not take payment while required gates are unresolved.
+
+Additional Serbian checkout labels: “Cela Srbija · datum slanja i prijema prikazani su odvojeno”; “trenutak plaćanja čeka potvrdu”; “Trenutak plaćanja dostave još nije potvrđen; plaćanje je blokirano.” The final seller notice includes PIB and MB. Generated SEO delivery estimates of 1–3 working days apply only to goods in stock. Preorder structured data omits a transit-time estimate until an actual receipt deadline is confirmed.

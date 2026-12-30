@@ -201,7 +201,7 @@
   "crons": [
     {
       "path": "/api/admin/orders?action=retry&scheduled=1",
-      "schedule": "*/10 * * * *"
+      "schedule": "0 6 * * *"
     },
     {
       "path": "/api/finance/import?scheduled=1",

@@ -7,10 +7,13 @@ export function confirmedPreorderPolicy() {
   policy.seller.confirmed = true;
   policy.legalApproved = true;
   policy.withdrawalForm.verified = true;
-  for (const model of Object.values(policy.models)) model.deliveryConfirmed = true;
+  for (const model of Object.values(policy.models)) {
+    model.latestDeliveryDate = '2027-02-01'; // Synthetic actual receipt deadline for isolated tests.
+    model.deliveryConfirmed = true;
+  }
   const localized = (text) => ({ sr: text, en: text, ru: text });
-  policy.shipping = { confirmed: true, feeRsd: 3900, chargeWhen: 'balance', termsText: localized('Synthetic delivery terms: 3900 RSD due with the balance.') };
-  policy.balancePayment = { confirmed: true, when: 'Before delivery', how: 'Same checkout', termsText: localized('Synthetic balance payment terms.') };
+  policy.shipping = { ...policy.shipping, confirmed: true, feeRsd: 3900, chargeWhen: 'balance', chargeTimingConfirmed: true, termsText: localized('Synthetic delivery terms: 3900 RSD due with the balance.') };
+  policy.balancePayment = { ...policy.balancePayment, confirmed: true, when: 'Synthetic due time', timingConfirmed: true, termsText: localized('Synthetic balance payment terms.') };
   policy.returnCostRule = { confirmed: true, payer: 'seller', text: localized('Synthetic return-cost rule.') };
   return policy;
 }

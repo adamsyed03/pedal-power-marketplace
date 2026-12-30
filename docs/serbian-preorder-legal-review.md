@@ -1,26 +1,57 @@
 # DRAFT FOR LAWYER REVIEW — Pogon Serbian preorder customer text
 
-Generated from the implementation. This is an authored draft, not an official legal opinion or approval. New preorders remain blocked. Dynamic product, price, seller, shipping and promised-date values come from the accepted server snapshot. The planned 1 February 2027 date is unconfirmed and must not be presented as a promise.
+Generated from the implementation. This is an authored draft, not an official legal opinion or approval. New preorders remain blocked. Dynamic product, price, seller, shipping and promised-date values come from the accepted server snapshot. Pickup readiness and courier dispatch are confirmed for 1 February 2027. The latest courier receipt date remains unconfirmed; dispatch must not be described as receipt.
 
 ## Items requiring a decision
 
-- Confirm seller data, each model’s fixed latest delivery date, delivery charges and charge timing, the remaining 90% payment method/date, and the return-cost/collection rule.
-- Approve the Serbian text and translations, the privacy controller/processors/transfers/retention details, and the currently applicable official withdrawal form.
-- Assess the return-collection obligation for a bicycle under article 35 and sales channel facts.
-- Assess article 6 online price-list publication and implementing regulation 76/2026.
+- Confirm each model’s latest courier receipt date, when the 3,900 RSD shipping fee is collected, the remaining 90% bank-transfer deadline/reference, and the return address/cost/collection rule. Seller name/address/PIB/MB and Banca Intesa RSD account 160-6000002510266-40 were supplied by Pogon on 30 December 2026.
+- Review the Serbian text and translations, privacy controller/processors/transfers/retention details, and the currently applicable official withdrawal form. Lawyer approval is a project launch safeguard requested by Pogon, not asserted to be a statutory requirement to hire counsel.
+- Article 35 own-cost collection concerns qualifying off-premises contracts with goods delivered to the home when the contract was concluded and unsuitable for ordinary postal return; do not apply it automatically to every online bicycle sale.
+- Assess article 6 price-list publication and the current implementing regulation (76/2026 and later amendments, including reported 98/2026). Do not assume that exclusion from a narrower portal category removes the broad statutory obligation.
 - Verify previous-price evidence under Trade Act article 37 before enabling any reference-price or saving claim.
 - Confirm bank disclosures, permitted advance-payment instalments and any surcharge without changing the promised advance unnoticed.
-- Confirm the statutory conformity and complaints wording and relevant deadlines, including article 12 precontract information.
+- Confirm statutory conformity/complaints information and applicable deadlines. Standard-model preorders do not by themselves establish the customized-goods withdrawal exception; no blanket non-refundable advance clause is used.
 
 ## Reviewed official sources
 
-[Consumer Protection Act, Official Gazette RS 35/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/skupstina/zakon/2026/35/1/reg), [official Gazette PDF](https://slgl.pravno-informacioni-sistem.rs/api/prins/viewdoc?uuid=5e1627a4-81c0-452d-9f5c-d8c3ab84ddd1), [ministry withdrawal-form regulation and form dated 7 February 2022](https://must.gov.rs/extfile/sr/1802/Pravilnik%20o%20obliku%20i%20sadr%C5%BEini%20obrasca%20za%20odustanak%20od%20Ugovora%20zaklju%C4%8Denog%20na%20daljinu%20ili%20izvan%20poslovnih%20prostorija1.pdf), [online price-list regulation 76/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2026/76/3/reg).
+[Consumer Protection Act, Official Gazette RS 35/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/skupstina/zakon/2026/35/1/reg), [official Gazette PDF](https://slgl.pravno-informacioni-sistem.rs/api/prins/viewdoc?uuid=5e1627a4-81c0-452d-9f5c-d8c3ab84ddd1), [Ministry listing of the current withdrawal-form regulation 82/2026](https://must.gov.rs/tekst/sr/410/podzakonski-akti.php), [online price-list regulation 76/2026](https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2026/76/3/reg), [official price-list portal guidance](https://data.gov.rs/sr/posts/vodic-za-dostavljanje-i-objavljivanje-cenovnika-proizvoda-na-portalu-otvorenih-podataka-3/).
 
-The implementation follows the requested advance/refund safeguards. Continued applicability of the 2022 form is not assumed. The untouched official PDF is bundled locally; its verified flag remains false pending review. The law’s return-collection condition and its application to this bike and channel remain for counsel. This document does not certify legal compliance.
+The Ministry now lists regulation 82/2026 for the withdrawal form. The older 2022 PDF is retained unchanged for provenance; it is not approved as the current form. The verified flag remains false until the current official template is obtained and checked. Any separately generated Pogon draft is clearly marked and cannot satisfy that gate. This document does not certify legal compliance.
+
+## Separate printable withdrawal declaration — authored draft, not the official form
+
+File: public/legal/pogon-obrazac-za-odustanak-DRAFT.pdf. The current official-template gate remains closed. This additional draft is supplied for review and does not establish compliance with regulation 82/2026.
+
+RADNI NACRT - NIJE ZVANIČNI OBRAZAC
+Izjava o odustanku od ugovora
+Pogon | Prodaja na daljinu ili izvan poslovnih prostorija
+
+PODACI O TRGOVCU
+POGON MOBILITY DOO BEOGRAD
+Temišvarska 25B, 11102 Beograd, Srbija
+PIB: 115472260 | Matični broj: 22162721
+Telefon: +381 63 15 05 003 | E-pošta: pogonmobility@gmail.com
+Faks: podatak nije naveden
+
+IZJAVA I PODACI POTROŠAČA
+Ovim saopštavam trgovcu da odustajem od ugovora o kupovini niže navedene robe.
+Roba / model i broj porudžbine (ako je poznat): ______
+Datum zaključenja ugovora: ______
+Datum prijema robe (ako je primljena): ______
+Ime i prezime potrošača: ______
+Adresa potrošača: ______
+Razlog za odustanak: ______
+Nije obavezno: potrošač ne mora da navede razlog.
+Datum popunjavanja: ______
+Svojeručni potpis: ______
+Potpis se upisuje ako izjavu dostavljate poštom ili faksom.
+
+Izjavu možete poslati na pogonmobility@gmail.com ili poštom trgovcu na gornju adresu. Ovaj autorski nacrt nije potvrđena reprodukcija zvaničnog obrasca.
+Verzija: pogon-draft-2026-12-30-1 | Dodatak pravilnika 82/2026 još nije potvrđen.
 
 ## Srpski — accepted legal text
 
-Terms version: 2026-12-30-sr-preorder-draft-1; withdrawal version: 2026-12-30-withdrawal-draft-1
+Terms version: 2026-12-30-sr-preorder-draft-2; withdrawal version: 2026-12-30-withdrawal-draft-2
 
 ### Terms
 
@@ -44,6 +75,13 @@ Reklamacija se podnosi na kontakt prodavca naveden u sačuvanoj porudžbini, put
 
 Dokumentacija i fiskalni račun
 Posle potvrđenog plaćanja kupac dobija potvrdu porudžbine sa prihvaćenim uslovima, obaveštenjem o odustanku i obrascem za odustanak u PDF prilozima. Potvrda porudžbine i ovi PDF dokumenti nisu fiskalni račun. Saglasnost za dostavljanje fiskalnog računa elektronskom poštom je posebna, dobrovoljna i unapred neoznačena; bez saglasnosti porudžbina se označava za štampani račun. Marketinška saglasnost je odvojena i nije uslov kupovine.
+
+Potvrđeni podaci o prodavcu i uplati ostatka cene
+Prodavac je POGON MOBILITY DOO BEOGRAD, Temišvarska 25B, 11102 Beograd, Srbija; PIB 115472260; matični broj 22162721. Kontakt: pogonmobility@gmail.com, +381 63 15 05 003.
+Preostalih 90% cene bicikla plaća se bankarskim prenosom u RSD na račun prodavca 160-6000002510266-40 kod Banca Intesa. Rok uplate i podaci za povezivanje uplate sa porudžbinom navode se u prihvaćenom pregledu porudžbine; dok nisu potvrđeni, nova prednarudžbina nije dostupna. Kartični avans i bankarska uplata ostatka evidentiraju se odvojeno; potvrđen avans ne znači da je cela cena plaćena.
+Bicikl je spreman za lično preuzimanje 1. februara 2027. uz dogovor o terminu. Za kurirsku dostavu datum slanja je 1. februar 2027. Slanje kuriru nije prijem bicikla od strane kupca. Najkasniji datum prijema mora biti posebno potvrđen i prikazan pre kurirske prednarudžbine. Kurirska dostava na teritoriji Srbije košta 3.900 RSD; lično preuzimanje je besplatno. Trenutak plaćanja dostave mora biti potvrđen pre poručivanja.
+Avans nije izuzet od zakonskih prava na odustanak i povraćaj. Ako su avans i ostatak plaćeni različitim sredstvima, svaki deo vraća se istim sredstvom kojim je plaćen, u okviru primenjivog roka za povraćaj. Lično preuzimanje bicikla poručenog ugovorom na daljinu ne ukida pravo na odustanak.
+
 
 Valuta, plaćanje karticom i zaštita podataka
 Sve cene su sa uračunatim PDV-om i nema dodatnih ili skrivenih troškova. Prodavnica naplaćuje isključivo u RSD. Trošak dostave je zasebna, unapred prikazana stavka konačne specifikacije porudžbine.
@@ -91,7 +129,7 @@ Odustanak možete izjaviti i elektronskom poštom, poštom ili bilo kojom jasnom
 
 ## English — accepted legal text
 
-Terms version: 2026-12-30-sr-preorder-draft-1; withdrawal version: 2026-12-30-withdrawal-draft-1
+Terms version: 2026-12-30-sr-preorder-draft-2; withdrawal version: 2026-12-30-withdrawal-draft-2
 
 ### Terms
 
@@ -103,8 +141,11 @@ The buyer may withdraw without a reason from ordering until 14 days after receiv
 Statutory conformity rights remain fully available; complaints may be made to the seller by email or post and are recorded and handled within statutory deadlines. A commercial warranty does not replace statutory rights.
 After verified payment, the buyer receives order confirmation with accepted terms, withdrawal notice and withdrawal form as PDF attachments. These are not fiscal receipts. Email delivery of fiscal receipts needs separate optional consent; otherwise the order is flagged for a printed receipt. Marketing consent is separate and optional.
 
+Confirmed seller and balance payment
+POGON MOBILITY DOO BEOGRAD, Temišvarska 25B, 11102 Beograd, Serbia; PIB 115472260; company number 22162721. Contact: pogonmobility@gmail.com, +381 63 15 05 003. Pay the remaining 90% by RSD bank transfer to the seller at Banca Intesa, account 160-6000002510266-40. The payment deadline and order-matching instructions must be confirmed and included in the accepted summary before new orders open. A verified card advance does not mean the full price has been paid. Pickup is available from 1 February 2027 by appointment; courier dispatch is on 1 February 2027. Dispatch is separate from receipt by the buyer: a latest receipt date must be confirmed before courier preorders open. Serbia-wide courier shipping costs 3,900 RSD; pickup is free. Shipping payment timing remains to be confirmed before ordering. Statutory withdrawal and refund rights apply to the advance. When payments use different methods, each part is refunded by its original method within the applicable deadline. Collecting an online-ordered bicycle does not remove distance-contract withdrawal rights.
+
 Currency and cards
-All charges are in RSD, including VAT. Your card issuer or network may convert another account currency at its own rate, which Pogon does not know at payment time. Eligible Banca Intesa cards may offer instalments on the bank page; the bank displays the exact amount and any increase before confirmation. Card data is entered on the bank page. Refunds use the original payment method through Banca Intesa/NestPay, within the deadlines stated above.
+All charges are in RSD, including VAT. Your card issuer or network may convert another account currency at its own rate, which Pogon does not know at payment time. Eligible Banca Intesa cards may offer instalments on the bank page; the bank displays the exact amount and any increase before confirmation. Card data is entered on the bank page. Card payments are refunded through Banca Intesa/NestPay to the original payment method, within the deadlines stated above.
 
 SRPSKI TEKST / SERBIAN TEXT
 
@@ -128,6 +169,13 @@ Reklamacija se podnosi na kontakt prodavca naveden u sačuvanoj porudžbini, put
 
 Dokumentacija i fiskalni račun
 Posle potvrđenog plaćanja kupac dobija potvrdu porudžbine sa prihvaćenim uslovima, obaveštenjem o odustanku i obrascem za odustanak u PDF prilozima. Potvrda porudžbine i ovi PDF dokumenti nisu fiskalni račun. Saglasnost za dostavljanje fiskalnog računa elektronskom poštom je posebna, dobrovoljna i unapred neoznačena; bez saglasnosti porudžbina se označava za štampani račun. Marketinška saglasnost je odvojena i nije uslov kupovine.
+
+Potvrđeni podaci o prodavcu i uplati ostatka cene
+Prodavac je POGON MOBILITY DOO BEOGRAD, Temišvarska 25B, 11102 Beograd, Srbija; PIB 115472260; matični broj 22162721. Kontakt: pogonmobility@gmail.com, +381 63 15 05 003.
+Preostalih 90% cene bicikla plaća se bankarskim prenosom u RSD na račun prodavca 160-6000002510266-40 kod Banca Intesa. Rok uplate i podaci za povezivanje uplate sa porudžbinom navode se u prihvaćenom pregledu porudžbine; dok nisu potvrđeni, nova prednarudžbina nije dostupna. Kartični avans i bankarska uplata ostatka evidentiraju se odvojeno; potvrđen avans ne znači da je cela cena plaćena.
+Bicikl je spreman za lično preuzimanje 1. februara 2027. uz dogovor o terminu. Za kurirsku dostavu datum slanja je 1. februar 2027. Slanje kuriru nije prijem bicikla od strane kupca. Najkasniji datum prijema mora biti posebno potvrđen i prikazan pre kurirske prednarudžbine. Kurirska dostava na teritoriji Srbije košta 3.900 RSD; lično preuzimanje je besplatno. Trenutak plaćanja dostave mora biti potvrđen pre poručivanja.
+Avans nije izuzet od zakonskih prava na odustanak i povraćaj. Ako su avans i ostatak plaćeni različitim sredstvima, svaki deo vraća se istim sredstvom kojim je plaćen, u okviru primenjivog roka za povraćaj. Lično preuzimanje bicikla poručenog ugovorom na daljinu ne ukida pravo na odustanak.
+
 
 Valuta, plaćanje karticom i zaštita podataka
 Sve cene su sa uračunatim PDV-om i nema dodatnih ili skrivenih troškova. Prodavnica naplaćuje isključivo u RSD. Trošak dostave je zasebna, unapred prikazana stavka konačne specifikacije porudžbine.
@@ -179,7 +227,7 @@ You may also withdraw by email, post or any clear statement. The online form is 
 
 ## Русский — accepted legal text
 
-Terms version: 2026-12-30-sr-preorder-draft-1; withdrawal version: 2026-12-30-withdrawal-draft-1
+Terms version: 2026-12-30-sr-preorder-draft-2; withdrawal version: 2026-12-30-withdrawal-draft-2
 
 ### Terms
 
@@ -191,8 +239,11 @@ Terms version: 2026-12-30-sr-preorder-draft-1; withdrawal version: 2026-12-30-wi
 Законные права в связи с несоответствием товара сохраняются полностью. Претензия направляется продавцу по электронной или обычной почте, регистрируется и рассматривается в законные сроки. Коммерческая гарантия не заменяет законных прав.
 После подтверждённой оплаты направляется подтверждение заказа с принятыми условиями, уведомлением и формой отказа в PDF. Это не фискальный чек. Доставка фискального чека по электронной почте требует отдельного добровольного согласия; иначе заказ помечается для печатного чека. Маркетинговое согласие отдельное и необязательное.
 
+Подтверждённые данные продавца и оплата остатка
+POGON MOBILITY DOO BEOGRAD, Temišvarska 25B, 11102 Beograd, Srbija; PIB 115472260; регистрационный номер 22162721. Контакт: pogonmobility@gmail.com, +381 63 15 05 003. Оставшиеся 90% оплачиваются банковским переводом в RSD на счёт продавца 160-6000002510266-40 в Banca Intesa. Срок оплаты и данные для сопоставления перевода с заказом должны быть подтверждены и включены в принятый обзор заказа до открытия предзаказов. Подтверждённый аванс по карте не означает оплаты полной цены. Велосипед готов к самовывозу с 1 февраля 2027 года по согласованию времени; отправка курьером — 1 февраля 2027 года. Отправка отличается от получения покупателем: крайний срок получения должен быть отдельно подтверждён до открытия курьерских предзаказов. Курьерская доставка по Сербии стоит 3 900 RSD; самовывоз бесплатный. Момент оплаты доставки ещё должен быть подтверждён до заказа. К авансу применяются законные права на отказ и возврат. При разных способах оплаты каждая часть возвращается исходным способом в установленный срок. Самовывоз велосипеда, заказанного дистанционно, не отменяет право на отказ от дистанционного договора.
+
 Валюта и карты
-Все платежи производятся в RSD с НДС. Банк или платёжная система может конвертировать валюту счёта по своему курсу, который Pogon не знает в момент оплаты. Для соответствующих карт Banca Intesa рассрочка выбирается на странице банка; банк показывает точную сумму и возможное увеличение до подтверждения. Данные карты вводятся на странице банка. Возврат производится исходным способом оплаты через Banca Intesa/NestPay в указанные сроки.
+Все платежи производятся в RSD с НДС. Банк или платёжная система может конвертировать валюту счёта по своему курсу, который Pogon не знает в момент оплаты. Для соответствующих карт Banca Intesa рассрочка выбирается на странице банка; банк показывает точную сумму и возможное увеличение до подтверждения. Данные карты вводятся на странице банка. Оплата картой возвращается через Banca Intesa/NestPay исходным способом оплаты в указанные сроки.
 
 SRPSKI TEKST / SERBIAN TEXT
 
@@ -216,6 +267,13 @@ Reklamacija se podnosi na kontakt prodavca naveden u sačuvanoj porudžbini, put
 
 Dokumentacija i fiskalni račun
 Posle potvrđenog plaćanja kupac dobija potvrdu porudžbine sa prihvaćenim uslovima, obaveštenjem o odustanku i obrascem za odustanak u PDF prilozima. Potvrda porudžbine i ovi PDF dokumenti nisu fiskalni račun. Saglasnost za dostavljanje fiskalnog računa elektronskom poštom je posebna, dobrovoljna i unapred neoznačena; bez saglasnosti porudžbina se označava za štampani račun. Marketinška saglasnost je odvojena i nije uslov kupovine.
+
+Potvrđeni podaci o prodavcu i uplati ostatka cene
+Prodavac je POGON MOBILITY DOO BEOGRAD, Temišvarska 25B, 11102 Beograd, Srbija; PIB 115472260; matični broj 22162721. Kontakt: pogonmobility@gmail.com, +381 63 15 05 003.
+Preostalih 90% cene bicikla plaća se bankarskim prenosom u RSD na račun prodavca 160-6000002510266-40 kod Banca Intesa. Rok uplate i podaci za povezivanje uplate sa porudžbinom navode se u prihvaćenom pregledu porudžbine; dok nisu potvrđeni, nova prednarudžbina nije dostupna. Kartični avans i bankarska uplata ostatka evidentiraju se odvojeno; potvrđen avans ne znači da je cela cena plaćena.
+Bicikl je spreman za lično preuzimanje 1. februara 2027. uz dogovor o terminu. Za kurirsku dostavu datum slanja je 1. februar 2027. Slanje kuriru nije prijem bicikla od strane kupca. Najkasniji datum prijema mora biti posebno potvrđen i prikazan pre kurirske prednarudžbine. Kurirska dostava na teritoriji Srbije košta 3.900 RSD; lično preuzimanje je besplatno. Trenutak plaćanja dostave mora biti potvrđen pre poručivanja.
+Avans nije izuzet od zakonskih prava na odustanak i povraćaj. Ako su avans i ostatak plaćeni različitim sredstvima, svaki deo vraća se istim sredstvom kojim je plaćen, u okviru primenjivog roka za povraćaj. Lično preuzimanje bicikla poručenog ugovorom na daljinu ne ukida pravo na odustanak.
+
 
 Valuta, plaćanje karticom i zaštita podataka
 Sve cene su sa uračunatim PDV-om i nema dodatnih ili skrivenih troškova. Prodavnica naplaćuje isključivo u RSD. Trošak dostave je zasebna, unapred prikazana stavka konačne specifikacije porudžbine.
@@ -621,6 +679,28 @@ EN: The official form has not been verified. New preorder payments remain unavai
 RU: Официальная форма не подтверждена. Новые платежи по предзаказам недоступны до подтверждения документации.
 
 The compact checkout uses the corresponding shared launch-blocker sentence for missing shipping, balance-payment or return-cost rules; full draft pages retain the explicit TODO for lawyer review.
+# Confirmed collection, dispatch, delivery fee and balance payment facts
+
+These sentences are shared by product pages, checkout and saved-order results through `preorderKnownFacts`. Dynamic placeholders use the selected policy or the saved contract. Dispatch is never substituted for the latest receipt deadline. A pickup-only approved offer opens checkout with `delivery=pickup`; unresolved legal, balance-payment timing and shipping-payment timing gates stay active.
+
+| Meaning | sr | en | ru |
+| --- | --- | --- | --- |
+| Collection milestone | Spremno za lično preuzimanje od {pickupReadyDate}, uz unapred potvrđen termin. | Ready for collection from {pickupReadyDate}, by confirmed appointment. | Готов к самовывозу с {pickupReadyDate}, по предварительно согласованному времени. |
+| Dispatch milestone | Slanje kurirskom službom: {dispatchDate}. Datum slanja nije datum prijema pošiljke. | Courier dispatch: {dispatchDate}. Dispatch is separate from receipt of the parcel. | Отправка курьером: {dispatchDate}. Дата отправки отличается от даты получения посылки. |
+| Confirmed receipt deadline | Isporuka najkasnije do {latestDeliveryDate}. | Delivery no later than {latestDeliveryDate}. | Доставка не позднее {latestDeliveryDate}. |
+| Unconfirmed receipt deadline | Najkasniji datum prijema pošiljke još nije potvrđen. | The latest date of receipt has not yet been confirmed. | Крайняя дата получения посылки ещё не подтверждена. |
+| Known shipping price | Kurirska dostava na teritoriji Srbije: {shippingFeeRsd} RSD. | Courier delivery throughout Serbia: {shippingFeeRsd} RSD. | Курьерская доставка по Сербии: {shippingFeeRsd} RSD. |
+| Shipping paid now | Dostava se plaća uz avans. | Shipping is paid with the advance. | Доставка оплачивается вместе с авансом. |
+| Shipping paid later | Dostava se plaća uz ostatak cene. | Shipping is paid with the balance. | Доставка оплачивается вместе с остатком цены. |
+| Unconfirmed shipping timing | Trenutak plaćanja dostave još nije potvrđen. | The timing of the shipping payment has not yet been confirmed. | Момент оплаты доставки ещё не подтверждён. |
+| Balance bank details | Preostalih {balancePercent}% plaća se bankarskim prenosom u {currency}: {beneficiary}, {bankName}, račun {accountNumber}. | Pay the remaining {balancePercent}% by {currency} bank transfer to {beneficiary}, {bankName}, account {accountNumber}. | Оставшиеся {balancePercent}% оплачиваются банковским переводом в {currency}: {beneficiary}, {bankName}, счёт {accountNumber}. |
+| Unconfirmed balance instructions | Rok dospeća i instrukcije za povezivanje uplate sa porudžbinom još nisu potvrđeni. | The due date and instructions for matching the transfer to the order have not yet been confirmed. | Срок оплаты и инструкции для сопоставления перевода с заказом ещё не подтверждены. |
+| Form awaiting review | Obrazac — verzija čeka proveru | Withdrawal form — version awaiting verification | Форма отказа — версия ожидает проверки |
+
+Current confirmed values: collection ready from 1 February 2027 by appointment; courier dispatch 1 February 2027; courier shipping throughout Serbia 3,900 RSD; balance by RSD bank transfer to POGON MOBILITY DOO BEOGRAD, Banca Intesa, account 160-6000002510266-40. Seller: Temišvarska 25B, 11102 Beograd, Srbija; PIB 115472260; MB 22162721. The latest courier receipt date, balance due date/order-matching instructions and shipping-payment timing remain unconfirmed. The checkout does not take payment while required gates are unresolved.
+
+Additional Serbian checkout labels: “Cela Srbija · datum slanja i prijema prikazani su odvojeno”; “trenutak plaćanja čeka potvrdu”; “Trenutak plaćanja dostave još nije potvrđen; plaćanje je blokirano.” The final seller notice includes PIB and MB. Generated SEO delivery estimates of 1–3 working days apply only to goods in stock. Preorder structured data omits a transit-time estimate until an actual receipt deadline is confirmed.
+
 
 ## Complete currently rendered Serbian legal pages (including retained text)
 
@@ -632,9 +712,9 @@ These are included so counsel can review surrounding site copy as well as the ne
 
 ### Uslovi kupovine i dostave
 
-### POGON MOBILITY DOO
+### POGON MOBILITY DOO BEOGRAD
 
-Temišvarska 25B, Beograd · PIB 115472260 · MB 22162721
+Temišvarska 25B, 11102 Beograd, Srbija · PIB 115472260 · MB 22162721
 
 Nespecijalizovana trgovina na veliko (4690) · [ridepogon.com](https://ridepogon.com)
 
@@ -675,6 +755,12 @@ Reklamacija se podnosi na kontakt prodavca naveden u sačuvanoj porudžbini, put
 Dokumentacija i fiskalni račun
 Posle potvrđenog plaćanja kupac dobija potvrdu porudžbine sa prihvaćenim uslovima, obaveštenjem o odustanku i obrascem za odustanak u PDF prilozima. Potvrda porudžbine i ovi PDF dokumenti nisu fiskalni račun. Saglasnost za dostavljanje fiskalnog računa elektronskom poštom je posebna, dobrovoljna i unapred neoznačena; bez saglasnosti porudžbina se označava za štampani račun. Marketinška saglasnost je odvojena i nije uslov kupovine.
 
+Potvrđeni podaci o prodavcu i uplati ostatka cene
+Prodavac je POGON MOBILITY DOO BEOGRAD, Temišvarska 25B, 11102 Beograd, Srbija; PIB 115472260; matični broj 22162721. Kontakt: pogonmobility@gmail.com, +381 63 15 05 003.
+Preostalih 90% cene bicikla plaća se bankarskim prenosom u RSD na račun prodavca 160-6000002510266-40 kod Banca Intesa. Rok uplate i podaci za povezivanje uplate sa porudžbinom navode se u prihvaćenom pregledu porudžbine; dok nisu potvrđeni, nova prednarudžbina nije dostupna. Kartični avans i bankarska uplata ostatka evidentiraju se odvojeno; potvrđen avans ne znači da je cela cena plaćena.
+Bicikl je spreman za lično preuzimanje 1. februara 2027. uz dogovor o terminu. Za kurirsku dostavu datum slanja je 1. februar 2027. Slanje kuriru nije prijem bicikla od strane kupca. Najkasniji datum prijema mora biti posebno potvrđen i prikazan pre kurirske prednarudžbine. Kurirska dostava na teritoriji Srbije košta 3.900 RSD; lično preuzimanje je besplatno. Trenutak plaćanja dostave mora biti potvrđen pre poručivanja.
+Avans nije izuzet od zakonskih prava na odustanak i povraćaj. Ako su avans i ostatak plaćeni različitim sredstvima, svaki deo vraća se istim sredstvom kojim je plaćen, u okviru primenjivog roka za povraćaj. Lično preuzimanje bicikla poručenog ugovorom na daljinu ne ukida pravo na odustanak.
+
 Valuta, plaćanje karticom i zaštita podataka
 Sve cene su sa uračunatim PDV-om i nema dodatnih ili skrivenih troškova. Prodavnica naplaćuje isključivo u RSD. Trošak dostave je zasebna, unapred prikazana stavka konačne specifikacije porudžbine.
 Sva plaćanja izvršavaju se u lokalnoj valuti Republike Srbije — dinarima (RSD). Ako je platna kartica vezana za račun u drugoj valuti, banka izdavalac ili kartična organizacija može izvršiti konverziju po svom kursu, koji Pogonu nije poznat u trenutku transakcije. Zbog toga iznos zaduženja u valuti računa kartice može neznatno odstupati od cene iskazane u RSD.
@@ -709,7 +795,7 @@ TODO ZA POTVRDU PRE OTVARANJA PRETNARUDŽBINA: ko snosi neposredni trošak vrać
 
 Za obradu prednarudžbine čuvamo kontakt i adresu, proizvod i iznose, prihvaćenu verziju uslova i obaveštenja, obe saglasnosti, jezik i vreme prihvatanja, obećani datum isporuke, status plaćanja, evidenciju dostavljanja dokumentacije i fiskalnih zadataka. Kod odustanka čuvamo broj porudžbine, elektronsku adresu, izjavu, vreme prijema, rok i evidenciju postupanja. Za sprečavanje zloupotrebe čuva se kratkotrajni pseudonimizovani sažetak adrese mrežnog zahteva, bez sirove IP adrese. Podaci se obrađuju radi zaključenja i izvršenja ugovora, zakonskih obaveza i zaštite od zloupotrebe; saglasnost za elektronsku dostavu fiskalnog računa je odvojena od marketinga. Podaci o kartici ne čuvaju se u ovom sistemu. Pristup evidenciji imaju ovlašćena lica i pružaoci hostinga, obrade plaćanja i dostave elektronske pošte prema ugovorenoj ulozi. TODO PRE OTVARANJA: potvrditi rukovaoca, obrađivače i prenose podataka, rokove čuvanja po kategorijama, kontakt za prava lica i primenjivu informaciju o prigovoru Povereniku. Zaštita ličnih podataka i pristup zakonskim pravima ne zavise od marketinške saglasnosti.
 
-### Zvanični obrazac za odustanak
+### Obrazac — verzija čeka proveru
 
 Zvanični obrazac nije potvrđen. Nova plaćanja prednarudžbina nisu dostupna dok dokumentacija ne bude potvrđena.
 
@@ -749,7 +835,7 @@ Sve uplaćeno vraća se bez odlaganja, najkasnije 14 dana od prijema odustanka, 
 
 TODO ZA POTVRDU PRE OTVARANJA PRETNARUDŽBINA: ko snosi neposredni trošak vraćanja, iznos ili način obračuna i da li prodavac preuzima bicikl o svom trošku. Prava kod nesaobraznosti se ne ograničavaju.
 
-### Zvanični obrazac za odustanak
+### Obrazac — verzija čeka proveru
 
 Zvanični obrazac nije potvrđen. Nova plaćanja prednarudžbina nisu dostupna dok dokumentacija ne bude potvrđena.
 
@@ -877,7 +963,7 @@ Dodatna autentifikacija može biti zatražena u sigurnom toku banke i kartičnog
 
 ### Podaci o trgovcu i kupovini
 
-TrgovacPogon Mobility d.o.o.
+TrgovacPOGON MOBILITY DOO BEOGRAD
 
 PIB115472260
 
@@ -885,7 +971,7 @@ Matični broj22162721
 
 Delatnost i šifraNespecijalizovana trgovina na veliko (4690)
 
-Registrovano sedišteTemišvarska 25B, Beograd
+Registrovano sedišteTemišvarska 25B, 11102 Beograd, Srbija
 
 Webridepogon.com
 

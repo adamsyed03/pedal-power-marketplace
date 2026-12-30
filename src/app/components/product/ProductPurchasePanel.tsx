@@ -3,11 +3,13 @@ import { ArrowRight, CalendarCheck, ChevronDown, CreditCard, LockKeyhole, Messag
 import { formatRsd, products, type Product, type ProductKey } from '../../../lib/products';
 import { localize, type ProductDetails, type SiteLanguage } from '../../../lib/productDetails';
 import { productNameFor } from '../../../lib/productNames';
-import { getPreorderOffer, preorderDeadlineLabel } from '../../../lib/preorder.mjs';
+import { preorderDeadlineLabel } from '../../../lib/preorder.mjs';
+import { preferredPreorderOffer } from '../../../lib/preorder-display.mjs';
 import { preorderBlockerMessage } from '../../../lib/preorder-policy.mjs';
 import { formatProductRating, productRatings, productReviews } from '../../../lib/productReviews';
 import { ProductRatingStars } from './ProductRatingStars';
 import { ProductSpecificationsDropdown } from './ProductSpecificationsDropdown';
+import { PreorderKnownFacts } from '../PreorderKnownFacts';
 
 type ProductPurchasePanelProps = {
   details: ProductDetails;
@@ -27,7 +29,7 @@ const copy = {
     secure: 'Sigurno kartično plaćanje preko Banca Intesa', test: 'Zakaži test vožnju', whatsapp: 'Imaš pitanje?',
     warranty: '2 godine garancije', service: 'Servis i podrška', equipment: 'Dodaj opremu', accessories: 'Sva oprema',
     accessoriesNote: 'Opremu možeš poručiti zasebno ili dogovoriti sa našim timom.', installments: 'Plaćanje do 12 rata za Banca Intesa kartice.',
-    steps: ['Uplati 10% i rezerviši model', 'Potvrđujemo detalje isporuke', 'Dogovaramo preostalih 90%'],
+    steps: ['Uplati 10% i rezerviši model', 'Preuzimanje ili kurirska dostava', 'Preostalih 90% bankarskim prenosom'],
   },
   en: {
     available: 'Open for preorders', reviews: 'customer reviews', fullPrice: 'Full bike price', vat: 'VAT included',
@@ -36,7 +38,7 @@ const copy = {
     secure: 'Secure card payment through Banca Intesa', test: 'Book a test ride', whatsapp: 'Have a question?',
     warranty: '2-year warranty', service: 'Service and support', equipment: 'Add accessories', accessories: 'All accessories',
     accessoriesNote: 'Order accessories separately or arrange them with our team.', installments: 'Up to 12 instalments for Banca Intesa cards.',
-    steps: ['Pay 10% to reserve your model', 'We confirm the delivery details', 'Arrange the remaining 90%'],
+    steps: ['Pay 10% to reserve your model', 'Collection or courier delivery', 'Pay the remaining 90% by bank transfer'],
   },
   ru: {
     available: 'Предзаказ открыт', reviews: 'отзывов покупателей', fullPrice: 'Полная цена велосипеда', vat: 'НДС включён',
@@ -45,7 +47,7 @@ const copy = {
     secure: 'Безопасная оплата картой через Banca Intesa', test: 'Записаться на тест-драйв', whatsapp: 'Есть вопрос?',
     warranty: 'Гарантия 2 года', service: 'Сервис и поддержка', equipment: 'Добавить аксессуары', accessories: 'Все аксессуары',
     accessoriesNote: 'Аксессуары можно заказать отдельно или обсудить с нашей командой.', installments: 'До 12 платежей для карт Banca Intesa.',
-    steps: ['Внеси 10% и забронируй модель', 'Мы уточним детали доставки', 'Согласуем оставшиеся 90%'],
+    steps: ['Внеси 10% и забронируй модель', 'Самовывоз или курьерская доставка', 'Оставшиеся 90% банковским переводом'],
   },
 };
 
@@ -63,7 +65,7 @@ const formatWholeRsd = (amount: number) => `${new Intl.NumberFormat('sr-RS', { m
 
 export function ProductPurchasePanel({ details, language, onBuyNow, onPreorder, onTestRide, purchasePanelRef, now }: ProductPurchasePanelProps) {
   const t = { ...copy[language], ...offerCopy[language] };
-  const offer = getPreorderOffer(details.key, details.product.priceRsd, now);
+  const offer = preferredPreorderOffer(details.key, details.product.priceRsd, now);
   const isSoldOut = details.product.available === false;
   const rating = productRatings[details.key];
   const [selectedAccessoryKeys, setSelectedAccessoryKeys] = useState<ProductKey[]>([]);
@@ -90,6 +92,7 @@ export function ProductPurchasePanel({ details, language, onBuyNow, onPreorder, 
           <div className="border-t border-black">
             <div className="flex items-baseline justify-between gap-4 border-b border-black/10 py-4"><span className={label}>{t.fullPrice}</span><span className="text-right">{offer.isOpen && offer.canAdvertiseDiscount && offer.discountPercent > 0 ? <del className="mr-2 text-xs text-black/40">{formatWholeRsd(offer.regularPriceRsd)}</del> : null}<span className="text-sm font-medium tabular-nums text-black">{formatWholeRsd(offer.isOpen ? offer.fullPriceRsd : offer.regularPriceRsd)}</span><span className="block text-[0.6rem] text-black/45">{t.vat}</span></span></div>
             <p className="mt-3 text-[0.62rem] uppercase tracking-[0.12em] text-black/55">{t.until} {preorderDeadlineLabel(language)} (CET)</p>
+            <PreorderKnownFacts facts={offer.policy} language={language} className="mt-4 text-[0.7rem] leading-relaxed text-black/60" />
             {offer.isOpen ? <>
             <p className="mt-6 text-[0.95rem] font-light tracking-[-0.01em] text-black/75">{t.intro}</p>
             <div className="mt-4 grid grid-cols-[1.25fr_1fr] gap-6">

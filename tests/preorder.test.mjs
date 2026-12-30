@@ -218,7 +218,7 @@ test('new checkout is blocked while legacy deposit APIs retain their original am
     };
     const blocked = await invoke(create, baseInput, 'POST', undefined, 'new-order-policy-blocked');
     assert.equal(blocked.statusCode, 503);
-    assert.ok(blocked.body.blockers.includes('DELIVERY_DATE_UNCONFIRMED'));
+    assert.ok(blocked.body.blockers.includes('DELIVERY_DATE_MISSING'));
     assert.equal(inserts, 0);
     assert.equal(captchaCalls, 0);
     const created = await invoke(create, baseInput);

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { calculatePreorderTotal, PRODUCTS } from '../api/_lib/catalog.mjs';
 import { getPreorderOffer } from '../src/lib/preorder.mjs';
 import { belgradeCalendarDate, getPreorderPolicy, PREORDER_POLICY } from '../src/lib/preorder-policy.mjs';
@@ -30,9 +31,13 @@ test('planned dates and unresolved business/legal facts fail closed in the share
   for (const key of ['cargo', 'core', 'glide']) {
     const policy = getPreorderPolicy(key, NOW);
     assert.equal(policy.allowed, false);
-    assert.equal(policy.latestDeliveryDate, '2027-02-01');
+    assert.equal(policy.latestDeliveryDate, null);
     assert.equal(policy.deliveryConfirmed, false);
-    for (const blocker of ['DELIVERY_DATE_UNCONFIRMED', 'SELLER_UNCONFIRMED', 'LEGAL_REVIEW_REQUIRED', 'WITHDRAWAL_FORM_UNVERIFIED', 'SHIPPING_UNCONFIRMED', 'BALANCE_PAYMENT_UNCONFIRMED', 'RETURN_COST_UNCONFIRMED']) assert.ok(policy.blockers.includes(blocker), blocker);
+    for (const blocker of ['DELIVERY_DATE_MISSING', 'LEGAL_REVIEW_REQUIRED', 'WITHDRAWAL_FORM_UNVERIFIED', 'SHIPPING_UNCONFIRMED', 'BALANCE_PAYMENT_UNCONFIRMED', 'RETURN_COST_UNCONFIRMED']) assert.ok(policy.blockers.includes(blocker), blocker);
+    assert.equal(policy.fulfillment.pickupReadyDate, '2027-02-01');
+    assert.equal(policy.fulfillment.pickupReadyConfirmed, true);
+    assert.equal(policy.fulfillment.dispatchDate, '2027-02-01');
+    assert.equal(policy.fulfillment.dispatchConfirmed, true);
     assert.equal(getPreorderOffer(key, PRODUCTS[key].unitPriceRsd, NOW).isOpen, false);
     assert.throws(() => calculatePreorderTotal([{ product: key, quantity: 1 }], NOW, { input: input() }), /PREORDER_POLICY_BLOCKED/);
   }
@@ -96,7 +101,7 @@ test('new contracts remain unchanged after config edits and survive JSONB object
   policy.shipping.feeRsd = 0;
   policy.returnCostRule.payer = 'customer';
   assert.equal(JSON.stringify(saved), before);
-  assert.equal(getPreorderContract(saved).seller.address, 'Temišvarska 25B, Beograd');
+  assert.equal(getPreorderContract(saved).seller.address, 'Temišvarska 25B, 11102 Beograd, Srbija');
   const reorder = (value) => Array.isArray(value) ? value.map(reorder) : value && typeof value === 'object'
     ? Object.fromEntries(Object.entries(value).reverse().map(([key, item]) => [key, reorder(item)])) : value;
   assert.equal(getPreorderContract(reorder(saved)).integrityHash, getPreorderContract(saved).integrityHash);
@@ -111,8 +116,10 @@ test('current launch gates and the saved promised date block bank initiation but
   assert.throws(() => assertPreorderPaymentOpen(saved, NOW), /PREORDER_POLICY_BLOCKED/);
   assert.doesNotThrow(() => assertPreorderPaymentOpen(saved, NOW, policy));
   policy.models.core.latestDeliveryDate = '2026-12-31';
+  policy.models.core.fulfillment.dispatchDate = '2026-12-30'; // Synthetic chronology for the expired-promise case.
   const earlierPromise = order({}, policy);
   policy.models.core.latestDeliveryDate = '2027-02-01';
+  policy.models.core.fulfillment.dispatchDate = '2027-02-01';
   assert.throws(() => assertPreorderPaymentOpen(earlierPromise, '2027-01-01T00:00:00Z', policy), /PREORDER_DELIVERY_DATE_PAST/);
   assert.equal(callbackAmountMatchesOrder({ amount: String(saved.total_rsd) }, saved), true);
 });
@@ -193,4 +200,122 @@ test('optional displayed quote echoes must match the server delivery promise, po
     assert.throws(() => input(malformed), /INVALID_PREORDER_QUOTE/);
   }
   assert.doesNotThrow(() => order({}, policy), 'Older clients may omit the new echoes.');
+});
+
+test('confirmed pickup readiness and dispatch never become an unconfirmed courier receipt promise', () => {
+  const actualCourier = getPreorderPolicy('core', NOW);
+  const actualPickup = getPreorderPolicy('core', NOW, PREORDER_POLICY, 'pickup');
+  assert.equal(actualCourier.promisedDate, null);
+  assert.ok(actualCourier.blockers.includes('DELIVERY_DATE_MISSING'));
+  assert.equal(actualPickup.promisedDate, '2027-02-01');
+  assert.equal(actualPickup.promisedDateConfirmed, true);
+  assert.equal(actualPickup.promisedDateKind, 'pickup_ready');
+  assert.equal(actualPickup.latestDeliveryDate, null);
+  assert.ok(!actualPickup.blockers.some((code) => /^(DELIVERY|PICKUP)_DATE/.test(code)));
+  assert.equal(actualPickup.allowed, false, 'Unanswered payment timing and legal gates remain closed.');
+  const policy = confirmedPreorderPolicy();
+  policy.models.core.latestDeliveryDate = null;
+  policy.models.core.deliveryConfirmed = false;
+  assert.equal(getPreorderOffer('core', PRODUCTS.core.unitPriceRsd, NOW, policy, 'pickup').isOpen, true);
+  assert.equal(getPreorderOffer('core', PRODUCTS.core.unitPriceRsd, NOW, policy, 'courier').isOpen, false);
+  const pickup = order({ deliveryMethod: 'pickup', promisedDeliveryDate: '2027-02-01' }, policy);
+  const summary = orderPaymentSummary(pickup);
+  assert.equal(summary.promisedDateKind, 'pickup_ready');
+  assert.equal(summary.promisedDeliveryDate, '2027-02-01');
+  assert.equal(summary.latestDeliveryDate, null);
+  assert.equal(summary.contract.fulfillment.dispatchDate, '2027-02-01');
+  assert.equal(summary.shippingFeeRsd, 0);
+  assert.throws(() => order({ deliveryMethod: 'courier', promisedDeliveryDate: '2027-02-01' }, policy), /PREORDER_POLICY_BLOCKED/);
+});
+
+test('a courier receipt promise cannot precede its confirmed dispatch date', () => {
+  const policy = confirmedPreorderPolicy();
+  policy.models.core.latestDeliveryDate = '2027-01-31';
+  assert.ok(getPreorderPolicy('core', NOW, policy).blockers.includes('INVALID_POLICY'));
+  assert.throws(() => order({}, policy), /PREORDER_POLICY_BLOCKED/);
+  policy.models.core.latestDeliveryDate = '2027-02-01';
+  assert.doesNotThrow(() => order({}, policy));
+});
+
+test('confirmed seller and bank details do not invent a balance deadline or delivery-fee collection time', () => {
+  assert.equal(PREORDER_POLICY.seller.legalName, 'POGON MOBILITY DOO BEOGRAD');
+  assert.equal(PREORDER_POLICY.seller.address, 'Temišvarska 25B, 11102 Beograd, Srbija');
+  assert.equal(PREORDER_POLICY.seller.confirmed, true);
+  assert.equal(PREORDER_POLICY.shipping.feeRsd, 3900);
+  assert.equal(PREORDER_POLICY.shipping.feeConfirmed, true);
+  assert.equal(PREORDER_POLICY.shipping.coverage, 'Serbia');
+  assert.equal(PREORDER_POLICY.shipping.chargeWhen, null);
+  assert.equal(PREORDER_POLICY.shipping.chargeTimingConfirmed, false);
+  assert.equal(PREORDER_POLICY.balancePayment.how, 'bank_transfer');
+  assert.equal(PREORDER_POLICY.balancePayment.methodConfirmed, true);
+  assert.equal(PREORDER_POLICY.balancePayment.when, null);
+  assert.equal(PREORDER_POLICY.balancePayment.timingConfirmed, false);
+  assert.equal(PREORDER_POLICY.balancePayment.bankAccount.accountNumber, '160-6000002510266-40');
+  assert.equal(PREORDER_POLICY.balancePayment.bankAccount.confirmed, true);
+  const saved = getPreorderContract(order());
+  assert.equal(saved.balancePayment.bankAccount.accountNumber, '160-6000002510266-40');
+  assert.equal(saved.balancePayment.bankAccount.currency, 'RSD');
+  assert.equal(saved.balancePayment.bankAccount.bankName, 'Banca Intesa');
+});
+
+test('bank transfer cannot open without a confirmed complete RSD beneficiary account', () => {
+  for (const change of [null, { confirmed: false }, { currency: 'EUR' }, { accountNumber: 'invalid' },
+    { bankName: ' ' }, { beneficiary: '' }]) {
+    const policy = confirmedPreorderPolicy();
+    policy.balancePayment.bankAccount = change === null ? null : { ...policy.balancePayment.bankAccount, ...change };
+    assert.ok(getPreorderPolicy('core', NOW, policy).blockers.includes('BALANCE_PAYMENT_UNCONFIRMED'));
+    assert.throws(() => order({}, policy), /PREORDER_POLICY_BLOCKED/);
+  }
+});
+
+test('unknown fee timing blocks creation instead of silently charging or deferring the confirmed 3900 RSD fee', () => {
+  for (const method of ['courier', 'pickup']) {
+    const policy = confirmedPreorderPolicy();
+    policy.shipping.chargeWhen = null;
+    policy.shipping.chargeTimingConfirmed = false;
+    assert.ok(getPreorderPolicy('core', NOW, policy, method).blockers.includes('SHIPPING_UNCONFIRMED'));
+    assert.throws(() => order({ deliveryMethod: method }, policy), /PREORDER_POLICY_BLOCKED/);
+  }
+});
+
+test('pickup and both courier fee timings preserve full price and allocate shipping exactly once', () => {
+  for (const chargeWhen of ['advance', 'balance']) {
+    for (const deliveryMethod of ['pickup', 'courier']) {
+      const policy = confirmedPreorderPolicy();
+      policy.shipping.chargeWhen = chargeWhen;
+      const saved = order({ deliveryMethod }, policy);
+      const summary = orderPaymentSummary(saved);
+      const shipping = deliveryMethod === 'courier' ? 3900 : 0;
+      const shippingNow = chargeWhen === 'advance' ? shipping : 0;
+      const shippingLater = chargeWhen === 'balance' ? shipping : 0;
+      assert.equal(summary.depositRsd + summary.balanceRsd, summary.fullPriceRsd);
+      assert.equal(summary.depositRsd, Math.round(summary.fullPriceRsd * 0.1));
+      assert.equal(saved.delivery_fee_rsd, shippingNow);
+      assert.equal(saved.total_rsd, summary.depositRsd + shippingNow);
+      assert.equal(summary.shippingFeeRsd, shipping);
+      assert.equal(saved.total_rsd + summary.balanceRsd + shippingLater, summary.fullPriceRsd + shipping);
+    }
+  }
+});
+
+test('historical v3 snapshots without fulfillment and bank additions retain their original promise and hash', () => {
+  const saved = order();
+  const contract = saved.order_items[0].preorder.contract;
+  delete contract.fulfillment;
+  delete contract.balancePayment.bankAccount;
+  delete contract.balancePayment.methodConfirmed;
+  delete contract.balancePayment.timingConfirmed;
+  contract.seller.legalName = 'POGON MOBILITY DOO';
+  contract.seller.address = 'Temišvarska 25B, Beograd';
+  const canonical = (value) => Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
+    : value && typeof value === 'object' ? `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`
+      : JSON.stringify(value);
+  const { integrityHash, ...content } = contract;
+  contract.integrityHash = createHash('sha256').update(canonical(content)).digest('hex');
+  const before = JSON.stringify(saved);
+  assert.equal(getPreorderContract(saved).promisedDeliveryDate, '2027-02-01');
+  assert.equal(orderPaymentSummary(saved).promisedDateKind, 'delivery');
+  assert.equal(orderPaymentSummary(saved).latestDeliveryDate, '2027-02-01');
+  assert.equal(getPreorderContract(saved).seller.address, 'Temišvarska 25B, Beograd');
+  assert.equal(JSON.stringify(saved), before);
 });

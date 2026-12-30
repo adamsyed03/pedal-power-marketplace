@@ -32,6 +32,7 @@ import { availableMoves, chooseBotMove, createBotStyle, FRIENDLY_GAME_RATE, game
 import { insertOrder } from '../api/_lib/supabase.mjs';
 import { listPaidOrders, verifyAdminAccessToken } from '../api/_lib/admin-orders.mjs';
 import { getPreorderOffer } from '../src/lib/preorder.mjs';
+import { preferredPreorderOffer } from '../src/lib/preorder-display.mjs';
 
 let purchaseTermsTextPromise;
 const renderedPurchaseTermsText = () => purchaseTermsTextPromise ??= (async () => {
@@ -1258,7 +1259,7 @@ test('checkout order summary uses the light bank-branding surface', () => {
 test('rendered purchase terms retain Marina inspection items 2.1.1, 2.1.4 and the supplied 2.1.8 statement', async () => {
   const terms = await renderedPurchaseTermsText();
   for (const expected of [
-    'POGON MOBILITY DOO', 'Temišvarska 25B, Beograd', 'Nespecijalizovana trgovina na veliko (4690)',
+    'POGON MOBILITY DOO BEOGRAD', 'Temišvarska 25B, 11102 Beograd, Srbija', 'Nespecijalizovana trgovina na veliko (4690)',
     '22162721', '115472260', 'ridepogon.com', '+381 63 15 05 003', 'pogonmobility@gmail.com',
     'Kontakt podaci — korisnički servis', 'Zaštita poverljivih podataka o transakciji',
     'poverljive informacija se prenose putem javne mreže u zaštićenoj (kriptovanoj) formi',
@@ -1569,26 +1570,26 @@ test('unavailable bikes reject full-price checkout and keep unconfirmed preorder
     assert.doesNotMatch(productHtml, /schema\.org\/InStock/);
     assert.match(productHtml, /Prednarudžbine su zatvorene/);
     assert.doesNotMatch(productHtml, new RegExp(`href="/checkout\\?model=${model}&amp;preorder=1"`));
-    const offer = getPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
+    const offer = preferredPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
     if (offer.isOpen) {
-      assert.match(page, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+      assert.match(page, new RegExp(`href="/products/${model}/\\?preorder=1(?:&amp;delivery=pickup)?"`));
     } else {
       assert.match(page, /<span class="button" aria-disabled="true">Prednarudžbine su zatvorene<\/span>/);
-      assert.doesNotMatch(page, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+      assert.doesNotMatch(page, new RegExp(`href="/products/${model}/\\?preorder=1(?:&amp;delivery=pickup)?"`));
     }
     assert.doesNotMatch(page, new RegExp(`href="/checkout\\?model=${model}"`));
   }
   assert.match(app, /sr: 'Pretprodaja · 10% avansa', en: 'Pre-order · 10% deposit'/);
   assert.match(checkout, /isProductAvailable/);
-  assert.match(productPage, /getPreorderOffer/);
+  assert.match(productPage, /preferredPreorderOffer/);
   assert.match(productPage, /\.isOpen/);
   assert.match(purchasePanel, /onClick=\{onPreorder\}/);
   assert.match(purchasePanel, /Danas plaćaš 10%/);
   assert.match(purchasePanel, /Preostalih 90%/);
   assert.match(productPage, /if \(isSoldOut\) return;/);
   assert.doesNotMatch(home, /schema\.org\/InStock/);
-  assert.match(app, /const preorderHref = `\/checkout\?model=\$\{model\.key\}&preorder=1`/);
-  assert.match(productPage, /window\.location\.assign\(`\/checkout\?model=\$\{details\.key\}&preorder=1`\)/);
+  assert.match(app, /const preorderHref = `\/checkout\?model=\$\{model\.key\}&preorder=1\$\{offer\?\.deliveryMethod === 'pickup' \? '&delivery=pickup' : ''\}`/);
+  assert.match(productPage, /window\.location\.assign\(`\/checkout\?model=\$\{details\.key\}&preorder=1\$\{currentOffer\.deliveryMethod === 'pickup' \? '&delivery=pickup' : ''\}`\)/);
   assert.match(checkout, /purchaseType: isPreorder \? 'preorder' : 'purchase'/);
   assert.match(modal, /PRE-ORDER INQUIRY: \$\{preorderModel\}/);
   assert.match(modal, /Ovo nije porudžbina i ne stvara obavezu plaćanja/);
@@ -1621,7 +1622,9 @@ test('premium product pages are prerendered, routed, localized and linked from t
     assert.match(html, new RegExp(`"ratingValue":"${ratings[model]}"`));
     assert.doesNotMatch(html, /"shippingDetails"/);
     assert.match(html, /"hasMerchantReturnPolicy"/);
-    const offer = getPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
+    assert.doesNotMatch(html, /"deliveryTime"|"transitTime"/);
+    assert.match(html, /Datum slanja nije datum prijema pošiljke/);
+    const offer = preferredPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
     assert.match(html, new RegExp(`"price":"${offer.isOpen ? offer.fullPriceRsd : offer.regularPriceRsd}"`));
     assert.match(html, /Opremu možeš poručiti zasebno/);
     assert.match(html, /id="specifications"/);
@@ -1696,11 +1699,11 @@ test('model cards open their product pages and omit the add-to-cart action', () 
     if (offer.isOpen) {
       assert.match(html, /Prednaruči uz 10% avansa/);
       assert.match(html, /20\. januara 2027\./);
-      assert.match(html, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+      assert.match(html, new RegExp(`href="/products/${model}/\\?preorder=1(?:&amp;delivery=pickup)?"`));
     } else {
       assert.match(html, /<span class="button" aria-disabled="true">Prednarudžbine su zatvorene<\/span>/);
       assert.doesNotMatch(html, /Prednaruči uz 10% avansa/);
-      assert.doesNotMatch(html, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+      assert.doesNotMatch(html, new RegExp(`href="/products/${model}/\\?preorder=1(?:&amp;delivery=pickup)?"`));
     }
   }
 

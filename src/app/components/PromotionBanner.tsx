@@ -40,7 +40,7 @@ type PromotionBannerProps = {
 
 export function PromotionBanner({ language, modelsHref = '/#modeli', market = 'serbia', preorder = false }: PromotionBannerProps) {
   const [offerNow, setOfferNow] = useState(() => Date.now());
-  const campaignOpen = isPreorderOpen(offerNow) && ['core', 'cargo', 'glide'].some((key) => getPreorderPolicy(key, offerNow).allowed);
+  const campaignOpen = isPreorderOpen(offerNow) && ['core', 'cargo', 'glide'].some((key) => ['courier', 'pickup'].some((method) => getPreorderPolicy(key, offerNow, undefined, method).allowed));
   useEffect(() => {
     if (market === 'uk' || !preorder || !isPreorderOpen(offerNow)) return;
     const timer = window.setTimeout(() => setOfferNow(Date.now()), Math.min(Math.max(Date.parse(PREORDER_ENDS_AT) - Date.now(), 0) + 20, 2_147_483_647));

@@ -1,15 +1,18 @@
+import { PREORDER_POLICY } from '../../lib/preorder-policy.mjs';
+
 export function BusinessInfo() {
+  const seller = PREORDER_POLICY.seller;
   return (
     <main className="min-h-screen bg-[#f3f2ed] px-5 py-12 text-[#030213]">
       <article className="mx-auto max-w-3xl rounded-3xl bg-white p-7 shadow-sm sm:p-10">
         <a href="/" className="text-sm font-bold text-black/50">← Pogon</a>
         <h1 className="mt-6 text-4xl font-black">Podaci o trgovcu i kupovini</h1>
         <dl className="mt-8 grid gap-3 rounded-2xl bg-black/[0.03] p-5 text-sm sm:grid-cols-2">
-          <div><dt className="text-black/50">Trgovac</dt><dd className="font-bold">Pogon Mobility d.o.o.</dd></div>
-          <div><dt className="text-black/50">PIB</dt><dd className="font-bold">115472260</dd></div>
-          <div><dt className="text-black/50">Matični broj</dt><dd className="font-bold">22162721</dd></div>
-          <div><dt className="text-black/50">Delatnost i šifra</dt><dd className="font-bold">Nespecijalizovana trgovina na veliko (4690)</dd></div>
-          <div><dt className="text-black/50">Registrovano sedište</dt><dd className="font-bold">Temišvarska 25B, Beograd</dd></div>
+          <div><dt className="text-black/50">Trgovac</dt><dd className="font-bold">{seller.legalName}</dd></div>
+          <div><dt className="text-black/50">PIB</dt><dd className="font-bold">{seller.pib}</dd></div>
+          <div><dt className="text-black/50">Matični broj</dt><dd className="font-bold">{seller.registrationNumber}</dd></div>
+          <div><dt className="text-black/50">Delatnost i šifra</dt><dd className="font-bold">{seller.activity} ({seller.activityCode})</dd></div>
+          <div><dt className="text-black/50">Registrovano sedište</dt><dd className="font-bold">{seller.address}</dd></div>
           <div><dt className="text-black/50">Web</dt><dd className="font-bold">ridepogon.com</dd></div>
           <div><dt className="text-black/50">Telefon</dt><dd className="font-bold"><a href="tel:+381631505003">063 15 05 003</a></dd></div>
           <div><dt className="text-black/50">Email</dt><dd className="font-bold"><a href="mailto:pogonmobility@gmail.com">pogonmobility@gmail.com</a></dd></div>

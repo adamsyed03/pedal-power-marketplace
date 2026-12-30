@@ -21,6 +21,7 @@ import { getPreorderLegal } from '../../lib/preorder-legal.mjs';
 import { getProductDetails, languageFromSearch, localize } from '../../lib/productDetails';
 import { GAME_PRIZE_LABELS, GamePrizeKey, readStoredGamePrize } from '../../lib/gamePrize';
 import { PaymentBranding } from './PaymentBranding';
+import { PreorderKnownFacts } from './PreorderKnownFacts';
 import { Turnstile } from './Turnstile';
 
 const fieldClassName = 'min-h-13 w-full rounded-2xl border border-black/10 bg-[#f8f7f3] px-4 text-[15px] outline-none transition placeholder:text-black/30 hover:border-black/20 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10';
@@ -68,8 +69,8 @@ export const checkoutPayloadFingerprint = (payload: Record<string, unknown>) => 
   return JSON.stringify(submittedOrder);
 };
 
-export const preorderPaymentAmounts = (advanceRsd: number, deliveryMethod: 'courier' | 'pickup', shipping?: { confirmed?: boolean; feeRsd?: number | null; chargeWhen?: string }) => {
-  const shippingFeeRsd = deliveryMethod === 'courier' && shipping?.confirmed && shipping.feeRsd != null ? shipping.feeRsd : 0;
+export const preorderPaymentAmounts = (advanceRsd: number, deliveryMethod: 'courier' | 'pickup', shipping?: { confirmed?: boolean; feeConfirmed?: boolean; feeRsd?: number | null; chargeWhen?: string | null }) => {
+  const shippingFeeRsd = deliveryMethod === 'courier' && (shipping?.confirmed || shipping?.feeConfirmed) && shipping.feeRsd != null ? shipping.feeRsd : 0;
   const deliveryFeeRsd = shipping?.chargeWhen === 'advance' ? shippingFeeRsd : 0;
   return { shippingFeeRsd, deliveryFeeRsd, totalRsd: advanceRsd + deliveryFeeRsd };
 };
@@ -88,7 +89,7 @@ export function Checkout() {
   const accessoriesOnly = initialItems.length > 0 && initialItems.every((item) => products.find((entry) => entry.key === item.product)?.category === 'accessory');
   const returnPath = accessoriesOnly ? '/oprema/' : '/#modeli';
   const [items, setItems] = useState<{ product: ProductKey; quantity: number }[]>(initialItems);
-  const [deliveryMethod, setDeliveryMethod] = useState<'courier' | 'pickup'>('courier');
+  const [deliveryMethod, setDeliveryMethod] = useState<'courier' | 'pickup'>(searchParams.get('delivery') === 'pickup' ? 'pickup' : 'courier');
   const [accepted, setAccepted] = useState(false);
   const [withdrawalNoticeRead, setWithdrawalNoticeRead] = useState(false);
   const [fiscalEmailConsent, setFiscalEmailConsent] = useState(false);
@@ -126,8 +127,8 @@ export function Checkout() {
        : 0;
   const displayedDeliveryFee = !isPreorder && deliveryMethod === 'courier' ? 3_900 : 0;
   const displayedPayableTotal = displayedTotal - displayedDiscount + displayedDeliveryFee;
-  const preorderOffer = isPreorder && selectedProduct ? getPreorderOffer(selectedProduct.key, selectedProduct.priceRsd, preorderNow) : null;
-  const preorderPolicy = isPreorder && selectedProduct ? getPreorderPolicy(selectedProduct.key, preorderNow) : null;
+  const preorderOffer = isPreorder && selectedProduct ? getPreorderOffer(selectedProduct.key, selectedProduct.priceRsd, preorderNow, undefined, deliveryMethod) : null;
+  const preorderPolicy = isPreorder && selectedProduct ? getPreorderPolicy(selectedProduct.key, preorderNow, undefined, deliveryMethod) : null;
   const preorderUnavailable = isPreorder && (!preorderOffer?.isOpen || !preorderPolicy?.allowed);
   const preorderExpired = isPreorder && !isPreorderOpen(preorderNow);
   const preorderBlocker = preorderExpired ? 'Prednarudžbine su završene. Rok je bio 20. januar 2027.' : preorderPolicy?.reason ? preorderBlockerMessage(preorderPolicy.reason, language) : '';
@@ -221,7 +222,7 @@ export function Checkout() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isPreorder && (!isPreorderOpen() || !selectedProduct || !getPreorderPolicy(selectedProduct.key).allowed)) {
+    if (isPreorder && (!isPreorderOpen() || !selectedProduct || !getPreorderPolicy(selectedProduct.key, Date.now(), undefined, deliveryMethod).allowed)) {
       setPreorderNow(Date.now());
       setError(preorderBlocker || 'Prednarudžbina nije dostupna dok uslovi isporuke i dokumentacija ne budu potvrđeni.');
       setStatus('error');
@@ -259,7 +260,7 @@ export function Checkout() {
         fullPriceRsd: displayedFullPrice, depositRsd: displayedDeposit, balanceRsd: displayedBalance,
         depositPercent: preorderDepositPercent,
         deliveryFeeRsd: displayedPreorderShippingNow,
-        totalRsd: displayedPreorderPayable, promisedDeliveryDate: preorderPolicy?.latestDeliveryDate,
+        totalRsd: displayedPreorderPayable, promisedDeliveryDate: preorderPolicy?.promisedDate,
         policyVersion: preorderPolicy?.policyVersion,
       } : {}),
     };
@@ -339,7 +340,7 @@ export function Checkout() {
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
                 <button type="button" onClick={() => setDeliveryMethod('courier')} aria-pressed={deliveryMethod === 'courier'} className={`flex min-h-32 gap-4 rounded-2xl border-2 p-4 text-left transition ${deliveryMethod === 'courier' ? tone.selected : 'border-black/[0.07] hover:border-black/20'}`}>
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm"><Truck className="size-5" /></span>
-                  <span><span className="flex items-center gap-2 font-black">Kurirska dostava {deliveryMethod === 'courier' && <Check className={`size-4 ${tone.check}`} />}</span><span className="mt-1 block text-sm leading-5 text-black/50">{isPreorder ? 'Cela Srbija · prema potvrđenim uslovima porudžbine' : 'Cela Srbija · 1–3 radna dana'}</span><span className="mt-2 block text-sm font-black">{isPreorder ? preorderPolicy?.shipping.confirmed && preorderPolicy.shipping.feeRsd != null ? formatRsd(preorderPolicy.shipping.feeRsd) : 'Trošak dostave još nije potvrđen' : formatRsd(3900)}</span></span>
+                  <span><span className="flex items-center gap-2 font-black">Kurirska dostava {deliveryMethod === 'courier' && <Check className={`size-4 ${tone.check}`} />}</span><span className="mt-1 block text-sm leading-5 text-black/50">{isPreorder ? 'Cela Srbija · datum slanja i prijema prikazani su odvojeno' : 'Cela Srbija · 1–3 radna dana'}</span><span className="mt-2 block text-sm font-black">{isPreorder ? (preorderPolicy?.shipping.confirmed || preorderPolicy?.shipping.feeConfirmed) && preorderPolicy.shipping.feeRsd != null ? formatRsd(preorderPolicy.shipping.feeRsd) : 'Trošak dostave još nije potvrđen' : formatRsd(3900)}</span></span>
                 </button>
                 <button type="button" onClick={() => setDeliveryMethod('pickup')} aria-pressed={deliveryMethod === 'pickup'} className={`flex min-h-32 gap-4 rounded-2xl border-2 p-4 text-left transition ${deliveryMethod === 'pickup' ? tone.selected : 'border-black/[0.07] hover:border-black/20'}`}>
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm"><Store className="size-5" /></span>
@@ -449,7 +450,7 @@ export function Checkout() {
                 </>}
                 <div className="flex justify-between gap-4 text-black/60"><span>{isPreorder ? 'Puna cena bicikla sa PDV-om' : `Proizvodi (${items.reduce((sum, item) => sum + item.quantity, 0)})`}</span><span className="font-medium text-black">{formatRsd(displayedFullPrice)}</span></div>
                 {displayedDiscount > 0 && <div className="flex justify-between gap-4 text-emerald-700"><span>Popust ({promoCode})</span><span className="font-bold">−{formatRsd(displayedDiscount)}</span></div>}
-                <div className="flex justify-between gap-4 text-black/60"><span>Dostava</span><span className={!isPreorder && displayedDeliveryFee === 0 ? 'font-bold text-emerald-700' : 'text-right font-medium text-black'}>{isPreorder ? deliveryMethod === 'pickup' ? 'Lično preuzimanje · besplatno' : preorderPolicy?.shipping.confirmed ? `${formatRsd(displayedPreorderShipping)} · ${preorderPolicy.shipping.chargeWhen === 'advance' ? 'uz avans' : 'uz ostatak cene'}` : 'Uslovi dostave nisu potvrđeni' : displayedDeliveryFee === 0 ? 'Besplatno' : formatRsd(displayedDeliveryFee)}</span></div>
+                <div className="flex justify-between gap-4 text-black/60"><span>Dostava</span><span className={!isPreorder && displayedDeliveryFee === 0 ? 'font-bold text-emerald-700' : 'text-right font-medium text-black'}>{isPreorder ? deliveryMethod === 'pickup' ? 'Lično preuzimanje · besplatno' : (preorderPolicy?.shipping.confirmed || preorderPolicy?.shipping.feeConfirmed) ? `${formatRsd(displayedPreorderShipping)} · ${preorderPolicy.shipping.chargeWhen === 'advance' ? 'uz avans' : preorderPolicy.shipping.chargeWhen === 'balance' ? 'uz ostatak cene' : 'trenutak plaćanja čeka potvrdu'}` : 'Uslovi dostave nisu potvrđeni' : displayedDeliveryFee === 0 ? 'Besplatno' : formatRsd(displayedDeliveryFee)}</span></div>
                 {isPreorder && <div className="flex justify-between gap-4 text-black/60"><span>Preostalo {preorderBalancePercent}% · naknadno</span><span className="font-medium text-black">{formatRsd(displayedBalance)}</span></div>}
                 {isPreorder && <div className="flex justify-between gap-4 text-black/60"><span>Avans {preorderDepositPercent}%</span><span className="font-medium text-black">{formatRsd(displayedDeposit)}</span></div>}
                 <div data-checkout-payable="true" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-black/10 pt-5"><span className="font-bold">{isPreorder ? 'Ukupno za plaćanje sada' : 'Ukupno'}</span><span className="text-2xl font-black tracking-tight">{formatRsd(isPreorder ? displayedPreorderPayable : displayedPayableTotal)}</span></div>
@@ -463,12 +464,12 @@ export function Checkout() {
                 <p className="font-bold text-black">{legal.draftLabel}</p>
                 <p><strong>{selectedProduct.name}</strong> · {preorderPolicy.mainFeatures.map((item) => item[language]).join(' · ') || productDetails?.highlights.map((item) => `${item.value} ${localize(item.label, language)}`).join(' · ') || selectedProduct.description}</p>
                 <p>Puna cena sa PDV-om: <strong>{formatRsd(displayedFullPrice)}</strong>. Avans sada ({preorderDepositPercent}%): <strong>{formatRsd(displayedDeposit)}</strong>. Preostalo ({preorderBalancePercent}%): <strong>{formatRsd(displayedBalance)}</strong>.</p>
-                <p>{preorderPolicy.balancePayment.confirmed ? preorderPolicy.balancePayment.termsText[language] : preorderBlockerMessage('BALANCE_PAYMENT_UNCONFIRMED', language)}</p>
-                <p>Dostava: {deliveryMethod === 'pickup' ? 'lično preuzimanje bez naknade, u potvrđenom terminu.' : preorderPolicy.shipping.confirmed && preorderPolicy.shipping.feeRsd != null ? formatRsd(preorderPolicy.shipping.feeRsd) : preorderBlockerMessage('SHIPPING_UNCONFIRMED', language)}</p>
+                <p>{preorderPolicy.balancePayment.termsText[language]}</p>
+                <p>Dostava: {deliveryMethod === 'pickup' ? 'lično preuzimanje bez naknade, u potvrđenom terminu.' : (preorderPolicy.shipping.confirmed || preorderPolicy.shipping.feeConfirmed) && preorderPolicy.shipping.feeRsd != null ? formatRsd(preorderPolicy.shipping.feeRsd) : preorderBlockerMessage('SHIPPING_UNCONFIRMED', language)}</p>
                 {deliveryMethod === 'courier' && preorderPolicy.shipping.confirmed && <p>{preorderPolicy.shipping.termsText[language]}</p>}
-                <p className="font-bold">Ukupno za plaćanje sada, sa PDV-om: {formatRsd(displayedPreorderPayable)}. {displayedPreorderShipping > 0 ? preorderPolicy.shipping.chargeWhen === 'advance' ? 'Uključuje dostavu uz avans.' : 'Dostava se plaća uz ostatak cene.' : ''}</p>
-                <p className="font-bold">{preorderPolicy.deliveryConfirmed && preorderPolicy.latestDeliveryDate ? `Isporuka najkasnije do ${new Intl.DateTimeFormat(language === 'sr' ? 'sr-Latn-RS' : language, { timeZone: 'Europe/Belgrade', dateStyle: 'long' }).format(new Date(`${preorderPolicy.latestDeliveryDate}T12:00:00Z`))}.` : 'Najkasniji rok isporuke nije potvrđen. Nova prednarudžbina i plaćanje su blokirani.'}</p>
-                <p>Prodavac: {preorderPolicy.seller.legalName}, {preorderPolicy.seller.address}. <a className="underline" href={`mailto:${preorderPolicy.seller.email}`}>{preorderPolicy.seller.email}</a> · <a className="underline" href={`tel:${preorderPolicy.seller.phone}`}>{preorderPolicy.seller.phone}</a>.</p>
+                <p className="font-bold">Ukupno za plaćanje sada, sa PDV-om: {formatRsd(displayedPreorderPayable)}. {displayedPreorderShipping > 0 ? preorderPolicy.shipping.chargeWhen === 'advance' ? 'Uključuje dostavu uz avans.' : preorderPolicy.shipping.chargeWhen === 'balance' ? 'Dostava se plaća uz ostatak cene.' : 'Trenutak plaćanja dostave još nije potvrđen; plaćanje je blokirano.' : ''}</p>
+                <PreorderKnownFacts facts={preorderPolicy} language={language} deliveryMethod={deliveryMethod} balancePercent={preorderBalancePercent} />
+                <p>Prodavac: {preorderPolicy.seller.legalName}, {preorderPolicy.seller.address}. PIB {preorderPolicy.seller.pib} · MB {preorderPolicy.seller.registrationNumber}. <a className="underline" href={`mailto:${preorderPolicy.seller.email}`}>{preorderPolicy.seller.email}</a> · <a className="underline" href={`tel:${preorderPolicy.seller.phone}`}>{preorderPolicy.seller.phone}</a>.</p>
                 <p>{language === 'en' ? 'You may withdraw without giving a reason from ordering until 14 days after receiving the bike, including before delivery.' : language === 'ru' ? 'Вы можете отказаться без объяснения причин с момента заказа до истечения 14 дней после получения велосипеда, в том числе до доставки.' : 'Možete odustati bez navođenja razloga od poručivanja do isteka 14 dana od prijema bicikla, uključujući pre isporuke.'}</p>
                 <details className="border-t border-black/10 pt-2"><summary className="cursor-pointer font-bold underline">{language === 'en' ? 'Read the full withdrawal notice' : language === 'ru' ? 'Полное уведомление о праве на отказ' : 'Pročitaj celo obaveštenje o odustanku'}</summary><p className="mt-3 whitespace-pre-line">{legal.withdrawalNoticeText}</p></details>
                 <p>{preorderPolicy.returnCostRule.confirmed ? preorderPolicy.returnCostRule.text[language] : preorderBlockerMessage('RETURN_COST_UNCONFIRMED', language)}</p>
