@@ -4,7 +4,8 @@ import {
 } from './nestpay.mjs';
 import { findOrderById, patchOrder } from './supabase.mjs';
 import { dispatchConfirmation } from './confirmation.mjs';
-import { orderPaymentSummary } from './order.mjs';
+import { recordVerifiedPayment } from './preorder-workflow.mjs';
+import { assertPreorderPaymentOpen, orderPaymentSummary } from './order.mjs';
 
 // Exact card-data field names plus expiry-bearing names; MaskedPan and similar
 // gateway-provided non-sensitive fields must survive.
@@ -138,7 +139,7 @@ export async function prepare3DPayment(order, lookupToken, env = process.env) {
   if (!order) throw new Error('ORDER_NOT_FOUND');
   if (!['PENDING', '3D_PENDING'].includes(order.payment_status)) throw new Error('ORDER_NOT_PAYABLE');
   if (!Number.isSafeInteger(order.total_rsd) || order.total_rsd <= 0) throw new Error('ORDER_TOTAL_NOT_FINAL');
-  orderPaymentSummary(order);
+  assertPreorderPaymentOpen(order);
   const config = getNestPayConfig(env);
   const returnUrl = `${config.appOrigin}/api/nestpay/callback?rt=${encodeURIComponent(lookupToken)}`;
   const prepared = create3DFormFields({
@@ -148,13 +149,15 @@ export async function prepare3DPayment(order, lookupToken, env = process.env) {
     okUrl: returnUrl,
     failUrl: returnUrl,
   }, env);
-  await patchOrder(order.order_id, { payment_status: '3D_PENDING' }, ['PENDING', '3D_PENDING'], env);
+  const payable = await patchOrder(order.order_id, { payment_status: '3D_PENDING' }, ['PENDING', '3D_PENDING'], env);
+  if (!payable) throw new Error('ORDER_NOT_PAYABLE');
   return prepared;
 }
 
 const finalize = async (orderId, changes, env) => {
   const updated = await patchOrder(orderId, changes, ['AUTHORIZING'], env);
-  if (updated && ['PAID', 'DECLINED'].includes(updated.payment_status)) {
+  if (updated?.payment_status === 'PAID') {
+    try { await recordVerifiedPayment(updated, env); } catch { /* worker repairs idempotent tasks; PAID is preserved */ }
     try { await dispatchConfirmation(updated, env); } catch { /* status stays authoritative; email is retryable */ }
   }
   return updated;
@@ -234,6 +237,10 @@ export async function processNestPayReturn(
     return { outcome: 'REJECTED', reason: 'AMOUNT_MISMATCH' };
   }
   if (['PAID', 'DECLINED', 'FAILED', 'CANCELLED', 'REFUNDED'].includes(order.payment_status)) {
+    if (order.payment_status === 'PAID') {
+      try { await recordVerifiedPayment(order, env); } catch { /* worker repairs missing tasks */ }
+      try { await dispatchConfirmation(order, env); } catch { /* durable email retry */ }
+    }
     return { outcome: 'ALREADY_FINAL', order };
   }
 

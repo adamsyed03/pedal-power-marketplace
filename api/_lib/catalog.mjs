@@ -1,3 +1,7 @@
+import { getPreorderOffer } from '../../src/lib/preorder.mjs';
+import { PREORDER_POLICY } from '../../src/lib/preorder-policy.mjs';
+import { assertPreorderPolicy, createPreorderContract } from './preorder-contract.mjs';
+
 export const PRODUCTS = Object.freeze({
   glide: Object.freeze({ key: 'glide', name: 'Pogon Glide', unitPriceRsd: 165_000, category: 'bike', available: false }),
   core: Object.freeze({ key: 'core', name: 'Pogon Core+', unitPriceRsd: 145_000, category: 'bike', available: false }),
@@ -33,25 +37,28 @@ export function calculateCartTotal(items) {
   return { items: calculatedItems, totalQuantity: calculatedItems.reduce((sum, item) => sum + item.quantity, 0), subtotalRsd: calculatedItems.reduce((sum, item) => sum + item.lineTotalRsd, 0) };
 }
 
-// A preorder buys only the 25% reservation deposit for one bike. Keep the
+// A preorder buys only the campaign reservation deposit for one bike. Keep the
 // charge line explicit, and snapshot the full bike price separately so a later
 // catalog price change cannot alter the remaining balance of this order.
-export function calculatePreorderTotal(items) {
+export function calculatePreorderTotal(items, now = Date.now(), { input, policyConfig = PREORDER_POLICY } = {}) {
   if (!Array.isArray(items) || items.length !== 1 || items[0]?.quantity !== 1) throw new Error('INVALID_PREORDER_ITEMS');
   const product = PRODUCTS[items[0]?.product];
   if (!product || product.category !== 'bike' || product.available !== false) throw new Error('INVALID_PREORDER_PRODUCT');
-  const fullPriceRsd = product.unitPriceRsd;
-  const depositRsd = Math.round(fullPriceRsd * 25 / 100);
+  const quote = getPreorderOffer(product.key, product.unitPriceRsd, now, policyConfig);
+  if (!quote.campaignOpen) throw new Error('PREORDER_CLOSED');
+  assertPreorderPolicy(product.key, now, policyConfig);
+  const { isOpen, campaignOpen, policy: publicPolicy, canAdvertiseDiscount, ...offer } = quote;
+  const contract = createPreorderContract({ product, offer: quote, input: input ?? {}, now, policyConfig });
   const preorder = {
-    version: 1, productName: product.name, depositPercent: 25,
-    fullPriceRsd, depositRsd, balanceRsd: fullPriceRsd - depositRsd,
+    version: 3, productName: product.name, ...offer, contract,
     deliveryDeferred: true,
   };
   return {
     items: [{
-      product: product.key, name: `${product.name} — avans 25%`, category: 'bike',
-      quantity: 1, unitPriceRsd: depositRsd, lineTotalRsd: depositRsd, preorder,
+      product: product.key, name: `${product.name} — avans ${offer.depositPercent}%`, category: 'bike',
+      quantity: 1, unitPriceRsd: offer.depositRsd, lineTotalRsd: offer.depositRsd, preorder,
     }],
-    totalQuantity: 1, subtotalRsd: depositRsd, promoCode: null,
+    totalQuantity: 1, subtotalRsd: offer.depositRsd, promoCode: null,
+    deliveryFeeRsd: contract.shipping.chargeWhen === 'advance' ? contract.shipping.feeRsd : 0,
   };
 }

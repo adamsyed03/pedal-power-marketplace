@@ -1,5 +1,8 @@
 import { ArrowRight, CreditCard, Gift } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { SiteLanguage } from '../../lib/productDetails';
+import { isPreorderOpen, PREORDER_ENDS_AT, preorderDeadlineLabel } from '../../lib/preorder.mjs';
+import { getPreorderPolicy } from '../../lib/preorder-policy.mjs';
 
 const promotionCopy = {
   sr: {
@@ -36,6 +39,13 @@ type PromotionBannerProps = {
 };
 
 export function PromotionBanner({ language, modelsHref = '/#modeli', market = 'serbia', preorder = false }: PromotionBannerProps) {
+  const [offerNow, setOfferNow] = useState(() => Date.now());
+  const campaignOpen = isPreorderOpen(offerNow) && ['core', 'cargo', 'glide'].some((key) => getPreorderPolicy(key, offerNow).allowed);
+  useEffect(() => {
+    if (market === 'uk' || !preorder || !isPreorderOpen(offerNow)) return;
+    const timer = window.setTimeout(() => setOfferNow(Date.now()), Math.min(Math.max(Date.parse(PREORDER_ENDS_AT) - Date.now(), 0) + 20, 2_147_483_647));
+    return () => window.clearTimeout(timer);
+  }, [market, offerNow, preorder]);
   const copy = market === 'uk' ? {
     label: 'Pogon UK',
     online: 'Premium European e-bikes',
@@ -44,9 +54,9 @@ export function PromotionBanner({ language, modelsHref = '/#modeli', market = 's
     gift: 'Made for everyday adventure',
     action: 'Discover the range',
   } : preorder ? {
-    sr: { label: 'Pretprodaja', online: 'Online rezervacija', order: 'Tvoj sledeći Pogon:', headline: '25% sada · 75% kasnije', gift: 'Rezerviši model iz sledeće isporuke', action: 'Izaberi model' },
-    en: { label: 'Preorders open', online: 'Online reservation', order: 'Your next Pogon:', headline: '25% now · 75% later', gift: 'Reserve a bike from the next delivery', action: 'Choose your model' },
-    ru: { label: 'Предзаказ', online: 'Онлайн-бронирование', order: 'Твой следующий Pogon:', headline: '25% сейчас · 75% позже', gift: 'Забронируй модель из следующей поставки', action: 'Выбрать модель' },
+    sr: { label: 'Pretprodaja', online: 'Online prednarudžbina', order: 'Tvoj sledeći Pogon:', headline: campaignOpen ? '10% sada · 90% kasnije' : 'Prednarudžbine trenutno nisu dostupne', gift: campaignOpen ? 'Cena i uslovi pre potvrde porudžbine' : 'Čekamo potvrdu roka i uslova isporuke', action: 'Pogledaj modele' },
+    en: { label: 'Preorders', online: 'Online preorder', order: 'Your next Pogon:', headline: campaignOpen ? '10% now · 90% later' : 'Preorders are currently unavailable', gift: campaignOpen ? 'Price and terms before order confirmation' : 'Delivery date and terms await confirmation', action: 'View models' },
+    ru: { label: 'Предзаказ', online: 'Онлайн-предзаказ', order: 'Твой следующий Pogon:', headline: campaignOpen ? '10% сейчас · 90% позже' : 'Предзаказ сейчас недоступен', gift: campaignOpen ? 'Цена и условия до подтверждения заказа' : 'Срок и условия доставки ожидают подтверждения', action: 'Смотреть модели' },
   }[language] : promotionCopy[language];
   const Icon = preorder && market !== 'uk' ? CreditCard : Gift;
 
@@ -57,7 +67,7 @@ export function PromotionBanner({ language, modelsHref = '/#modeli', market = 's
         <a href={modelsHref} className="group mx-auto flex min-h-11 max-w-[1440px] items-center justify-center gap-3 px-4 py-2 text-center font-sans text-[0.6rem] uppercase tracking-[0.2em] sm:gap-5 sm:text-[0.62rem]">
           <span className="hidden font-semibold text-white sm:inline">{copy.label}</span>
           <span className="hidden h-3 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
-          <span className="font-semibold text-white">{copy.headline}</span>
+          <span className="font-semibold text-white">{copy.headline}<span className="mt-0.5 block text-[0.5rem] font-normal tracking-[0.1em] text-white/60 sm:ml-3 sm:mt-0 sm:inline sm:text-[0.58rem]">{language === 'sr' ? 'Do' : language === 'en' ? 'Through' : 'До'} {preorderDeadlineLabel(language)}</span></span>
           <span className="hidden h-3 w-px bg-white/25 md:inline-block" aria-hidden="true" />
           <span className="hidden text-white/60 md:inline">{copy.gift}</span>
           <span className="inline-flex items-center gap-1.5 border-b border-white/40 pb-0.5 font-semibold text-white transition-colors group-hover:border-white">{copy.action}<ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" /></span>

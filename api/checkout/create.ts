@@ -1,13 +1,14 @@
 import { verifyCaptcha } from '../_lib/captcha.mjs';
 import { calculateCartTotal, calculatePreorderTotal } from '../_lib/catalog.mjs';
 import { applyPromotion, isSingleUsePromotion, singleUsePromotionOrderId } from '../_lib/promotions.mjs';
-import { createOrderId, orderPaymentSummary } from '../_lib/order.mjs';
+import { assertPreorderPaymentOpen, createOrderId, orderPaymentSummary } from '../_lib/order.mjs';
 import { createLookupToken, hashLookupToken, rateLimit, requestIp } from '../_lib/security.mjs';
 import { findOrderByIdempotency, insertOrder, patchOrder } from '../_lib/supabase.mjs';
 import { validateCheckout } from '../_lib/validation.mjs';
 import { offeredInstallments, resolveDeliveryFee } from '../_lib/delivery.mjs';
 import { applyGamePrizeToDelivery, attachGamePrize } from '../_lib/game-prize.mjs';
 import { isNestPayConfigured } from '../_lib/nestpay.mjs';
+import { preorderRetryMatches } from '../_lib/preorder-contract.mjs';
 
 const cardPageUrl = (orderId: string, token: string) =>
   `/payment/card?orderId=${encodeURIComponent(orderId)}&token=${encodeURIComponent(token)}`;
@@ -41,7 +42,8 @@ export default async function handler(request: any, response: any) {
       // (or switch the reserved bike) when a client retries a changed cart.
       const summary = orderPaymentSummary(existing);
       if (summary.purchaseType !== input.purchaseType
-        || (input.purchaseType === 'preorder' && existing.product !== input.items[0].product)) {
+        || (input.purchaseType === 'preorder' && (existing.product !== input.items[0].product
+          || !preorderRetryMatches(existing, input)))) {
         return response.status(409).json({ error: 'Podaci porudžbine su promenjeni. Osvežite stranicu i pokušajte ponovo.' });
       }
       // The lookup token is stored only as a hash, so a retried create issues a
@@ -50,6 +52,7 @@ export default async function handler(request: any, response: any) {
       if (!['PENDING', '3D_PENDING'].includes(existing.payment_status)) {
         return response.status(200).json({ orderId: existing.order_id, paymentReady: false, message: 'Porudžbina je već obrađena.' });
       }
+      assertPreorderPaymentOpen(existing);
       if (!paymentConfigured) {
         return response.status(200).json({
           orderId: existing.order_id,
@@ -65,16 +68,17 @@ export default async function handler(request: any, response: any) {
       });
     }
 
-    if (!await verifyCaptcha(input.captchaToken, ip)) return response.status(400).json({ error: 'Bezbednosna provera nije uspela.' });
     const isPreorder = input.purchaseType === 'preorder';
-    const cart = isPreorder
-      ? calculatePreorderTotal(input.items)
-      : applyPromotion(calculateCartTotal(input.items), input.promoCode);
+    // Confirm disclosures, delivery and amounts before consuming a one-time
+    // CAPTCHA or writing an order. Every accepted fact is snapshotted below.
+    const preorderCart = isPreorder ? calculatePreorderTotal(input.items, Date.now(), { input }) : null;
+    if (!await verifyCaptcha(input.captchaToken, ip)) return response.status(400).json({ error: 'Bezbednosna provera nije uspela.' });
+    const cart = preorderCart ?? applyPromotion(calculateCartTotal(input.items), input.promoCode);
     requestedPromoCode = cart.promoCode;
-    // Delivery and the remaining 75% are agreed before the future handover;
+    // Delivery and the remaining bike balance are agreed before handover;
     // neither amount is collected as part of this reservation payment.
     const delivery = isPreorder
-      ? { exact: true, feeRsd: 0 }
+      ? { exact: true, feeRsd: cart.deliveryFeeRsd ?? 0 }
       : applyGamePrizeToDelivery(input.gamePrize, input.deliveryMethod, resolveDeliveryFee(input.deliveryMethod));
     const orderItems = attachGamePrize(cart.items, input.gamePrize);
     const lookupToken = createLookupToken();
@@ -91,7 +95,8 @@ export default async function handler(request: any, response: any) {
       delivery_method: input.deliveryMethod, installment_count: input.installmentCount,
       payment_status: 'PENDING', idempotency_key: idempotencyKey,
       lookup_token_hash: hashLookupToken(lookupToken),
-      terms_accepted_at: new Date().toISOString(), terms_version: '2026-07-30',
+      terms_accepted_at: isPreorder ? cart.items[0].preorder.contract.acceptedAt : new Date().toISOString(),
+      terms_version: isPreorder ? cart.items[0].preorder.contract.terms.version : '2026-07-30',
     });
     if (!delivery.exact || order.total_rsd == null) {
       return response.status(201).json({
@@ -113,6 +118,8 @@ export default async function handler(request: any, response: any) {
     });
   } catch (error) {
     const code = error instanceof Error ? error.message : '';
+    if (code === 'PREORDER_POLICY_BLOCKED' || code === 'PREORDER_DELIVERY_DATE_PAST') return response.status(503).json({ error: 'Prednarudžbine još nisu otvorene. Datum isporuke i potpuni uslovi moraju biti potvrđeni.', blockers: (error as any).blockers ?? ['DELIVERY_DATE_PAST'] });
+    if (code === 'PREORDER_CLOSED') return response.status(410).json({ error: 'Prednarudžbine su završene 20. januara 2027. Kontaktirajte Pogon tim.' });
     if (code === 'INVALID_CAPTCHA') return response.status(400).json({ error: 'Bezbednosna provera je obavezna.' });
     if (code === 'INVALID_PROMO_CODE') return response.status(400).json({ error: 'Kod za popust nije važeći.' });
     if (code === 'PROMO_NOT_APPLICABLE') return response.status(400).json({ error: 'Kod za popust ne važi za proizvode u korpi.' });

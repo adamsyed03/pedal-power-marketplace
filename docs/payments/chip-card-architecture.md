@@ -48,13 +48,20 @@ only on the bank page and are never received, persisted or logged by Pogon.
 request. The server permits one unavailable bike with quantity one, without
 accessories, promotion codes or game prizes. Normal full-price checkout still
 rejects unavailable bikes. The deposit is calculated from the server catalog:
-25% now, with the remaining 75% and delivery arranged before handover. Delivery
-is excluded from the deposit charge.
+10% of the discounted preorder price now, with the remaining 90% and delivery
+arranged before handover. Core+ receives 10% off its regular catalog price;
+Cargo+ receives 7% off; Glide has no price discount. Delivery is excluded from
+the deposit charge. The offer includes January 20, 2027 in Serbia: new preorders
+and new v2 payment preparations close at `2027-01-20T23:00:00.000Z` (midnight
+starting January 21 in Europe/Belgrade). Verified returns from payments started
+before the cutoff can still finalize afterward.
 
 The existing monetary columns and the sole line item describe the deposit
-payment. Its line name includes `avans 25%`; `order_items[0].preorder` retains
-the original full bike price, deposit percentage, deposit and remaining balance
-as a versioned snapshot. This preserves the existing database total constraint
+payment. New line names include `avans 10%`; `order_items[0].preorder` retains
+the regular price, discount, discounted full bike price, deposit percentage,
+deposit, remaining balance and offer deadline as a versioned snapshot. Existing
+v1 orders retain their original 25% deposits and prices; they are never repriced.
+This preserves the existing database total constraint
 without requiring a migration. Payment preparation validates that snapshot
 against every stored charge amount. The gateway receives the deposit, and a
 preorder callback must include an amount matching that deposit before payment

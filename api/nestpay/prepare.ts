@@ -33,6 +33,8 @@ export default async function handler(request: any, response: any) {
     });
   } catch (error) {
     const code = error instanceof Error ? error.message : '';
+    if (code === 'PREORDER_POLICY_BLOCKED' || code === 'PREORDER_DELIVERY_DATE_PAST') return response.status(503).json({ error: 'Plaćanje prednarudžbine nije dostupno dok se ne potvrde datum isporuke i potpuni uslovi.', blockers: (error as any).blockers ?? ['DELIVERY_DATE_PAST'] });
+    if (code === 'PREORDER_CLOSED') return response.status(410).json({ error: 'Rok za plaćanje ove prednarudžbine je istekao. Kontaktirajte Pogon tim.' });
     if (code === 'ORDER_NOT_PAYABLE') return response.status(409).json({ error: 'Porudžbina nije u stanju za plaćanje.' });
     return response.status(503).json({ error: 'Priprema plaćanja trenutno nije dostupna.' });
   }

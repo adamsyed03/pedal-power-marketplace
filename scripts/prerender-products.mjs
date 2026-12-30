@@ -4,6 +4,7 @@ import process from 'node:process';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
+import { getPreorderOffer } from '../src/lib/preorder.mjs';
 
 const projectRoot = process.cwd();
 const siteUrl = 'https://ridepogon.com';
@@ -33,6 +34,9 @@ try {
   for (const productKey of productKeys) {
     const details = getProductDetails(productKey);
     if (!details) throw new Error(`Missing product details for ${productKey}.`);
+    const preorder = details.product.available === false ? getPreorderOffer(productKey, details.product.priceRsd) : null;
+    const priceRsd = preorder?.isOpen ? preorder.fullPriceRsd : details.product.priceRsd;
+    const availability = preorder ? (preorder.isOpen ? 'preorder' : 'out of stock') : 'in stock';
 
     const markup = renderToString(React.createElement(ProductPage, { productKey, initialLanguage: 'sr' }));
     const requiredContent = [details.product.name, 'id="specifications"', 'id="test-ride"', 'id="reviews"'];
@@ -109,8 +113,9 @@ try {
             '@type': 'Offer',
             url: canonical,
             priceCurrency: 'RSD',
-            price: String(details.product.priceRsd),
-            availability: details.product.available === false ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+            price: String(priceRsd),
+            ...(preorder?.isOpen ? { priceValidUntil: preorder.endsAt.slice(0, 10), availabilityEnds: preorder.endsAt } : {}),
+            availability: preorder ? (preorder.isOpen ? 'https://schema.org/PreOrder' : 'https://schema.org/OutOfStock') : 'https://schema.org/InStock',
             itemCondition: 'https://schema.org/NewCondition',
             seller: { '@id': `${siteUrl}/#organization` },
             ...(details.product.available === false ? {} : { shippingDetails: {
@@ -175,9 +180,9 @@ try {
     <meta property="og:image:width" content="${details.gallery[0].width}" />
     <meta property="og:image:height" content="${details.gallery[0].height}" />
     <meta property="og:image:alt" content="${escapeHtml(details.product.name)}" />
-    <meta property="product:price:amount" content="${details.product.priceRsd}" />
+    <meta property="product:price:amount" content="${priceRsd}" />
     <meta property="product:price:currency" content="RSD" />
-    <meta property="product:availability" content="${details.product.available === false ? 'preorder' : 'in stock'}" />
+    <meta property="product:availability" content="${availability}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />

@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import { PaymentBranding } from './PaymentBranding';
+import { languageFromSearch } from '../../lib/productDetails';
+import { PreorderLegalContent } from './PreorderLegalContent';
+import { WithdrawalRequestForm } from './WithdrawalRequestForm';
 
 const policyLinks = [
   ['/informacije-o-trgovcu', 'Podaci o trgovcu'],
@@ -32,6 +35,7 @@ function ContactLinks() {
 }
 
 export function CustomerPolicy({ page }: { page: 'contact' | 'delivery' | 'complaints' | 'refunds' | 'privacy' | 'security' }) {
+  const language = typeof window === 'undefined' ? 'sr' : languageFromSearch(window.location.search);
   if (page === 'contact') return (
     <PolicyLayout title="Kontaktirajte Pogon">
       <p>Imate pitanje o našim električnim biciklima, kupovini na rate, test vožnji ili poslovnoj saradnji? Naš tim vam stoji na raspolaganju.</p>
@@ -47,7 +51,7 @@ export function CustomerPolicy({ page }: { page: 'contact' | 'delivery' | 'compl
     <PolicyLayout title="Dostava i preuzimanje">
       <section><h2 className="text-2xl font-black text-black">Kurirska dostava</h2><p className="mt-3">Dostava je dostupna na teritoriji cele Srbije. Za modele koji su na stanju očekivani rok dostave je 1–3 radna dana. Naknada za kurirsku dostavu iznosi 3.900,00 RSD po porudžbini i prikazuje se u konačnoj specifikaciji pre plaćanja.</p></section>
       <section><h2 className="text-2xl font-black text-black">Lično preuzimanje</h2><p className="mt-3">Lično preuzimanje iz skladišta na adresi Save Maskovica 3, Beograd je bez naknade i dostupno je isključivo nakon unapred dogovorenog i potvrđenog termina. Lokacija nije prodajni salon i nenajavljene posete nisu moguće.</p></section>
-      <section><h2 className="text-2xl font-black text-black">Dostupnost robe</h2><p className="mt-3">Rok dostave važi kada je izabrani model na stanju. Ako isporuka nije moguća u očekivanom roku, Pogon kontaktira kupca radi dogovora pre dalje obrade.</p></section>
+      <PreorderLegalContent language={language} sections={['delivery']} />
       <section><h2 className="text-2xl font-black text-black">Ograničenja dostave</h2><p className="mt-3">Porudžbine putem ove prodavnice isporučuju se isključivo u Republici Srbiji. Međunarodna dostava i izvoz nisu dostupni, pa se na ove porudžbine ne primenjuju carinski ni uvozni troškovi.</p></section>
     </PolicyLayout>
   );
@@ -55,14 +59,14 @@ export function CustomerPolicy({ page }: { page: 'contact' | 'delivery' | 'compl
   if (page === 'complaints') return (
     <PolicyLayout title="Reklamacije">
       <section><h2 className="text-2xl font-black text-black">Podnošenje reklamacije</h2><div className="mt-3"><ContactLinks /></div><p className="mt-3">Navedite ime i prezime, broj porudžbine ili drugi dokaz o kupovini, opis problema i željeni način rešavanja. Fotografije možete priložiti kada pomažu da se problem utvrdi.</p></section>
-      <section><h2 className="text-2xl font-black text-black">Postupak</h2><p className="mt-3">Potvrdićemo prijem i odgovoriti bez odlaganja, najkasnije u roku navedenom u <a className="font-bold underline" href="/uslovi-kupovine">Opštim uslovima kupovine</a>. Prihvaćena reklamacija rešava se u zakonskom roku i u dogovoru sa kupcem. Zakonska prava potrošača ostaju nepromenjena.</p></section>
+      <PreorderLegalContent language={language} sections={['conformity']} />
     </PolicyLayout>
   );
 
   if (page === 'refunds') return (
     <PolicyLayout title="Povraćaj sredstava">
-      <section><h2 className="text-2xl font-black text-black">Odustanak i refundacija</h2><p className="mt-3">Pravila o odustanku od ugovora, reklamacijama i rokovima povraćaja detaljno su navedena u <a className="font-bold underline" href="/uslovi-kupovine">Opštim uslovima kupovine</a>.</p></section>
-      <section><h2 className="text-2xl font-black text-black">Kartično plaćanje</h2><p className="mt-3">Povraćaj sredstava za robu plaćenu karticom vrši se isključivo preko Banca Intesa/NestPay sistema, storniranjem ili refundacijom originalne kartične transakcije na račun kartice kojom je plaćeno. Gotovinski povraćaj i uplata na drugi račun nisu mogući. Vidljivost vraćenih sredstava zavisi i od banke koja je izdala karticu.</p></section>
+      <PreorderLegalContent language={language} sections={['withdrawal', 'refunds', 'returns', 'form']} />
+      <WithdrawalRequestForm language={language} />
       <section><h2 className="text-2xl font-black text-black">Zahtev</h2><div className="mt-3"><ContactLinks /></div><p className="mt-3">Uz zahtev navedite broj porudžbine kako bismo mogli da proverimo status kupovine.</p></section>
     </PolicyLayout>
   );
@@ -70,6 +74,7 @@ export function CustomerPolicy({ page }: { page: 'contact' | 'delivery' | 'compl
   if (page === 'privacy') return (
     <PolicyLayout title="Zaštita privatnosti">
       <section><h2 className="text-2xl font-black text-black">Podaci koje obrađujemo</h2><p className="mt-3">Za obradu porudžbine prikupljamo ime i prezime, email, telefon, adresu kupca/isporuke, podatke o izabranim proizvodima i neophodne tehničke podatke. Koristimo ih za kupovinu, dostavu ili preuzimanje, podršku, reklamacije, zakonske obaveze i zaštitu legitimnih poslovnih interesa.</p></section>
+      <PreorderLegalContent language={language} sections={['privacy']} />
       <section><h2 className="text-2xl font-black text-black">Primaoci i čuvanje</h2><p className="mt-3">Podacima pristupaju samo ovlašćena lica i pružaoci usluga kojima su potrebni za izvršenje usluge, uključujući dostavu, obradu plaćanja i slanje transakcione potvrde. Podaci se čuvaju samo koliko zahteva svrha ili važeći propisi.</p></section>
       <section id="kolacici"><h2 className="text-2xl font-black text-black">Podaci kartice i kolačići</h2><p className="mt-3">Pogon ne čuva broj kartice, sigurnosni kod ni datum isteka kartice u svojoj bazi, analitici ili emailovima. Neophodni kolačići i lokalno skladište mogu se koristiti za funkcionisanje sajta; analitika se koristi u skladu sa primenljivim pravilima i podešavanjima.</p></section>
       <section><h2 className="text-2xl font-black text-black">Zahtevi u vezi sa podacima</h2><div className="mt-3"><ContactLinks /></div></section>

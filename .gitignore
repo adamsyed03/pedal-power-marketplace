@@ -26,3 +26,8 @@ dist-ssr
 *.sw?
 .vercel
 .env*
+
+# Local preorder document and responsive-preview checks (synthetic fixtures).
+tmp/pdfs/
+tmp/preorder-visual/
+tmp/preorder-npm-audit.json

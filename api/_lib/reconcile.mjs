@@ -3,6 +3,7 @@ import {
 } from './nestpay.mjs';
 import { findOrderById, patchOrder } from './supabase.mjs';
 import { dispatchConfirmation } from './confirmation.mjs';
+import { recordVerifiedPayment } from './preorder-workflow.mjs';
 
 export function mapOrderStatus(result) {
   const status = result.transactionStatus;
@@ -52,7 +53,8 @@ export async function reconcileOrder(orderId, env = process.env, fetchImpl = fet
     md_status: result.statusMdStatus || null, response: result.response || null,
     transaction_date: result.transactionDate || null,
   }, ['UNKNOWN'], env);
-  if (updated && ['PAID', 'DECLINED'].includes(updated.payment_status)) {
+  if (updated?.payment_status === 'PAID') {
+    try { await recordVerifiedPayment(updated, env); } catch { /* retry worker repairs tasks */ }
     try { await dispatchConfirmation(updated, env); } catch { /* status remains authoritative; email can be retried */ }
   }
   return updated;

@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUpDown, Bike, CalendarCheck, Check, Download, FilterX, Gamepad2, Landmark, Lock, LogOut, PackageCheck, Plus, RefreshCw, Target, Users, X } from 'lucide-react';
 import { AdminSession, createLead, fetchLeads, fetchPaidOrders, fetchUzbrdoStats, Lead, PaidOrder, refreshAdminSession, signInAdmin, SUPABASE_ADMIN_EMAIL, updateLead, UzbrdoStats } from '../../lib/supabase';
 import { AdminOrdersPanel } from './AdminOrdersPanel';
+import { PreorderOperationsPanel } from './PreorderOperationsPanel';
 
 const ADMIN_SESSION_KEY = 'pogon_supabase_admin_session';
 const escapeXml = (value: string | null | undefined) => String(value ?? '')
@@ -144,6 +145,7 @@ export function AdminLeads() {
     setSession(renewed);
     return renewed;
   }, [session]);
+  const getWorkflowToken = useCallback(async () => (await getActiveSession()).access_token, [getActiveSession]);
 
   const refresh = useCallback(async () => {
     if (!session) return;
@@ -455,6 +457,7 @@ export function AdminLeads() {
           )}
         </section>
         <AdminOrdersPanel orders={paidOrders} loading={loading} error={paidOrdersError} />
+        <PreorderOperationsPanel getToken={getWorkflowToken} leads={leads} />
         <a href="/" className="mt-6 inline-flex text-sm font-bold text-black/50 hover:text-black">← Back to website</a>
       </div>
     </main>

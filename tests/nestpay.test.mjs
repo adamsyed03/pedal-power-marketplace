@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import { PRODUCTS, calculateCartTotal, calculateOrderTotal } from '../api/_lib/catalog.mjs';
 import { applyPromotion, isSingleUsePromotion, normalizePromoCode, singleUsePromotionOrderId } from '../api/_lib/promotions.mjs';
 import { createOrderId } from '../api/_lib/order.mjs';
@@ -28,6 +31,16 @@ import { applyGamePrizeToDelivery, attachGamePrize, normalizeGamePrize } from '.
 import { availableMoves, chooseBotMove, createBotStyle, FRIENDLY_GAME_RATE, gameResult } from '../src/lib/ticTacToe.mjs';
 import { insertOrder } from '../api/_lib/supabase.mjs';
 import { listPaidOrders, verifyAdminAccessToken } from '../api/_lib/admin-orders.mjs';
+import { getPreorderOffer } from '../src/lib/preorder.mjs';
+
+let purchaseTermsTextPromise;
+const renderedPurchaseTermsText = () => purchaseTermsTextPromise ??= (async () => {
+  const server = await createServer({ configFile: false, logLevel: 'silent', esbuild: { jsx: 'automatic' }, server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { PurchaseTerms } = await server.ssrLoadModule('/src/app/components/PurchaseTerms.tsx');
+    return renderToStaticMarkup(createElement(PurchaseTerms)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  } finally { await server.close(); }
+})();
 
 const testEnv = {
   NESTPAY_ENV: 'test', NESTPAY_MERCHANT_ID: '13IN004634', NESTPAY_STORE_KEY: 'STOREKEY',
@@ -725,6 +738,7 @@ test('Gmail SMTP transport uses only server configuration and sends text plus HT
   };
   assert.deepEqual(smtpTransportOptions(env), {
     host: 'smtp.gmail.com', port: 465, secure: true,
+    connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000, dnsTimeout: 10_000,
     auth: { user: 'sender@example.test', pass: 'app-password' },
   });
   let sent;
@@ -801,7 +815,7 @@ test('payment confirmation dispatch is atomically idempotent across concurrent r
 
 test('SMTP failure releases only the email claim and never changes payment status', async () => {
   const order = {
-    order_id: 'PGN-2026-EMAILFAIL', payment_status: 'DECLINED', customer_name: 'Kupac', email: 'customer@example.test',
+    order_id: 'PGN-2026-EMAILFAIL', payment_status: 'PAID', customer_name: 'Kupac', email: 'customer@example.test',
     street: 'Ulica 1', postal_code: '11000', city: 'Beograd', delivery_method: 'courier', product: 'core',
     unit_price_rsd: 135000, quantity: 1, subtotal_rsd: 135000, delivery_fee_rsd: 3500, total_rsd: 138500,
     response: 'Declined', proc_return_code: '05', md_status: '1',
@@ -820,7 +834,7 @@ test('SMTP failure releases only the email claim and never changes payment statu
   };
   await assert.rejects(() => dispatchConfirmation(order, {}, dependencies), /PAYMENT_CONFIRMATION_EMAIL_FAILED/);
   assert.equal(released, true);
-  assert.equal(order.payment_status, 'DECLINED');
+  assert.equal(order.payment_status, 'PAID');
 });
 
 test('lookup tokens are opaque and stored only as hashes', () => {
@@ -1220,7 +1234,9 @@ test('checkout visibly declares canonical RSD and VAT terms before payment', () 
   assert.match(checkout, /Sve cene su sa uračunatim PDV-om i nema dodatnih ili skrivenih troškova\./);
   assert.match(checkout, /naplaćuje isključivo u RSD/);
   assert.match(checkout, /Pročitao\/la sam i prihvatam/);
-  assert.match(checkout, /disabled=\{!accepted \|\| !captchaToken/);
+  assert.match(checkout, /disabled=\{preorderUnavailable \|\| !accepted \|\| !captchaToken/);
+  assert.match(checkout, /isPreorder && !withdrawalNoticeRead/);
+  assert.match(checkout, />Poruči uz obavezu plaćanja<\/button>/);
   assert.doesNotMatch(checkout, /Jednokratno plaćanje/);
   assert.match(checkout, /Plaćanje do 12 rata/);
   assert.match(checkout, /Izbor broja rata prikazuje se na stranici banke nakon unosa kartice/);
@@ -1239,8 +1255,8 @@ test('checkout order summary uses the light bank-branding surface', () => {
   assert.doesNotMatch(checkout, /<PaymentBranding dark compact \/>/);
 });
 
-test('purchase terms contain Marina inspection items 2.1.1, 2.1.4 and the supplied 2.1.8 statement', () => {
-  const terms = readFileSync(new URL('../src/app/components/PurchaseTerms.tsx', import.meta.url), 'utf8');
+test('rendered purchase terms retain Marina inspection items 2.1.1, 2.1.4 and the supplied 2.1.8 statement', async () => {
+  const terms = await renderedPurchaseTermsText();
   for (const expected of [
     'POGON MOBILITY DOO', 'Temišvarska 25B, Beograd', 'Nespecijalizovana trgovina na veliko (4690)',
     '22162721', '115472260', 'ridepogon.com', '+381 63 15 05 003', 'pogonmobility@gmail.com',
@@ -1337,8 +1353,8 @@ test('declined customer confirmations never expose an explicit processor reason'
   assert.doesNotMatch(resultPage, /ErrMsg|errorMessage|processor.*reason|decline.*reason/i);
 });
 
-test('RSD-only policies disclose possible issuer conversion for foreign-currency card accounts', () => {
-  const terms = readFileSync(new URL('../src/app/components/PurchaseTerms.tsx', import.meta.url), 'utf8');
+test('RSD-only policies disclose possible issuer conversion for foreign-currency card accounts', async () => {
+  const terms = await renderedPurchaseTermsText();
   const security = readFileSync(new URL('../src/app/components/CustomerPolicy.tsx', import.meta.url), 'utf8');
   for (const source of [terms, security]) {
     assert.match(source, /Sva plaćanja izvršavaju se.*RSD/s);
@@ -1393,7 +1409,7 @@ test('all business call and WhatsApp references use 063 15 05 003', () => {
     '../api/_lib/merchant.mjs',
     '../src/app/App.tsx',
     '../src/app/components/BusinessInfo.tsx',
-    '../src/app/components/PurchaseTerms.tsx',
+    '../src/lib/preorder-policy.mjs',
     '../src/app/components/CustomerPolicy.tsx',
     '../src/app/components/Checkout.tsx',
     '../public/elektricni-bicikli/index.html',
@@ -1533,7 +1549,7 @@ test('admin CRM supports manual leads and sortable last-saved timestamps', () =>
   assert.match(repairMigration, /notify pgrst, 'reload schema'/);
 });
 
-test('unavailable bikes reject full-price checkout and offer an explicit 25% preorder checkout', () => {
+test('unavailable bikes reject full-price checkout and keep unconfirmed preorders closed', () => {
   const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8');
   const products = readFileSync(new URL('../src/lib/products.ts', import.meta.url), 'utf8');
   const checkout = readFileSync(new URL('../src/app/components/Checkout.tsx', import.meta.url), 'utf8');
@@ -1549,24 +1565,33 @@ test('unavailable bikes reject full-price checkout and offer an explicit 25% pre
     const page = readFileSync(new URL(`../public/elektricni-bicikli/${model}/index.html`, import.meta.url), 'utf8');
     const productHtml = readFileSync(new URL(`../products/${model}/index.html`, import.meta.url), 'utf8');
     assert.match(page, /schema\.org\/OutOfStock/);
-    assert.match(productHtml, /schema\.org\/PreOrder/);
+    assert.match(productHtml, /schema\.org\/OutOfStock/);
     assert.doesNotMatch(productHtml, /schema\.org\/InStock/);
-    assert.match(productHtml, /Prednaruči/);
-    assert.match(page, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+    assert.match(productHtml, /Prednarudžbine su zatvorene/);
+    assert.doesNotMatch(productHtml, new RegExp(`href="/checkout\\?model=${model}&amp;preorder=1"`));
+    const offer = getPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
+    if (offer.isOpen) {
+      assert.match(page, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+    } else {
+      assert.match(page, /<span class="button" aria-disabled="true">Prednarudžbine su zatvorene<\/span>/);
+      assert.doesNotMatch(page, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+    }
     assert.doesNotMatch(page, new RegExp(`href="/checkout\\?model=${model}"`));
   }
-  assert.match(app, /sr: 'Pretprodaja · 25% avansa', en: 'Pre-order · 25% deposit'/);
+  assert.match(app, /sr: 'Pretprodaja · 10% avansa', en: 'Pre-order · 10% deposit'/);
   assert.match(checkout, /isProductAvailable/);
-  assert.match(productPage, /availability: isSoldOut \? 'preorder' : 'in stock'/);
+  assert.match(productPage, /getPreorderOffer/);
+  assert.match(productPage, /\.isOpen/);
   assert.match(purchasePanel, /onClick=\{onPreorder\}/);
-  assert.match(purchasePanel, /Danas plaćaš 25%/);
-  assert.match(purchasePanel, /Preostalih 75%/);
+  assert.match(purchasePanel, /Danas plaćaš 10%/);
+  assert.match(purchasePanel, /Preostalih 90%/);
   assert.match(productPage, /if \(isSoldOut\) return;/);
   assert.doesNotMatch(home, /schema\.org\/InStock/);
   assert.match(app, /const preorderHref = `\/checkout\?model=\$\{model\.key\}&preorder=1`/);
   assert.match(productPage, /window\.location\.assign\(`\/checkout\?model=\$\{details\.key\}&preorder=1`\)/);
   assert.match(checkout, /purchaseType: isPreorder \? 'preorder' : 'purchase'/);
-  assert.match(modal, /PRE-ORDER: \$\{preorderModel\}/);
+  assert.match(modal, /PRE-ORDER INQUIRY: \$\{preorderModel\}/);
+  assert.match(modal, /Ovo nije porudžbina i ne stvara obavezu plaćanja/);
 });
 
 test('premium product pages are prerendered, routed, localized and linked from the homepage', () => {
@@ -1596,7 +1621,8 @@ test('premium product pages are prerendered, routed, localized and linked from t
     assert.match(html, new RegExp(`"ratingValue":"${ratings[model]}"`));
     assert.doesNotMatch(html, /"shippingDetails"/);
     assert.match(html, /"hasMerchantReturnPolicy"/);
-    assert.match(html, new RegExp(`"price":"${PRODUCTS[model].unitPriceRsd}"`));
+    const offer = getPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
+    assert.match(html, new RegExp(`"price":"${offer.isOpen ? offer.fullPriceRsd : offer.regularPriceRsd}"`));
     assert.match(html, /Opremu možeš poručiti zasebno/);
     assert.match(html, /id="specifications"/);
     assert.match(html, /id="test-ride"/);
@@ -1612,7 +1638,7 @@ test('premium product pages are prerendered, routed, localized and linked from t
   assert.equal(new RegExp(legacyRedirect.src).test('/elektricni-bicikli/core/'), true);
 });
 
-test('product pages separate 25% bike preorders from accessory purchases', () => {
+test('product pages separate 10% bike preorders from accessory purchases', () => {
   const page = readFileSync(new URL('../src/app/components/product/ProductPage.tsx', import.meta.url), 'utf8');
   const panel = readFileSync(new URL('../src/app/components/product/ProductPurchasePanel.tsx', import.meta.url), 'utf8');
   const reviews = readFileSync(new URL('../src/lib/productReviews.ts', import.meta.url), 'utf8');
@@ -1620,7 +1646,7 @@ test('product pages separate 25% bike preorders from accessory purchases', () =>
   assert.match(reviews, /cargo: 4\.8,[\s\S]*core: 5,[\s\S]*glide: 4\.9/);
   assert.doesNotMatch(panel, /Math\.random/);
   assert.match(panel, /warranty: '2 godine garancije'/);
-  assert.match(panel, /Dostava nije uključena u avans/);
+  assert.match(panel, /Uslovi za avans, preostali iznos, dostavu i najkasniji rok isporuke prikazani su pre potvrde porudžbine/);
   assert.match(panel, /accessoriesNote: 'Opremu možeš poručiti zasebno/);
   assert.match(panel, /\['gps-addon', 'chain', 'helmet', 'helmet-with-visor', 'rearview-mirror', 'gloves', 'phone-holder'\]/);
   assert.match(panel, /gps-addon/);
@@ -1666,7 +1692,16 @@ test('model cards open their product pages and omit the add-to-cart action', () 
     assert.match(html, /"@type":"FAQPage"/);
     assert.match(html, /"shippingDetails"/);
     assert.match(html, /"hasMerchantReturnPolicy"/);
-    assert.match(html, /aria-disabled="true">Rasprodato/);
+    const offer = getPreorderOffer(model, PRODUCTS[model].unitPriceRsd);
+    if (offer.isOpen) {
+      assert.match(html, /Prednaruči uz 10% avansa/);
+      assert.match(html, /20\. januara 2027\./);
+      assert.match(html, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+    } else {
+      assert.match(html, /<span class="button" aria-disabled="true">Prednarudžbine su zatvorene<\/span>/);
+      assert.doesNotMatch(html, /Prednaruči uz 10% avansa/);
+      assert.doesNotMatch(html, new RegExp(`href="/products/${model}/\\?preorder=1"`));
+    }
   }
 
   const glidePage = readFileSync(new URL('../public/elektricni-bicikli/glide/index.html', import.meta.url), 'utf8');

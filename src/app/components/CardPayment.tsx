@@ -8,13 +8,21 @@ type PreparedPayment = {
   installmentCount: number;
   purchaseType?: 'purchase' | 'preorder';
   fullPriceRsd?: number;
+  depositPercent?: number;
   depositRsd?: number;
   balanceRsd?: number;
+  regularPriceRsd?: number;
+  discountPercent?: number;
+  discountRsd?: number;
+  endsAt?: string;
+  canAdvertiseDiscount?: boolean;
+  latestDeliveryDate?: string;
   gateUrl: string;
   fields: Record<string, string>;
 };
 
 const formatRsd = (value: number) => `${new Intl.NumberFormat('sr-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} RSD`;
+const formatOfferEnd = (value: string) => new Intl.DateTimeFormat('sr-RS', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Belgrade' }).format(new Date(new Date(value).getTime() - 1));
 
 // Pogon prepares only the non-card transaction fields. The browser immediately
 // POSTs them unchanged to Banca Intesa / NestPay, where the customer enters all
@@ -73,9 +81,15 @@ export function CardPayment() {
         {prepared && (
           <dl className="mt-5 grid gap-2 rounded-2xl bg-[#f8f7f3] p-4 text-sm">
             <div className="flex justify-between gap-4"><dt>Broj narudžbine</dt><dd className="font-bold">{prepared.orderId}</dd></div>
-            {prepared.purchaseType === 'preorder' && prepared.fullPriceRsd != null && <div className="flex justify-between gap-4"><dt>Puna cena bicikla</dt><dd className="font-bold">{formatRsd(prepared.fullPriceRsd)}</dd></div>}
-            <div className="flex justify-between gap-4"><dt>{prepared.purchaseType === 'preorder' ? 'Depozit 25% · plaćanje sada' : 'Iznos sa PDV-om'}</dt><dd className="font-black">{formatRsd(prepared.totalRsd)}</dd></div>
-            {prepared.purchaseType === 'preorder' && prepared.balanceRsd != null && <div className="flex justify-between gap-4"><dt>Preostalih 75% · naknadno</dt><dd className="font-bold">{formatRsd(prepared.balanceRsd)}</dd></div>}
+            {prepared.purchaseType === 'preorder' && prepared.canAdvertiseDiscount === true && (prepared.discountPercent ?? 0) > 0 && <>
+              {prepared.regularPriceRsd != null && <div className="flex justify-between gap-4"><dt>Redovna cena bicikla</dt><dd className="text-black/50 line-through">{formatRsd(prepared.regularPriceRsd)}</dd></div>}
+              {prepared.discountRsd != null && <div className="flex justify-between gap-4"><dt>Popust za prednarudžbinu ({prepared.discountPercent}%)</dt><dd className="font-bold">−{formatRsd(prepared.discountRsd)}</dd></div>}
+            </>}
+            {prepared.purchaseType === 'preorder' && prepared.fullPriceRsd != null && <div className="flex justify-between gap-4"><dt>{prepared.canAdvertiseDiscount === true && (prepared.discountPercent ?? 0) > 0 ? 'Cena bicikla sa popustom' : 'Puna cena bicikla'}</dt><dd className="font-bold">{formatRsd(prepared.fullPriceRsd)}</dd></div>}
+            {prepared.purchaseType === 'preorder' && prepared.depositRsd != null && <div className="flex justify-between gap-4"><dt>Avans{prepared.depositPercent != null ? ` ${prepared.depositPercent}%` : ''}</dt><dd className="font-bold">{formatRsd(prepared.depositRsd)}</dd></div>}
+            <div className="flex justify-between gap-4"><dt>{prepared.purchaseType === 'preorder' ? 'Ukupno za ovu transakciju sa PDV-om' : 'Iznos sa PDV-om'}</dt><dd className="font-black">{formatRsd(prepared.totalRsd)}</dd></div>
+            {prepared.purchaseType === 'preorder' && prepared.balanceRsd != null && <div className="flex justify-between gap-4"><dt>{prepared.depositPercent != null ? `Preostalih ${100 - prepared.depositPercent}%` : 'Preostali iznos'} · naknadno</dt><dd className="font-bold">{formatRsd(prepared.balanceRsd)}</dd></div>}
+            {prepared.purchaseType === 'preorder' && prepared.endsAt && <div className="flex justify-between gap-4"><dt>Rok ponude</dt><dd className="text-right font-bold">{formatOfferEnd(prepared.endsAt)} uključujući taj dan (Beograd)</dd></div>}
           </dl>
         )}
         {error ? (

@@ -75,11 +75,11 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
     };
   }, [siteKey]);
 
-  if (!siteKey) return <p className="text-xs text-amber-200">Bezbednosna provera nije konfigurisana.</p>;
+  if (!siteKey) return <p className="rounded-xl border border-red-600/20 bg-red-50 p-3 text-xs leading-5 text-red-700">Bezbednosna provera nije konfigurisana.</p>;
   return (
     <div>
       <div ref={container} className="min-h-[65px]" />
-      {error && <p role="alert" className="mt-2 text-xs leading-5 text-amber-200">{error}</p>}
+      {error && <p role="alert" className="mt-2 rounded-xl border border-red-600/20 bg-red-50 p-3 text-xs leading-5 text-red-700">{error}</p>}
     </div>
   );
 }

@@ -174,9 +174,10 @@ test('latest UK-only merchandising changes do not rewrite Serbian content', () =
   assert.match(page, /Planned for the UK launch[\s\S]*phone holder/);
   assert.match(app, /UK launch pending/);
   assert.equal([...app.matchAll(/model\.isUnavailable && isUk \? 'select-none blur-\[5px\]/g)].length, 2);
-  assert.match(app, /const isPreorder = model\.isUnavailable && !isUk/);
-  assert.match(app, /const preorderDeposit = isPreorder && catalogProduct/);
-  assert.match(app, /\{isUk \? \([\s\S]*href=\{`\/uk\/products\/\$\{model\.key\}\/`\}[\s\S]*\) : isPreorder \? \([\s\S]*href=\{preorderHref\}/);
+  assert.match(app, /const isPreorder = !isUk && catalogProduct\?\.available === false/);
+  assert.match(app, /const offer = isPreorder && catalogProduct \? getPreorderOffer/);
+  assert.match(app, /const preorderDeposit = preorderIsOpen \? formatProductRsd\(offer\.depositRsd\)/);
+  assert.match(app, /\{isUk \? \([\s\S]*href=\{`\/uk\/products\/\$\{model\.key\}\/`\}[\s\S]*\) : isPreorder \? \([\s\S]*href=\{preorderIsOpen \? preorderHref : undefined\}/);
   assert.match(page, /unavailable \? 'select-none blur-\[6px\]/);
   assert.match(app, /isUk[\s\S]*meet the electric bike raising the standard\.[\s\S]*: tr\(\{/);
   assert.match(app, /!isUk \? <section aria-labelledby="partneri-heading"/);

@@ -21,6 +21,13 @@ const fallbackPosthogKey = 'phc_AsUGwDMvHs5gKmH5ayPcu2kWPFHRijRJD4fq43CoE56e';
 const posthogKey = import.meta.env.VITE_POSTHOG_KEY || fallbackPosthogKey;
 const posthogHost = import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com';
 const isBrowser = typeof window !== 'undefined';
+// These pages contain customer details, order-access tokens or private admin
+// records. Do not load analytics/session replay or queue events for them.
+const isPrivateSerbianFlow = () => isBrowser && (
+  /^\/(?:checkout|payment|admin)(?:\/|$)/.test(window.location.pathname)
+  || /^\/povracaj-sredstava\/?$/.test(window.location.pathname)
+  || new URLSearchParams(window.location.search).get('admin') === '1'
+);
 const posthogKeySource = import.meta.env.VITE_POSTHOG_KEY ? 'env' : 'fallback';
 type PostHogClient = (typeof import('posthog-js'))['default'];
 type QueuedEvent = { eventName: AnalyticsEvent; properties: Record<string, string> };
@@ -44,7 +51,7 @@ type AnalyticsWindow = Window & {
 };
 
 const loadAnalyticsPackage = async () => {
-  if (!isBrowser || isUkPath(window.location.pathname) || analyticsLoadStarted || !posthogKey) return;
+  if (!isBrowser || isUkPath(window.location.pathname) || isPrivateSerbianFlow() || analyticsLoadStarted || !posthogKey) return;
   analyticsLoadStarted = true;
   const analyticsWindow = window as AnalyticsWindow;
   try {
@@ -113,7 +120,7 @@ const loadAnalyticsPackage = async () => {
 };
 
 export const initAnalytics = () => {
-  if (!isBrowser || isUkPath(window.location.pathname)) return;
+  if (!isBrowser || isUkPath(window.location.pathname) || isPrivateSerbianFlow()) return;
 
   const analyticsWindow = window as AnalyticsWindow;
   analyticsWindow.__pogonAnalytics = {
@@ -135,7 +142,7 @@ export const initAnalytics = () => {
 };
 
 export const trackEvent = (eventName: AnalyticsEvent, properties: Record<string, string> = {}) => {
-  if (isBrowser && isUkPath(window.location.pathname)) return;
+  if (isBrowser && (isUkPath(window.location.pathname) || isPrivateSerbianFlow())) return;
   if (!isBrowser || !posthogKey) {
     console.info('[tracking]', eventName, properties);
     return;

@@ -81,7 +81,7 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', p
         await submitUkLead({ name: cleanName, phone: cleanPhone, source, message: `UK ${intent} enquiry` });
         trackEvent('uk_lead_submit', { source, intent, market: 'uk' });
       } else {
-        await submitLead({ name: cleanName, phone: cleanPhone, source, language: lang, city: null, country: null, date_contacted: null, comment: isPreorder ? [`PRE-ORDER: ${preorderModel}`, 'wants to leave a deposit for a discounted future bike', preorderDetails].filter(Boolean).join(' · ') : null });
+        await submitLead({ name: cleanName, phone: cleanPhone, source, language: lang, city: null, country: null, date_contacted: null, comment: isPreorder ? [`PRE-ORDER INQUIRY: ${preorderModel}`, 'Nonbinding inquiry; no order or obligation to pay; direct buyer to the shared checkout.', preorderDetails].filter(Boolean).join(' · ') : null });
         if (isPreorder) trackEvent('preorder_submitted', { source, model: preorderModel });
       }
       setSubmitted(true);
@@ -113,7 +113,7 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', p
               : isConsultation
               ? tr({ sr: 'Naš stručnjak će vas uskoro kontaktirati.', en: 'One of our specialists will contact you soon.', ru: 'Наш специалист скоро с тобой свяжется.' })
               : isPreorder
-              ? tr({ sr: 'Zabeležili smo vašu rezervaciju. Javićemo vam se sa iznosom avansa, popustom i očekivanim rokom.', en: 'Your pre-order request is saved. We will contact you with the deposit amount, your discount and the expected timing.', ru: 'Мы записали твой предзаказ. Свяжемся с тобой и сообщим сумму депозита, скидку и ожидаемый срок.' })
+              ? tr({ sr: 'Primili smo vaš upit. Ovo nije porudžbina i ne stvara obavezu plaćanja. Ako poručivanje bude dostupno, poslaćemo vam link ka istom postupku sa cenom, rokom, obaveštenjima i saglasnostima pre potvrde.', en: 'We received your inquiry. This is not an order and creates no obligation to pay. If ordering becomes available, we will send you a link to the same checkout with prices, delivery terms, notices and consents before confirmation.', ru: 'Мы получили ваш запрос. Это не заказ и он не создаёт обязанности платить. Если заказ станет доступен, мы направим ссылку на ту же процедуру с ценой, сроком, уведомлениями и согласиями до подтверждения.' })
               : isPurchase
               ? tr({ sr: 'Javićemo vam se uskoro sa svim informacijama o kupovini.', en: 'We will call you soon with the purchase details.', ru: 'Скоро свяжемся с тобой и расскажем все детали покупки.' })
               : tr({ sr: 'Javićemo vam se uskoro da dogovorimo test vožnju.', en: 'We will call you soon to arrange your test ride.', ru: 'Скоро позвоним и договоримся о тест-драйве.' })}</p>
@@ -129,14 +129,14 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', p
               : isConsultation
               ? tr({ sr: 'Zakažite razgovor sa stručnjakom', en: 'Book a call with a specialist', ru: 'Запишись на разговор со специалистом' })
               : isPreorder
-              ? tr({ sr: `Rezerviši ${preorderModel}`, en: `Pre-order ${preorderModel}`, ru: `Предзаказ ${preorderModel}` })
+              ? tr({ sr: `Upit za ${preorderModel}`, en: `Inquiry about ${preorderModel}`, ru: `Запрос о ${preorderModel}` })
               : isPurchase
               ? tr({ sr: 'Zainteresovani ste za kupovinu?', en: 'Interested in buying?', ru: 'Интересует покупка?' })
               : tr({ sr: 'Zakaži test vožnju', en: 'Book a test ride', ru: 'Запишись на тест-драйв' })}</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/60">{isUk ? 'Continue in WhatsApp now, or leave your WhatsApp number for the UK team.' : isPreorder ? tr({
-              sr: 'Model je trenutno rasprodat. Ostavite podatke, rezervišite bicikl iz sledeće isporuke uz avans i dobijate ga po nižoj ceni. Sada ništa ne plaćate — iznos avansa i popust dogovaramo sa vama.',
-              en: 'This model is currently sold out. Leave your details, reserve a bike from a future delivery with a deposit and get it at a discount. You pay nothing now — we will agree the deposit and discount with you.',
-              ru: 'Модель сейчас распродана. Оставь контакты, забронируй велосипед из следующей поставки с депозитом и получи его со скидкой. Сейчас платить не нужно — сумму депозита и скидку согласуем с тобой.',
+              sr: 'Ostavite podatke za upit o dostupnosti. Ovaj upit, telefonski razgovor ili WhatsApp poruka ne stvaraju porudžbinu niti obavezu plaćanja. Poručivanje je moguće samo kroz postupak sa potvrđenim uslovima, obaveštenjima i saglasnostima.',
+              en: 'Leave your details to ask about availability. This inquiry, a phone call or a WhatsApp message creates neither an order nor an obligation to pay. Orders can only be placed through the checkout with confirmed terms, notices and consents.',
+              ru: 'Оставьте контакты для запроса о наличии. Запрос, звонок или сообщение WhatsApp не создают заказа и обязанности платить. Заказ оформляется только через процедуру с подтверждёнными условиями, уведомлениями и согласиями.',
             }) : tr({ sr: 'Izaberite kako želite da vas kontaktiramo.', en: 'Choose how you would like to get in touch.', ru: 'Выбери, как тебе удобнее связаться.' })}</p>
 
             <a href={whatsappHref} target="_blank" rel="noreferrer" className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-bold text-black transition-transform hover:scale-[1.02]">
@@ -209,7 +209,7 @@ export function LeadContactModal({ isOpen, lang, source, intent = 'test-ride', p
                 {isSubmitting
                   ? tr({ sr: 'Čuvanje…', en: 'Saving…', ru: 'Сохранение…' })
                   : isPreorder
-                  ? tr({ sr: 'Rezerviši uz avans i popust', en: 'Pre-order at a discount', ru: 'Предзаказ со скидкой' })
+                  ? tr({ sr: 'Pošalji neobavezujući upit', en: 'Send a nonbinding inquiry', ru: 'Отправить необязывающий запрос' })
                   : tr({ sr: 'Nastavi', en: 'Continue', ru: 'Продолжить' })}
               </button>
               <p className="text-center text-[0.68rem] leading-relaxed text-white/30">

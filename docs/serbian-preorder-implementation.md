@@ -1,0 +1,101 @@
+# Serbian preorder implementation and launch review
+
+Branch: `feat/serbian-preorder-safeguards`. Local changes only. The working changes that preceded this request were preserved. No deploy, push, production migration, real email or real payment was performed. `src/uk` and `tests/uk-*` were not edited for this request; the existing dirty UK isolation test was preserved.
+
+**New preorders are intentionally blocked.** The planned latest delivery date, 1 February 2027, is not a confirmed promise. The central policy also requires confirmation of seller data, legal text, official form, shipping, balance payment and return costs. This implementation is not a legal-compliance certification.
+
+## What was already present
+
+Server catalog pricing; 10% new advance calculations and historical 25% arithmetic; signed NestPay response verification; server-driven payment status; a required terms checkbox; atomic email claims; authenticated admin access. The new work extends those patterns rather than adding another checkout or fiscal provider.
+
+## Files and behavior
+
+| File | Change |
+| --- | --- |
+| `src/lib/preorder-policy.mjs` | Browser-safe shared configuration imported authoritatively by the server: Serbian seller, per-model calendar dates and confirmation, deposit percentage, legal/form versions, shipping, balance timing/method, return-cost rule and verified reference-price evidence. Unresolved facts fail closed. |
+| `src/lib/preorder.mjs` | Campaign cutoff remains 20 January 2027 inclusive in Serbia. Core and Cargo arithmetic remains 10% and 7% below their catalog bases; new advances are 10% of the offered bike price. Discount claims require matching verified previous-price evidence. |
+| `src/lib/preorder-legal.mjs` | Versioned draft Serbian, English and Russian terms, withdrawal notices, refund/delay/conformity/privacy text. Serbian durable text accompanies translated accepted documents. Existing bank/RSD disclosures are retained. |
+| `api/_lib/preorder-contract.mjs` | Builds and validates immutable version-3 order evidence: product/features, prices, advance/balance, shipping, seller, promised date, exact legal text and hashes, language, consents and timestamps. Pickup is free in the server calculation and snapshot. Displayed quote echoes must match server calculations; retries compare against the saved contract and reject edited accepted details. |
+| `api/_lib/catalog.mjs` | Calculates the authoritative advance, balance and per-order shipping from trusted policy/catalog data. |
+| `api/_lib/validation.mjs` | Requires terms and withdrawal acceptance/current versions; fiscal-email consent stays optional. Captures price/date/policy-version echoes for validation instead of trusting browser amounts. |
+| `api/_lib/order.mjs` | Validates saved v1/v2/v3 amounts without repricing historical orders. New initiation checks current launch gates and the saved delivery promise; verified callbacks continue to use saved evidence. |
+| `api/checkout/create.ts` | Blocks unresolved new preorders before CAPTCHA/database work, persists the contract in existing `order_items`, and preserves idempotent legacy order behavior. Edited retries return 409 before any write or replacement access token. |
+| `api/nestpay/prepare.ts` | Reports policy/date blockers before gateway initiation. |
+| `api/_lib/payment-flow.mjs` | Requires a successful conditional payable-state update; verified PAID creates idempotent tasks and dispatches confirmation. Repeated paid callbacks repair missing work. Email/task errors preserve payment state. |
+| `api/_lib/reconcile.mjs` | Verified paid reconciliation invokes the same task/confirmation handling. Existing bank-status querying remains test-mode only. |
+| `api/_lib/confirmation.mjs` | PAID-only confirmation, one atomic claim, bounded attempts/backoff, retry state, final admin alert task. Uncertain SMTP acceptance is retained for manual review rather than resent automatically. |
+| `api/_lib/email.mjs` | Snapshot-based paid-order details, withdrawal/refund/complaint information, real PDF attachments, stable Message-ID, safe error classification and SMTP timeouts. |
+| `api/_lib/payment-documents.mjs` | Generates accepted overview/terms and withdrawal-notice PDFs with embedded Serbian/Cyrillic-capable fonts. Attaches the unchanged official form after matching its saved verified hash. |
+| `api/_assets/*` | Liberation Sans regular/bold and SIL OFL license. |
+| `public/legal/obrazac-za-odustanak.pdf` | Unchanged two-page official ministry publication dated 7 February 2022. Continued validity is unconfirmed; verified remains false. No replacement form was invented. |
+| `api/_lib/preorder-calendar.mjs` | Belgrade calendar deadlines, 14-day withdrawal refund deadline, five-day non-delivery deadline and next-working-day reminders, including configured 2026/27 holidays. |
+| `api/_lib/preorder-withdrawal.mjs` | Normalized order/email matching without public existence disclosure, durable hashed-IP rate limit, stored statement, immediate receipt acknowledgment/outbox and refund-review task. Never performs refunds. |
+| `api/_lib/preorder-workflow.mjs` | Idempotent advance/sale/refund fiscal tasks, original receipt references, recorded buyer agreement to new dates, delivery/refund events, receipt consent enforcement and manual task resolution. Persisted event task definitions support repair after a process failure. |
+| `api/_lib/preorder-worker.mjs` | Bounded retry/repair worker, isolated item failures, missing-task RPCs, final-failure and stalled-claim admin alerts. |
+| `api/_lib/supabase.mjs` | Conditional email claims reject stale attempt counters, persist retry/final status, select due work and bound database network waits. |
+| `api/orders/status.ts` | Returns saved contract/seller/date; also handles the withdrawal POST action without creating another serverless entry point. |
+| `api/admin/orders.ts` | Authenticated workflow GET/actions, receipt records, event evidence, review-task completion and authenticated scheduled retry action. |
+| `src/app/components/Checkout.tsx` | Model features, VAT-inclusive price, advance, balance/payment arrangement, shipping, latest date, seller/rights/links beside the exact final button; required unticked acceptances and separate optional unticked fiscal consent; default gate blocks submission. |
+| `src/app/components/Turnstile.tsx` | Makes missing/failed security-check notices readable against the checkout's light background. |
+| `src/app/components/CardPayment.tsx` | Advance/payment wording and saved-order details. |
+| `src/app/components/PaymentResult.tsx` | Saved contract/date/receipt channel, rights links and additional withdrawal option. |
+| `src/app/components/PreorderLegalContent.tsx` | Shared draft terms/notice/rights/privacy renderer. |
+| `src/app/components/WithdrawalRequestForm.tsx` | Optional online clear-statement form; email/post remain valid; generic success response. |
+| `src/app/components/PurchaseTerms.tsx` | Shared legal draft plus retained merchant, in-stock shipping, pickup and bank disclosures. |
+| `src/app/components/CustomerPolicy.tsx` | Shared refund/complaint/privacy extensions and online withdrawal form. |
+| `src/app/components/PreorderOperationsPanel.tsx` | Admin fiscal receipt records, delivery/refund/consent evidence, withdrawal and email tasks, completed-review evidence, and shared checkout links for CRM leads. Records issued receipts; does not issue them. |
+| `src/app/components/AdminLeads.tsx` | Integrates the operations panel with existing admin session renewal and CRM leads. |
+| `src/lib/analytics.ts`, tracking guards in `index.html` | Prevent PostHog/session replay and Google/Meta tracking from loading or queuing on Serbian checkout, payment, admin and withdrawal-form pages, including order-access query tokens. Public product analytics retain their existing behavior. |
+| `src/app/components/LeadContactModal.tsx` | Clarifies a lead is a nonbinding enquiry with no payment obligation or promised reservation. |
+| `src/app/App.tsx`, `PromotionBanner.tsx`, `product/ProductPage.tsx`, `product/ProductPurchasePanel.tsx` | Shared availability gates and suppression of unsupported crossed-out prices, percentages and saving claims. |
+| `public/pretplata/index.html`, `public/pretplata/main.js` | Removes the contradictory old standalone advance campaign; links to the current model/checkout/rights flow without creating an obligation. |
+| `scripts/seo-content.mjs`, `prerender-homepage.mjs`, `prerender-products.mjs`, `generate-seo-pages.mjs` | Campaign-aware structured data and removal of stale lead/discount promises. Serbian generated homepage/product/SEO files and CSS are refreshed by their generators. |
+| `scripts/export-preorder-review.mjs` | Regenerates one lawyer-review Markdown file from shared text, UI copy and rendered Serbian legal pages. |
+| `supabase/serbian_preorder_workflow.DRAFT.sql` | Additive draft only: retry fields, task/event/withdrawal/rate-limit records, service-role-only repair/rate-limit RPCs, RLS and new-contract immutability trigger. Not applied. |
+| `vercel.json` | Bundles document assets, gives the worker execution headroom and configures a ten-minute authenticated cron. Scheduling plan/secret must be verified before deployment. No extra serverless function was added. |
+| `package.json`, `package-lock.json`, `ATTRIBUTIONS.md` | PDFKit dependency and font/form attribution. Audit found no advisories in PDFKit/new dependencies; existing dependency advisories remain outside this change. |
+| `.gitignore` | Excludes local synthetic document/visual-check artifacts. |
+| `tests/confirmation-outbox.test.mjs`, `preorder-policy.test.mjs`, `preorder-workflow.test.mjs`, `preorder-workflow-audit.test.mjs`, `helpers/preorder-fixtures.mjs` | Synthetic approval fixtures and behavioral coverage for paid-only mail, three PDFs, retry/uncertain delivery, fixed dates, snapshots, acceptance/version/amount checks, fiscal tasks/consent, pickup and deadlines. |
+| `tests/preorder.test.mjs`, `preorder-ui.test.mjs`, `preorder-metadata.test.mjs`, `nestpay.test.mjs` | Historical 25%/10% preservation, SSR notices/unchecked consents, current metadata and retained bank disclosures. |
+| `tests/preorder-idempotency.test.mjs`, `preorder-privacy.test.mjs` | Changed retries reject before writes/token rotation; unchanged retries use saved evidence. Private pages never initialize analytics/session replay. |
+
+## Required before opening new payments
+
+1. Confirm the seller copied from `/informacije-o-trgovcu`: **POGON MOBILITY DOO / Pogon Mobility d.o.o.; Temišvarska 25B, Beograd; PIB 115472260; MB 22162721; activity 4690; pogonmobility@gmail.com; +381 63 15 05 003**. The registered office is not a showroom/pickup site. Existing pickup location is Save Maskovica 3, Beograd, by confirmed appointment.
+2. Confirm a fixed latest delivery date for **each** model. The planned 1 February 2027 is unconfirmed. Keep the date as `YYYY-MM-DD`, Europe/Belgrade.
+3. Confirm courier price, terms and whether charged with advance or balance. Pickup is zero. Confirm exactly when/how the remaining 90% is paid. There is no implemented second online balance charge; do not configure “same checkout” as a business promise unless that payment path is separately built and approved.
+4. Have Serbian counsel approve the complete legal/privacy text and translations, return-cost payer/cost calculation and collection obligations, statutory complaints/conformity wording, and the current official form. Confirm whether/how to populate its trader fields. Increment legal versions for approved wording; preserve accepted snapshots.
+5. Supply verified previous-price history and a matching evidence reference per model before enabling reference-price/percentage/saving claims. Discounted arithmetic alone is not proof of a lawful reference price.
+6. Review the draft SQL. Apply it first to an authorized staging database, verify constraints/RLS/RPCs and then separately authorize production application. This task executed no migration.
+7. Confirm SMTP credentials/deliverability, authorized sender, admin monitoring and refund handling staff. Supply `CRON_SECRET` securely and confirm a Vercel plan/scheduler that supports the ten-minute schedule. Backoff durations are minimum eligibility delays; actual retries follow scheduler runs. Check deployed asset bundling and function duration before opening payments.
+8. Confirm accountant instructions, PDV registration/rate, fiscal solution, real receipt issuance clock, printed/electronic delivery, advance closing, subsequent 90% receipts and daily bank reconciliation. The app creates tasks, not tax documents.
+9. Complete bank-supervised staging/production acceptance for callbacks, amounts, instalments/surcharges, duplicate returns, refunds and missing browser returns. No real payment or email has been used as evidence here. Existing missing-return/UNKNOWN bank reconciliation remains an operational/bank-integration question; a callback that never reaches the server cannot be assumed paid. Bank-status querying in this repo remains test-mode only.
+10. Supply privacy controller/processor/transfers/retention details. The new rate-limit record is pseudonymous, not asserted to be anonymous. Customer/card data must not enter application logs.
+
+## Operating notes
+
+- `PAID` describes the verified initial charge, not collection of the entire bike price. Later payments/refunds and receipt issuance require real external action and reconciliation.
+- Monitor open tasks daily and contact delayed buyers promptly. Offer a new date or refund; record the buyer's express agreement before treating a new date as accepted. Record non-delivery termination to create the five-day refund task.
+- Online withdrawal is additional. Email, post and any clear statement remain valid. Staff must record and process those channels with the same deadlines. No automatic bank refund runs.
+- Known failed sends retry up to five attempts. Uncertain SMTP acceptance, process-crash claims and final failures produce admin review tasks. Resolve provider delivery first; blindly resetting a claim could duplicate mail.
+- Task repair is idempotent. A persisted delivery/refund/termination event carries its original task definition and deadline; the worker repairs a missing task after an interrupted write.
+- Historical orders retain accepted amounts and available evidence. Missing historical terms/notice/date are reported for source-document review, not reconstructed from the new draft.
+
+## Review deliverables
+
+- All customer legal copy: `docs/serbian-preorder-legal-review.md` (regenerate with `node scripts/export-preorder-review.mjs`).
+- Exact supplementary UI copy: `docs/serbian-preorder-ui-copy.md` (also embedded in the combined lawyer file).
+- Accountant review and primary sources: `docs/serbian-preorder-accountant-review.md`.
+- Additive migration for review: `supabase/serbian_preorder_workflow.DRAFT.sql`.
+
+## Open legal questions
+
+Counsel must assess the article 35 returned-bike collection obligation against the bike's shipping characteristics and the actual sales channel; article 6 online price-list duty and regulation 76/2026; continued validity/current form version; return-cost precontract disclosure; statutory delivery/termination/refund deadlines; privacy retention/transfers; fiscal-receipt email consent and paper delivery; and trade-law article 37 previous-price evidence. The new text is explicitly a draft for that review.
+
+## Validation
+
+Full suite: **222 tests passed, zero failures** (`npm test`). Production build passed (`npm run build`; Vite chunk-size advisory remains). Whitespace validation passed. New and historical payment/database/email behavior was exercised with synthetic data and mocks; no real transaction occurred. The additive SQL was reviewed as a draft and was not executed against a database, so staging database verification remains required. Latest Serbian and Russian attachment PDFs were rendered and all ten preview pages visually inspected, including Serbian diacritics and Cyrillic.
+
+The Core product, preorder checkout and withdrawal form were checked in isolated headless Chrome at **390 × 844** and **1440 × 1000**. All twelve initial screenshots were visually inspected: no clipping, overlapping controls or horizontal overflow. The pale security-check error found during inspection was changed to a dark red notice on a light red background and the build was repeated. New orders remain visibly blocked and the final committing button is disabled. The final rebuilt pages were captured again. All nonlocal requests were blocked during these checks; no form was submitted. The security widget therefore exercised its unavailable state, not a live CAPTCHA/bank flow. Browser evidence is local and ignored under `tmp/preorder-visual/`.
+
+The browser check also revealed older Google/Meta scripts in the shared HTML shell. They now share the private-page exclusion with the PostHog/session-replay guard. Behavioral tests verify that private routes neither queue those events nor initialize analytics; public product behavior remains as before. The final captured checkout requested no tracking provider (the deliberately blocked security widget is separate). The rebuilt mobile and desktop security-error screenshots were inspected again; the notice is readable and the order button remains disabled.

@@ -15,12 +15,13 @@ const rsd = (value) => value === undefined || value === null
 
 export function buildPaymentConfirmation(order, merchant) {
   const paid = order.paymentStatus === 'PAID';
+  const contract = order.contract;
   if (!paid && !FINAL_FAILURE_STATES.has(order.paymentStatus)) throw new Error('EMAIL_REQUIRES_FINAL_PAYMENT_STATUS');
 
   const outcome = paid
     ? 'Uspešno ste izvršili plaćanje – račun Vaše platne kartice je zadužen.'
     : 'Plaćanje neuspešno – račun Vaše platne kartice nije zadužen.';
-  const customerAddress = address(order.street, order.postalCode, order.city);
+  const customerAddress = order.customerAddress || address(order.street, order.postalCode, order.city);
   const deliveryAddress = order.deliveryAddress
     || (order.deliveryMethod === 'pickup' ? 'Save Maskovica 3, Beograd' : customerAddress);
   const items = Array.isArray(order.items) && order.items.length
@@ -48,14 +49,34 @@ export function buildPaymentConfirmation(order, merchant) {
     ['Adresa kupca', customerAddress],
     ['Adresa isporuke / preuzimanja', unavailable(deliveryAddress)],
     ...itemRows,
+    ...(contract ? [
+      ['Glavna svojstva proizvoda', contract.product.mainFeatures.join('; ')],
+    ] : []),
     ['PDV / Porez', 'PDV je uračunat u prikazane cene.'],
     [order.purchaseType === 'preorder' ? 'Ukupan avans sa PDV-om' : 'Ukupan iznos proizvoda sa PDV-om', rsd(order.subtotalRsd)],
     ...(order.purchaseType === 'preorder' ? [
-      ['Vrsta porudžbine', 'Prednarudžbina — avans 25%'],
+      ['Vrsta porudžbine', `Prednarudžbina — avans ${order.depositPercent}%`],
+      ...(contract?.canAdvertiseDiscount === true && order.regularPriceRsd != null ? [
+        ['Redovna cena bicikla sa PDV-om', rsd(order.regularPriceRsd)],
+        ['Popust za prednarudžbinu', `${order.discountPercent}% (${rsd(order.discountRsd)})`],
+      ] : []),
       ['Puna cena bicikla sa PDV-om', rsd(order.fullPriceRsd)],
-      [paid ? 'Plaćen avans (25%)' : 'Avans za plaćanje (25%)', rsd(order.depositRsd)],
-      ['Preostalo za bicikl (75%)', rsd(order.balanceRsd)],
-      ['Dostava', 'Dogovara se pre isporuke; nije naplaćena uz avans.'],
+      [paid ? `Plaćen avans (${order.depositPercent}%)` : `Avans za plaćanje (${order.depositPercent}%)`, rsd(order.depositRsd)],
+      [`Preostalo za bicikl (${100 - order.depositPercent}%)`, rsd(order.balanceRsd)],
+      ...(order.endsAt ? [['Rok ponude', `${new Intl.DateTimeFormat('sr-Latn-RS', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Belgrade' }).format(new Date(Date.parse(order.endsAt) - 1))} (Europe/Belgrade)`]] : []),
+      ['Dostava', contract?.shipping.termsText || 'Dogovara se pre isporuke; nije naplaćena uz avans.'],
+      ...(contract ? [
+        ['Isporuka najkasnije do', `${contract.promisedDeliveryDate} (${contract.timeZone})`],
+        ['Preostali iznos - rok i način plaćanja', contract.balancePayment.termsText],
+        ['Pravo na odustanak', contract.withdrawalNotice.text],
+        ['Povraćaj sredstava', contract.refundTerms],
+        ['Trošak vraćanja', contract.returnCostRule.text],
+        ['Reklamacije', `${contract.complaintsContact.email}; ${contract.complaintsContact.phone}; ${contract.complaintsContact.address}`],
+        ['Prihvaćeni uslovi', `${contract.terms.version}; ${contract.acceptedAt}; jezik: ${contract.language}`],
+        ['Dostava fiskalnog računa', contract.fiscalReceiptDelivery === 'email' ? 'Elektronskom poštom, prema posebnoj saglasnosti.' : 'Štampani račun; elektronska dostava nije odobrena.'],
+      ] : [
+        ['Istorijska dokumentacija', 'Za ovu raniju porudžbinu nisu sačuvani tekst prihvaćenih uslova i obaveštenja niti potvrđen datum isporuke. Prodavac će proveriti izvornu dokumentaciju; ova potvrda ne menja ranije prihvaćene uslove.'],
+      ]),
     ] : [['Dostava', rsd(order.deliveryFeeRsd)]]),
     [order.purchaseType === 'preorder' ? 'Ukupno za ovo plaćanje avansa' : 'Ukupno za plaćanje', rsd(order.totalRsd)],
     ['Broj rata', unavailable(order.installmentCount)],
@@ -67,16 +88,21 @@ export function buildPaymentConfirmation(order, merchant) {
     ['mdStatus / Statusni kod 3D transakcije', unavailable(order.mdStatus)],
     ['EXTRA.TRXDATE', unavailable(order.transactionDate)],
     ['Datum i vreme transakcije', unavailable(order.transactionDate || order.attemptedAt)],
-    ['Trgovac', 'POGON MOBILITY DOO'],
-    ['PIB', '115472260'],
-    ['Adresa trgovca', 'Temišvarska 25B, Beograd'],
+    ['Trgovac', unavailable(merchant.legalName)],
+    ['PIB', unavailable(merchant.pib)],
+    ...(merchant.registrationNumber ? [['Matični broj', merchant.registrationNumber]] : []),
+    ['Adresa trgovca', unavailable(merchant.address)],
+    ['Kontakt trgovca', [merchant.email, merchant.phone].filter(Boolean).join('; ') || '-'],
   ];
   const rowHtml = rows.map(([label, value]) => `<tr><th align="left" style="padding:8px;border-bottom:1px solid #e5e5e5">${htmlEscape(label)}</th><td style="padding:8px;border-bottom:1px solid #e5e5e5">${htmlEscape(value)}</td></tr>`).join('');
-  const text = [outcome, '', ...rows.map(([label, value]) => `${label}: ${value}`)].join('\n');
+  const documentNote = contract
+    ? 'U prilogu su prihvaćeni uslovi ugovora, obaveštenje o pravu na odustanak i zvanični obrazac za odustanak. Ova potvrda i njeni prilozi nisu fiskalni račun.'
+    : 'Ova potvrda uplate nije fiskalni račun.';
+  const text = [outcome, '', ...rows.map(([label, value]) => `${label}: ${value}`), '', documentNote].join('\n');
   return {
     subject: `Pogon potvrda plaćanja – ${order.orderId}`,
     text,
-    html: `<div style="font-family:Arial,sans-serif;color:#151515;max-width:760px;margin:auto"><h1>${htmlEscape(outcome)}</h1><table style="width:100%;border-collapse:collapse">${rowHtml}</table><p style="margin-top:24px">${htmlEscape(merchant.legalName || 'POGON MOBILITY DOO')} · PIB ${htmlEscape(merchant.pib || '115472260')} · ${htmlEscape(merchant.address || 'Temišvarska 25B, Beograd')}</p></div>`,
+    html: `<div style="font-family:Arial,sans-serif;color:#151515;max-width:760px;margin:auto"><h1>${htmlEscape(outcome)}</h1><table style="width:100%;border-collapse:collapse">${rowHtml}</table><p>${htmlEscape(documentNote)}</p><p style="margin-top:24px">${htmlEscape(merchant.legalName)} · PIB ${htmlEscape(merchant.pib)} · ${htmlEscape(merchant.address)}</p></div>`,
   };
 }
 
@@ -93,6 +119,10 @@ export function smtpTransportOptions(env = process.env) {
     host: env.SMTP_HOST,
     port,
     secure: env.SMTP_SECURE === 'true',
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+    dnsTimeout: 10_000,
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
   };
 }
@@ -106,6 +136,21 @@ export async function verifySmtpConnection(env = process.env, nodemailerImpl = n
   }
 }
 
+// A lost connection during DATA or while awaiting its final reply cannot prove
+// that the provider rejected the message. Preserve only a safe classification;
+// provider responses can contain recipients and must not escape this adapter.
+export function isSmtpDeliveryUncertain(error) {
+  const responseCode = Number(error?.responseCode);
+  if (Number.isInteger(responseCode) && responseCode >= 400 && responseCode <= 599) return false;
+  const code = String(error?.code || '').toUpperCase();
+  if (['EDNS', 'EAUTH', 'ENOAUTH', 'EOAUTH2', 'ECONFIG', 'EENVELOPE', 'EMAXRECIPIENTS',
+    'EFILEACCESS', 'EURLACCESS', 'EFETCH', 'ERR_ACCESS_DENIED', 'ETLS'].includes(code)) return false;
+  const command = String(error?.command || '').trim().toUpperCase();
+  if (/^(CONN|EHLO|HELO|STARTTLS|API)$/.test(command)
+    || /^(AUTH|MAIL|RCPT)(?:\s|$)/.test(command)) return false;
+  return true;
+}
+
 export async function sendTransactionalEmail(message, env = process.env, nodemailerImpl = nodemailer) {
   const transport = nodemailerImpl.createTransport(smtpTransportOptions(env));
   try {
@@ -116,9 +161,13 @@ export async function sendTransactionalEmail(message, env = process.env, nodemai
       text: message.text,
       html: message.html,
       ...(message.replyTo ? { replyTo: message.replyTo } : {}),
+      ...(message.attachments ? { attachments: message.attachments } : {}),
+      ...(message.messageId ? { messageId: message.messageId } : {}),
     });
-  } catch {
-    throw new Error('PAYMENT_CONFIRMATION_EMAIL_FAILED');
+  } catch (error) {
+    const safeError = new Error('PAYMENT_CONFIRMATION_EMAIL_FAILED');
+    safeError.deliveryUncertain = isSmtpDeliveryUncertain(error);
+    throw safeError;
   } finally {
     transport.close?.();
   }
