@@ -134,6 +134,11 @@
       "dest": "/uzbrdo/index.html"
     },
     {
+      "src": "^/3d/?$",
+      "headers": { "X-Robots-Tag": "noindex, nofollow, noarchive" },
+      "dest": "/3d/index.html"
+    },
+    {
       "src": "^/pretplata/?$",
       "dest": "/pretplata/index.html"
     },
