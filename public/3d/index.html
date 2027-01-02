@@ -9,6 +9,13 @@
 <meta name="description" content="Istraži električne bicikle POGON u 360°. Uporedi Cargo+, Core+ i Glide, proveri domet, isprobaj sklapanje i pogledaj kako se vadi baterija.">
 <title>POGON Cargo+ | Električni bicikli u 360°</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' fill='%23171918' rx='9'/%3E%3Cpath d='M12 9H34L32 15H10ZM9 18H30L28 24H7ZM6 27H26L4 34Z' fill='white'/%3E%3C/svg%3E">
+<link rel="preload" href="showroom.js?v=20270102-reservations-1" as="script">
+<script>
+// Start the selected mesh while the rendering engine downloads. Match its quality choice.
+(()=>{const bike=/^#(cargo|core|glide)$/.test(location.hash)?location.hash.slice(1):"cargo";
+const compact=matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,innerHeight)<560||navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||"");
+const link=document.createElement("link");link.rel="preload";link.as="fetch";link.crossOrigin="anonymous";link.href="bikes/"+bike+(compact?"-phone":"-web")+".glb?v=20270102-reservations-1";document.head.append(link);const poster=document.createElement("link");poster.rel="preload";poster.as="image";poster.fetchPriority="high";poster.href="bikes/"+bike+".webp";document.head.append(poster);})();
+</script>
 <link rel="preload" href="bikes/inter-700.woff" as="font" type="font/woff" crossorigin>
 <style>#tracer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #journey{position:absolute;left:var(--inset);top:48%;transform:translateY(-50%);z-index:2;width:clamp(285px,26vw,390px);padding:17px 23px 19px;background:rgba(252,252,250,.935);box-shadow:0 15px 56px #18211d12,0 1px 2px #18211d0f;border:1px solid #ffffffad;border-radius:24px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
@@ -813,5 +820,5 @@ body[data-bike=cargo] #heroPrice{margin-top:clamp(14px,2.15vh,35px)}
  <div id="choices"></div>
 </dialog>
 <noscript><img src="bikes/cargo.webp" width="100%" alt="POGON Cargo+"><a href="https://ridepogon.com/">POGON</a></noscript>
-<script src="showroom.js"></script>
+<script src="showroom.js?v=20270102-reservations-1"></script>
 </body></html>
